@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..acdf1cb 100644
+index 767b641..d760ce7 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..acdf1cb 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 114;
++				CURRENT_PROJECT_VERSION = 115;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..acdf1cb 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.14;
++				MARKETING_VERSION = 1.0.15;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..acdf1cb 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 114;
++				CURRENT_PROJECT_VERSION = 115;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..acdf1cb 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.14;
++				MARKETING_VERSION = 1.0.15;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..acdf1cb 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 114;
++				CURRENT_PROJECT_VERSION = 115;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..acdf1cb 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.14;
++				MARKETING_VERSION = 1.0.15;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -432,6 +432,56 @@ index 0000000..5754d31
 +/// 继承 FlutterSceneDelegate，场景回调由 Flutter 转发给插件。
 +class SceneDelegate: FlutterSceneDelegate {
 +}
+diff --git a/lib/base/cupertino_sheet.dart b/lib/base/cupertino_sheet.dart
+index eac5689..f132b5d 100644
+--- a/lib/base/cupertino_sheet.dart
++++ b/lib/base/cupertino_sheet.dart
+@@ -1,3 +1,4 @@
++import 'dart:ui';
+ import 'package:cupertino_ui/cupertino_ui.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+@@ -90,7 +91,7 @@ void showMoreOperate(BuildContext context, List<Widget> list) {
+         builder: (context, ref, _) {
+           final bool dark = ref.watch(themeProvider).themeMode == modeDark;
+           final ThemeColors themeColor = ref.watch(themeProvider).themeColor;
+-          final Color sheetBg = dark ? const Color(0xFF232326) : Colors.white;
++          final Color sheetBg = dark ? Colors.white.withValues(alpha: 0.10) : Colors.white.withValues(alpha: 0.55);
+           final Color borderColor = dark
+               ? const Color(0xFF2E2E31)
+               : const Color(0xFFE6E8EC);
+@@ -107,12 +108,18 @@ void showMoreOperate(BuildContext context, List<Widget> list) {
+                 children: <Widget>[
+                   Container(
+                     decoration: BoxDecoration(
+-                      color: sheetBg,
+-                      borderRadius: BorderRadius.circular(16),
+-                      border: Border.all(color: borderColor, width: 1),
++                      borderRadius: BorderRadius.circular(28),
++                      border: Border.all(
++                        color: Colors.white.withValues(alpha: dark ? 0.18 : 0.5),
++                        width: 0.8,
++                      ),
+                     ),
+                     child: ClipRRect(
+-                      borderRadius: BorderRadius.circular(16),
++                      borderRadius: BorderRadius.circular(28),
++                      child: BackdropFilter(
++                        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
++                        child: Container(
++                          color: sheetBg,
+                       child: Column(
+                         mainAxisSize: MainAxisSize.min,
+                         children: <Widget>[
+@@ -145,6 +152,8 @@ void showMoreOperate(BuildContext context, List<Widget> list) {
+                           const SizedBox(height: 4),
+                         ],
+                       ),
++                        ),
++                      ),
+                     ),
+                   ),
+                   const SizedBox(height: 8),
 diff --git a/lib/base/http/api.dart b/lib/base/http/api.dart
 index ddf7ed6..49a0180 100644
 --- a/lib/base/http/api.dart
@@ -570,7 +620,7 @@ index ddf7ed6..49a0180 100644
  
    Future<HttpResponse<List<DependencyBean>>> dependencies(String type) async {
 diff --git a/lib/base/ql_app_bar.dart b/lib/base/ql_app_bar.dart
-index 3dabf26..5b1a304 100644
+index 3dabf26..9ce347c 100644
 --- a/lib/base/ql_app_bar.dart
 +++ b/lib/base/ql_app_bar.dart
 @@ -1,3 +1,6 @@
@@ -634,7 +684,7 @@ index 3dabf26..5b1a304 100644
      );
  
      if (ref.watch(themeProvider).themeMode == modeLight) {
-@@ -94,3 +125,54 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -94,3 +125,72 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
    @override
    Size get preferredSize => const Size.fromHeight(kToolbarHeight);
  }
@@ -642,15 +692,31 @@ index 3dabf26..5b1a304 100644
 +
 +/// 顶部左右按钮的液体玻璃胶囊（与 LCSign 顶部圆形玻璃按钮同款观感）：
 +/// 背景模糊 + 半透明底 + 高光描边，文字/图标按钮都适用。
-+class _GlassCapsule extends StatelessWidget {
++class _GlassCapsule extends StatefulWidget {
 +  final Widget child;
 +
 +  const _GlassCapsule({required this.child});
 +
 +  @override
++  State<_GlassCapsule> createState() => _GlassCapsuleState();
++}
++
++class _GlassCapsuleState extends State<_GlassCapsule> {
++  bool _pressed = false;
++
++  @override
 +  Widget build(BuildContext context) {
 +    // LCSign 同款: 原生 UIGlassEffect 胶囊背景, Flutter 按钮叠在上面
-+    return Center(
++    // 按下时缩放+提亮, 模拟液体玻璃受压形变
++    return Listener(
++      onPointerDown: (_) => setState(() => _pressed = true),
++      onPointerUp: (_) => setState(() => _pressed = false),
++      onPointerCancel: (_) => setState(() => _pressed = false),
++      child: AnimatedScale(
++        scale: _pressed ? 0.92 : 1.0,
++        duration: const Duration(milliseconds: 160),
++        curve: Curves.easeOut,
++        child: Center(
 +      child: Padding(
 +        padding: const EdgeInsets.symmetric(horizontal: 4),
 +        child: SizedBox(
@@ -678,7 +744,7 @@ index 3dabf26..5b1a304 100644
 +                  data: const IconThemeData(size: 22),
 +                  child: DefaultTextStyle.merge(
 +                    style: const TextStyle(fontSize: 15),
-+                    child: FittedBox(fit: BoxFit.scaleDown, child: child),
++                    child: FittedBox(fit: BoxFit.scaleDown, child: widget.child),
 +                  ),
 +                ),
 +              ),
@@ -686,9 +752,12 @@ index 3dabf26..5b1a304 100644
 +          ),
 +        ),
 +      ),
++        ),
++      ),
 +    );
 +  }
 +}
+\ No newline at end of file
 diff --git a/lib/base/single_account_page.dart b/lib/base/single_account_page.dart
 index 6019e6a..177e5fb 100644
 --- a/lib/base/single_account_page.dart
@@ -1344,7 +1413,7 @@ index 988fe73..f95c6b4 100644
            ),
            const SizedBox(width: 12),
 diff --git a/lib/module/others/other_page.dart b/lib/module/others/other_page.dart
-index 7d9207e..ca8eb1e 100644
+index 7d9207e..a5a7159 100644
 --- a/lib/module/others/other_page.dart
 +++ b/lib/module/others/other_page.dart
 @@ -99,7 +99,7 @@ class OtherPageState extends ConsumerState<OtherPage>
@@ -1594,6 +1663,24 @@ index 7d9207e..ca8eb1e 100644
 -                                      );
 -                                    },
 -                                  ),
+-                          ),
+-                          Expanded(
+-                            child:
+-                                SingleAccountPageState.ofUserInfo(context)
+-                                    .useSecretLogined
+-                                ? const SizedBox.shrink()
+-                                : buildOtherFun2(
+-                                    "系统配置",
+-                                    CupertinoIcons.slider_horizontal_3,
+-                                    () {
+-                                      Navigator.of(context).push(
+-                                        CupertinoPageRoute(
+-                                          builder: (context) =>
+-                                              const SystemConfigPage(),
+-                                        ),
+-                                      );
+-                                    },
+-                                  ),
 +                _settingsSection("管理", [
 +                  _settingsRow(
 +                    CupertinoIcons.bookmark,
@@ -1615,24 +1702,6 @@ index 7d9207e..ca8eb1e 100644
 -                                    .useSecretLogined
 -                                ? const SizedBox.shrink()
 -                                : buildOtherFun2(
--                                    "系统配置",
--                                    CupertinoIcons.slider_horizontal_3,
--                                    () {
--                                      Navigator.of(context).push(
--                                        CupertinoPageRoute(
--                                          builder: (context) =>
--                                              const SystemConfigPage(),
--                                        ),
--                                      );
--                                    },
--                                  ),
--                          ),
--                          Expanded(
--                            child:
--                                SingleAccountPageState.ofUserInfo(context)
--                                    .useSecretLogined
--                                ? const SizedBox.shrink()
--                                : buildOtherFun2(
 -                                    "两步验证",
 -                                    CupertinoIcons.lock_shield,
 -                                    () {
@@ -1648,10 +1717,7 @@ index 7d9207e..ca8eb1e 100644
 -                        ],
 -                      ),
 -                    ],
-+                        );
-+                      }
-+                    },
-                   ),
+-                  ),
 -                ),
 -                const SizedBox(height: 20),
 -                Container(
@@ -1667,7 +1733,10 @@ index 7d9207e..ca8eb1e 100644
 -                  padding: const EdgeInsets.symmetric(
 -                    vertical: 10,
 -                    horizontal: 15,
--                  ),
++                        );
++                      }
++                    },
+                   ),
 -                  child: Column(
 -                    crossAxisAlignment: CrossAxisAlignment.start,
 -                    children: [
@@ -2101,13 +2170,14 @@ index 7d9207e..ca8eb1e 100644
                  SizedBox(
                    height:
                        kBottomNavigationBarHeight +
-@@ -1009,6 +582,130 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -1009,6 +582,148 @@ class OtherPageState extends ConsumerState<OtherPage>
      }
    }
  
 +
 +  /// LCSign 设置页同款分组列表：小标题 + 圆角分组 + 行（图标/名称/箭头）
 +  Widget _settingsSection(String title, List<Widget> rows) {
++    final bool dark = ref.watch(themeProvider).themeMode == modeDark;
 +    return Padding(
 +      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
 +      child: Column(
@@ -2123,10 +2193,35 @@ index 7d9207e..ca8eb1e 100644
 +              ),
 +            ),
 +          ),
-+          for (int i = 0; i < rows.length; i++) ...[
-+            rows[i],
-+            if (i != rows.length - 1) const SizedBox(height: 14),
-+          ],
++          // 一个分组一张卡片, 组内行用分隔线
++          Container(
++            decoration: BoxDecoration(
++              color: dark ? const Color(0xFF1A1A1C) : Colors.white,
++              borderRadius: BorderRadius.circular(26),
++              border: Border.all(
++                color: dark
++                    ? Colors.white.withValues(alpha: 0.07)
++                    : const Color(0xFFE6E8EC),
++              ),
++            ),
++            child: Column(
++              children: [
++                for (int i = 0; i < rows.length; i++) ...[
++                  rows[i],
++                  if (i != rows.length - 1)
++                    Divider(
++                      height: 0.5,
++                      thickness: 0.5,
++                      indent: 58,
++                      endIndent: 18,
++                      color: dark
++                          ? Colors.white.withValues(alpha: 0.08)
++                          : const Color(0xFFE6E8EC),
++                    ),
++                ],
++              ],
++            ),
++          ),
 +        ],
 +      ),
 +    );
@@ -2170,17 +2265,9 @@ index 7d9207e..ca8eb1e 100644
 +      behavior: HitTestBehavior.opaque,
 +      onTap: onTap,
 +      child: Container(
-+        height: 78,
++        height: 68,
 +        padding: const EdgeInsets.symmetric(horizontal: 20),
-+        decoration: BoxDecoration(
-+          color: dark ? const Color(0xFF1A1A1C) : Colors.white,
-+          borderRadius: BorderRadius.circular(26),
-+          border: Border.all(
-+            color: dark
-+                ? Colors.white.withValues(alpha: 0.07)
-+                : Colors.black.withValues(alpha: 0.05),
-+          ),
-+        ),
++        decoration: const BoxDecoration(color: Colors.transparent),
 +        child: Row(
 +          children: [
 +            Icon(
@@ -2232,7 +2319,7 @@ index 7d9207e..ca8eb1e 100644
    Widget buildOtherFun(String title, String icon, GestureTapCallback onTap) {
      return Container(
        margin: const EdgeInsets.symmetric(horizontal: 2),
-@@ -1076,9 +773,7 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -1076,9 +791,7 @@ class OtherPageState extends ConsumerState<OtherPage>
    }
  
    String getImageByVIPLogo() {
@@ -2931,7 +3018,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..7da83bd 100644
+index 358100b..874b277 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -2939,7 +3026,7 @@ index 358100b..7da83bd 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.14+114
++version: 1.0.15+115
  
  environment:
    sdk: ^3.14.0
