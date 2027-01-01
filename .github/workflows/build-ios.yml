@@ -7,6 +7,9 @@ on:
       - liquid-glass-compat
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -81,17 +84,31 @@ jobs:
             echo "未找到构建产物：$APP_PATH"
             exit 1
           fi
-          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
-          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist"
+          VERSION="$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist")"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           rm -rf Payload
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/Runner.app
-          zip -qry ../qinglong_app-4.1.0-liquid-glass-unsigned.ipa Payload -x "*.DS_Store"
-          ls -lh ../qinglong_app-4.1.0-liquid-glass-unsigned.ipa
+          zip -qry "../qinglong-$VERSION-unsigned.ipa" Payload -x "*.DS_Store"
+          ls -lh "../qinglong-$VERSION-unsigned.ipa"
 
       - name: 上传 IPA
         uses: actions/upload-artifact@v4
         with:
-          name: qinglong-liquid-glass-ipa
-          path: qinglong_app-4.1.0-liquid-glass-unsigned.ipa
+          name: qinglong-${{ env.VERSION }}-ipa
+          path: qinglong-*-unsigned.ipa
           if-no-files-found: error
+
+      - name: 发布到 Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          IPA="qinglong-$VERSION-unsigned.ipa"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "$IPA" --clobber
+          else
+            gh release create "v$VERSION" "$IPA" \
+              --title "青龙客户端 v$VERSION" \
+              --notes "液体玻璃版，未签名 IPA，需自行签名安装。作者：i2stay"
+          fi
