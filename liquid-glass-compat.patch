@@ -1804,6 +1804,59 @@ index 5eb89d8..6f8c49f 100644
                          Padding(
                            padding: const EdgeInsets.symmetric(
                              vertical: 3,
+diff --git a/lib/module/task/task_detail/task_detail_page.dart b/lib/module/task/task_detail/task_detail_page.dart
+index 6b69090..34aa8d3 100644
+--- a/lib/module/task/task_detail/task_detail_page.dart
++++ b/lib/module/task/task_detail/task_detail_page.dart
+@@ -141,29 +141,28 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
+                               return;
+                             }
+ 
++                            // 官方接口 GET /scripts/detail?file=文件名&path=目录，
++                            // 目录可为多级（如 a/b/c），旧代码只处理两级导致点不动
+                             String path =
+                                 widget.taskBean.command
+-                                    ?.replaceAll("task ", "")
+-                                    .trim() ??
++                                    ?.replaceFirst("task ", "")
++                                    .trim()
++                                    .split(RegExp(r"\s+"))
++                                    .first ??
+                                 "";
+-
+-                            if (!path.contains("/")) {
+-                              Navigator.of(context).pushNamed(
+-                                Routes.routeScriptDetail,
+-                                arguments: {"title": path.trim(), "path": ""},
+-                              );
+-                            } else {
+-                              List<String> paths = path.split("/");
+-                              if (paths.length == 2) {
+-                                Navigator.of(context).pushNamed(
+-                                  Routes.routeScriptDetail,
+-                                  arguments: {
+-                                    "title": paths[1],
+-                                    "path": paths[0],
+-                                  },
+-                                );
+-                              }
+-                            }
++                            if (path.isEmpty) return;
++                            final int slash = path.lastIndexOf("/");
++                            Navigator.of(context).pushNamed(
++                              Routes.routeScriptDetail,
++                              arguments: {
++                                "title": slash < 0
++                                    ? path
++                                    : path.substring(slash + 1),
++                                "path": slash < 0
++                                    ? ""
++                                    : path.substring(0, slash),
++                              },
++                            );
+                           },
+                         ),
+                       ),
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
 index 7cae916..24f9dc7 100644
 --- a/lib/module/task/task_page.dart
