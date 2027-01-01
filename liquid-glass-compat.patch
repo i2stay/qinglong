@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..c1d7e86 100644
+index 767b641..225b091 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..c1d7e86 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 109;
++				CURRENT_PROJECT_VERSION = 110;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..c1d7e86 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.9;
++				MARKETING_VERSION = 1.0.10;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..c1d7e86 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 109;
++				CURRENT_PROJECT_VERSION = 110;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..c1d7e86 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.9;
++				MARKETING_VERSION = 1.0.10;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..c1d7e86 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 109;
++				CURRENT_PROJECT_VERSION = 110;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..c1d7e86 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.9;
++				MARKETING_VERSION = 1.0.10;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -864,7 +864,7 @@ index 0000000..e04cec0
 +  }
 +}
 diff --git a/lib/module/code_editor/codemirror/io.dart b/lib/module/code_editor/codemirror/io.dart
-index a0dbe05..49467ee 100644
+index a0dbe05..0190cee 100644
 --- a/lib/module/code_editor/codemirror/io.dart
 +++ b/lib/module/code_editor/codemirror/io.dart
 @@ -148,7 +148,7 @@ class CodeMirrorViewState extends ConsumerState<CodeMirrorView> {
@@ -889,21 +889,21 @@ index a0dbe05..49467ee 100644
 +    color: Color(0xffd6d5d4),
 +    backgroundColor: Color(0xff090300),
 +  ),
-+  'comment': TextStyle(color: Color(0xff5c5855), fontStyle: FontStyle.italic),
-+  'quote': TextStyle(color: Color(0xff5c5855), fontStyle: FontStyle.italic),
++  'comment': TextStyle(color: Color(0xffcdab53)),
++  'quote': TextStyle(color: Color(0xffcdab53)),
 +  'keyword': TextStyle(color: Color(0xffdb2d20)),
 +  'selector-tag': TextStyle(color: Color(0xffdb2d20)),
 +  'literal': TextStyle(color: Color(0xffa16a94)),
-+  'number': TextStyle(color: Color(0xffdb2d20)),
-+  'string': TextStyle(color: Color(0xff01a252)),
-+  'regexp': TextStyle(color: Color(0xff01a252)),
-+  'variable': TextStyle(color: Color(0xffa5a2a2)),
-+  'template-variable': TextStyle(color: Color(0xffa5a2a2)),
-+  'tag': TextStyle(color: Color(0xffa5a2a2)),
++  'number': TextStyle(color: Color(0xffa16a94)),
++  'string': TextStyle(color: Color(0xfffded02)),
++  'regexp': TextStyle(color: Color(0xfffded02)),
++  'variable': TextStyle(color: Color(0xff01a252)),
++  'template-variable': TextStyle(color: Color(0xff01a0e4)),
++  'tag': TextStyle(color: Color(0xffdb2d20)),
 +  'name': TextStyle(color: Color(0xff01a0e4)),
-+  'title': TextStyle(color: Color(0xff01a0e4)),
++  'title': TextStyle(color: Color(0xffe8bbd0)),
 +  'section': TextStyle(color: Color(0xff01a0e4)),
-+  'function': TextStyle(color: Color(0xff01a0e4)),
++  'function': TextStyle(color: Color(0xffe8bbd0)),
 +  'built_in': TextStyle(color: Color(0xff01a0e4)),
 +  'builtin-name': TextStyle(color: Color(0xff01a0e4)),
 +  'type': TextStyle(color: Color(0xfffded02)),
@@ -922,7 +922,7 @@ index a0dbe05..49467ee 100644
 +  'deletion': TextStyle(color: Color(0xffdb2d20)),
 +  'link': TextStyle(color: Color(0xff01a0e4)),
 +  'bullet': TextStyle(color: Color(0xffa16a94)),
-+  'code': TextStyle(color: Color(0xff01a252)),
++  'code': TextStyle(color: Color(0xfffded02)),
 +  'emphasis': TextStyle(fontStyle: FontStyle.italic),
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
@@ -2663,7 +2663,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..e3a51ed 100644
+index 358100b..85ad439 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -2671,7 +2671,7 @@ index 358100b..e3a51ed 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.9+109
++version: 1.0.10+110
  
  environment:
    sdk: ^3.14.0
