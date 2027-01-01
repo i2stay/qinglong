@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..cf72831 100644
+index 767b641..acdf1cb 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..cf72831 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 113;
++				CURRENT_PROJECT_VERSION = 114;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..cf72831 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.13;
++				MARKETING_VERSION = 1.0.14;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..cf72831 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 113;
++				CURRENT_PROJECT_VERSION = 114;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..cf72831 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.13;
++				MARKETING_VERSION = 1.0.14;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..cf72831 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 113;
++				CURRENT_PROJECT_VERSION = 114;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..cf72831 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.13;
++				MARKETING_VERSION = 1.0.14;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -225,10 +225,10 @@ index 0eca25f..9129cd0 100644
  		<key>UISupportedInterfaceOrientations</key>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..f1b1b2e
+index 0000000..7acb7ef
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,186 @@
+@@ -0,0 +1,190 @@
 +import Flutter
 +import UIKit
 +
@@ -408,8 +408,12 @@ index 0000000..f1b1b2e
 +    }
 +    effectView.frame = container.bounds
 +    effectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-+    effectView.layer.cornerRadius = frame.height / 2
-+    effectView.clipsToBounds = true
++    if #available(iOS 26.0, *) {
++      effectView.cornerConfiguration = .capsule()
++    } else {
++      effectView.layer.cornerRadius = 24
++      effectView.clipsToBounds = true
++    }
 +    container.addSubview(effectView)
 +  }
 +
@@ -1307,8 +1311,40 @@ index 9a58e0a..d22a031 100644
  
  class AboutPage extends ConsumerStatefulWidget {
    const AboutPage({super.key});
+diff --git a/lib/module/others/change_account_page.dart b/lib/module/others/change_account_page.dart
+index 988fe73..f95c6b4 100644
+--- a/lib/module/others/change_account_page.dart
++++ b/lib/module/others/change_account_page.dart
+@@ -143,21 +143,12 @@ class ChangeAccountPageState extends ConsumerState<ChangeAccountPage> {
+       child: Row(
+         children: [
+           // 头像：取别名的第一个字符
+-          Container(
+-            width: 42,
+-            height: 42,
+-            alignment: Alignment.center,
+-            decoration: BoxDecoration(
+-              color: primary.withValues(alpha: dark ? 0.22 : 0.10),
+-              borderRadius: BorderRadius.circular(21),
+-            ),
+-            child: Text(
+-              alias.characters.first.toUpperCase(),
+-              style: TextStyle(
+-                color: primary,
+-                fontSize: 16,
+-                fontWeight: FontWeight.w600,
+-              ),
++          ClipOval(
++            child: Image.asset(
++              "assets/images/ql.png",
++              width: 42,
++              height: 42,
++              fit: BoxFit.cover,
+             ),
+           ),
+           const SizedBox(width: 12),
 diff --git a/lib/module/others/other_page.dart b/lib/module/others/other_page.dart
-index 7d9207e..c2d7e01 100644
+index 7d9207e..ca8eb1e 100644
 --- a/lib/module/others/other_page.dart
 +++ b/lib/module/others/other_page.dart
 @@ -99,7 +99,7 @@ class OtherPageState extends ConsumerState<OtherPage>
@@ -1558,24 +1594,6 @@ index 7d9207e..c2d7e01 100644
 -                                      );
 -                                    },
 -                                  ),
--                          ),
--                          Expanded(
--                            child:
--                                SingleAccountPageState.ofUserInfo(context)
--                                    .useSecretLogined
--                                ? const SizedBox.shrink()
--                                : buildOtherFun2(
--                                    "系统配置",
--                                    CupertinoIcons.slider_horizontal_3,
--                                    () {
--                                      Navigator.of(context).push(
--                                        CupertinoPageRoute(
--                                          builder: (context) =>
--                                              const SystemConfigPage(),
--                                        ),
--                                      );
--                                    },
--                                  ),
 +                _settingsSection("管理", [
 +                  _settingsRow(
 +                    CupertinoIcons.bookmark,
@@ -1597,6 +1615,24 @@ index 7d9207e..c2d7e01 100644
 -                                    .useSecretLogined
 -                                ? const SizedBox.shrink()
 -                                : buildOtherFun2(
+-                                    "系统配置",
+-                                    CupertinoIcons.slider_horizontal_3,
+-                                    () {
+-                                      Navigator.of(context).push(
+-                                        CupertinoPageRoute(
+-                                          builder: (context) =>
+-                                              const SystemConfigPage(),
+-                                        ),
+-                                      );
+-                                    },
+-                                  ),
+-                          ),
+-                          Expanded(
+-                            child:
+-                                SingleAccountPageState.ofUserInfo(context)
+-                                    .useSecretLogined
+-                                ? const SizedBox.shrink()
+-                                : buildOtherFun2(
 -                                    "两步验证",
 -                                    CupertinoIcons.lock_shield,
 -                                    () {
@@ -1612,7 +1648,10 @@ index 7d9207e..c2d7e01 100644
 -                        ],
 -                      ),
 -                    ],
--                  ),
++                        );
++                      }
++                    },
+                   ),
 -                ),
 -                const SizedBox(height: 20),
 -                Container(
@@ -1628,10 +1667,7 @@ index 7d9207e..c2d7e01 100644
 -                  padding: const EdgeInsets.symmetric(
 -                    vertical: 10,
 -                    horizontal: 15,
-+                        );
-+                      }
-+                    },
-                   ),
+-                  ),
 -                  child: Column(
 -                    crossAxisAlignment: CrossAxisAlignment.start,
 -                    children: [
@@ -1974,13 +2010,7 @@ index 7d9207e..c2d7e01 100644
 -                            ),
 -                          ),
 -                        ],
-+                    );
-+                  }),
-+                  _settingsRow(CupertinoIcons.envelope, "通知设置", () {
-+                    Navigator.of(context).push(
-+                      CupertinoPageRoute(
-+                        builder: (context) => const PushSettingPage(),
-                       ),
+-                      ),
 -                      const SizedBox(height: 10),
 -                      Row(
 -                        children: [
@@ -2033,7 +2063,13 @@ index 7d9207e..c2d7e01 100644
 -                            ),
 -                          ),
 -                        ],
--                      ),
++                    );
++                  }),
++                  _settingsRow(CupertinoIcons.envelope, "通知设置", () {
++                    Navigator.of(context).push(
++                      CupertinoPageRoute(
++                        builder: (context) => const PushSettingPage(),
+                       ),
 -                    ],
 -                  ),
 -                ),
@@ -2065,7 +2101,7 @@ index 7d9207e..c2d7e01 100644
                  SizedBox(
                    height:
                        kBottomNavigationBarHeight +
-@@ -1009,6 +582,120 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -1009,6 +582,130 @@ class OtherPageState extends ConsumerState<OtherPage>
      }
    }
  
@@ -2073,10 +2109,20 @@ index 7d9207e..c2d7e01 100644
 +  /// LCSign 设置页同款分组列表：小标题 + 圆角分组 + 行（图标/名称/箭头）
 +  Widget _settingsSection(String title, List<Widget> rows) {
 +    return Padding(
-+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
++      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
 +      child: Column(
 +        crossAxisAlignment: CrossAxisAlignment.start,
 +        children: [
++          Padding(
++            padding: const EdgeInsets.only(left: 4, bottom: 12),
++            child: Text(
++              title,
++              style: TextStyle(
++                fontSize: 13,
++                color: ref.watch(themeProvider).themeColor.descColor(),
++              ),
++            ),
++          ),
 +          for (int i = 0; i < rows.length; i++) ...[
 +            rows[i],
 +            if (i != rows.length - 1) const SizedBox(height: 14),
@@ -2186,6 +2232,17 @@ index 7d9207e..c2d7e01 100644
    Widget buildOtherFun(String title, String icon, GestureTapCallback onTap) {
      return Container(
        margin: const EdgeInsets.symmetric(horizontal: 2),
+@@ -1076,9 +773,7 @@ class OtherPageState extends ConsumerState<OtherPage>
+   }
+ 
+   String getImageByVIPLogo() {
+-    return ref.watch(themeProvider).themeMode == modeDark
+-        ? "assets/images/ql_dark.png"
+-        : "assets/images/ql.png";
++    return "assets/images/ql.png";
+   }
+ 
+   @override
 diff --git a/lib/module/setting_page.dart b/lib/module/setting_page.dart
 index 5eb89d8..2e5c11d 100644
 --- a/lib/module/setting_page.dart
@@ -2874,7 +2931,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..07a57fc 100644
+index 358100b..7da83bd 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -2882,7 +2939,7 @@ index 358100b..07a57fc 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.13+113
++version: 1.0.14+114
  
  environment:
    sdk: ^3.14.0
