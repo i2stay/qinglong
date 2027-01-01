@@ -221,15 +221,16 @@ index 0eca25f..9129cd0 100644
  		<key>UISupportedInterfaceOrientations</key>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..d5c5221
+index 0000000..cab90a2
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,284 @@
+@@ -0,0 +1,147 @@
 +import Flutter
 +import UIKit
 +
-+/// 原生液体玻璃底部导航（iOS 26+ 使用 UIGlassEffect，
-+/// iOS 27 SDK 编译时即为系统标准材质；低版本回退系统毛玻璃）。
++/// 系统 TabBar 底部导航：内嵌 UITabBarController，
++/// iOS 26/27 上系统自动渲染液体玻璃悬浮栏 + 可拖动透镜，
++/// 与原生 SwiftUI TabView（如 QinglongClientPro）同一套系统效果。
 +/// Flutter 侧通过 PlatformView 嵌入，点按/长按经 MethodChannel 回传。
 +final class LiquidGlassTabBarFactory: NSObject, FlutterPlatformViewFactory {
 +  private let messenger: FlutterBinaryMessenger
@@ -257,15 +258,13 @@ index 0000000..d5c5221
 +  }
 +}
 +
-+final class LiquidGlassTabBarView: NSObject, FlutterPlatformView {
++final class LiquidGlassTabBarView: NSObject, FlutterPlatformView,
++  UITabBarControllerDelegate
++{
 +  private let container = UIView()
 +  private let channel: FlutterMethodChannel
-+  private var buttons: [UIButton] = []
-+  private var stackView: UIStackView?
-+  private var selectionPill: UIVisualEffectView?
-+  private var backgroundView: UIVisualEffectView?
++  private let tabBarController = UITabBarController()
 +  private var selectedIndex: Int
-+  private let accent: UIColor
 +
 +  init(
 +    frame: CGRect,
@@ -279,7 +278,7 @@ index 0000000..d5c5221
 +    )
 +    selectedIndex = args["selectedIndex"] as? Int ?? 0
 +    let argb = args["accentColor"] as? Int ?? 0xFF20B54F
-+    accent = UIColor(
++    let accent = UIColor(
 +      red: CGFloat((argb >> 16) & 0xFF) / 255.0,
 +      green: CGFloat((argb >> 8) & 0xFF) / 255.0,
 +      blue: CGFloat(argb & 0xFF) / 255.0,
@@ -292,107 +291,58 @@ index 0000000..d5c5221
 +    }
 +    container.backgroundColor = .clear
 +
-+    // 玻璃胶囊背景：iOS 26+ 真液体玻璃，低版本系统材质
-+    let effect: UIVisualEffect
-+    if #available(iOS 26.0, *) {
-+      let glass = UIGlassEffect()
-+      glass.isInteractive = true
-+      effect = glass
-+    } else {
-+      effect = UIBlurEffect(style: .systemMaterial)
-+    }
-+    let background = UIVisualEffectView(effect: effect)
-+    background.translatesAutoresizingMaskIntoConstraints = false
-+    background.layer.cornerRadius = 30
-+    background.layer.cornerCurve = .continuous
-+    background.clipsToBounds = true
-+    container.addSubview(background)
-+    backgroundView = background
-+    NSLayoutConstraint.activate([
-+      background.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-+      background.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-+      background.topAnchor.constraint(equalTo: container.topAnchor),
-+      background.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-+    ])
-+
-+    // 选中胶囊：系统 TabBar 的液体玻璃选中透镜，只罩住选中项，
-+    // 其余按钮直接坐在玻璃栏上，不给每个按钮套玻璃。
-+    let pillEffect: UIVisualEffect
-+    if #available(iOS 26.0, *) {
-+      let pillGlass = UIGlassEffect()
-+      pillGlass.isInteractive = true
-+      pillEffect = pillGlass
-+    } else {
-+      pillEffect = UIBlurEffect(style: .systemThinMaterial)
-+    }
-+    let pill = UIVisualEffectView(effect: pillEffect)
-+    pill.layer.cornerCurve = .continuous
-+    pill.clipsToBounds = true
-+    pill.isUserInteractionEnabled = false
-+    background.contentView.addSubview(pill)
-+    selectionPill = pill
-+
 +    let titles = args["titles"] as? [String] ?? []
 +    let symbols = args["symbols"] as? [String] ?? []
-+    let stack = UIStackView()
-+    stack.axis = .horizontal
-+    stack.distribution = .fillEqually
-+    stack.alignment = .fill
-+    stack.spacing = 4
-+    stack.translatesAutoresizingMaskIntoConstraints = false
-+    background.contentView.addSubview(stack)
-+    stackView = stack
++
++    // 占位子控制器：内容透明，只借系统 TabBar 的玻璃外观与拖动透镜
++    let controllers: [UIViewController] = titles.enumerated().map {
++      index, title in
++      let vc = UIViewController()
++      vc.view.backgroundColor = .clear
++      let symbol = index < symbols.count ? symbols[index] : "circle"
++      vc.tabBarItem = UITabBarItem(
++        title: title,
++        image: UIImage(systemName: symbol),
++        selectedImage: UIImage(systemName: symbol)
++      )
++      return vc
++    }
++    tabBarController.viewControllers = controllers
++    tabBarController.delegate = self
++    tabBarController.selectedIndex = min(
++      max(selectedIndex, 0), max(controllers.count - 1, 0))
++    tabBarController.view.backgroundColor = .clear
++    tabBarController.tabBar.tintColor = accent
++    tabBarController.tabBar.unselectedItemTintColor = .secondaryLabel
++    tabBarController.tabBar.isTranslucent = true
++
++    let host = tabBarController.view!
++    host.backgroundColor = .clear
++    host.translatesAutoresizingMaskIntoConstraints = false
++    container.addSubview(host)
 +    NSLayoutConstraint.activate([
-+      stack.leadingAnchor.constraint(
-+        equalTo: background.contentView.leadingAnchor, constant: 6),
-+      stack.trailingAnchor.constraint(
-+        equalTo: background.contentView.trailingAnchor, constant: -6),
-+      stack.topAnchor.constraint(
-+        equalTo: background.contentView.topAnchor, constant: 6),
-+      stack.bottomAnchor.constraint(
-+        equalTo: background.contentView.bottomAnchor, constant: -6),
++      host.leadingAnchor.constraint(equalTo: container.leadingAnchor),
++      host.trailingAnchor.constraint(equalTo: container.trailingAnchor),
++      host.topAnchor.constraint(equalTo: container.topAnchor),
++      host.bottomAnchor.constraint(equalTo: container.bottomAnchor),
 +    ])
 +
-+    for (index, title) in titles.enumerated() {
-+      let button = UIButton(type: .system)
-+      button.tag = index
-+      var config = UIButton.Configuration.plain()
-+      config.title = title
-+      config.image = UIImage(
-+        systemName: index < symbols.count ? symbols[index] : "circle")
-+      config.imagePlacement = .top
-+      config.imagePadding = 2
-+      config.titleTextAttributesTransformer =
-+        UIConfigurationTextAttributesTransformer { incoming in
-+          var outgoing = incoming
-+          outgoing.font = UIFont.systemFont(ofSize: 11, weight: .medium)
-+          return outgoing
-+        }
-+      config.cornerStyle = .capsule
-+      button.configuration = config
-+      button.addTarget(
-+        self, action: #selector(onTap(_:)), for: .touchUpInside)
-+      let longPress = UILongPressGestureRecognizer(
-+        target: self, action: #selector(onLongPress(_:)))
-+      button.addGestureRecognizer(longPress)
-+      buttons.append(button)
-+      stack.addArrangedSubview(button)
-+    }
-+    refreshSelection()
-+
-+    // 拖动玻璃透镜：按住选中胶囊左右拖，胶囊跟手放大，
-+    // 松手吸附到最近的 Tab 并切换（系统 TabBar 的拖动行为）。
-+    let pan = UIPanGestureRecognizer(
-+      target: self, action: #selector(onPan(_:)))
-+    pan.cancelsTouchesInView = false
-+    container.addGestureRecognizer(pan)
++    // 长按「我的」切换账号（原有行为）
++    let longPress = UILongPressGestureRecognizer(
++      target: self, action: #selector(onLongPress(_:)))
++    longPress.minimumPressDuration = 0.45
++    longPress.cancelsTouchesInView = false
++    tabBarController.tabBar.addGestureRecognizer(longPress)
 +
 +    channel.setMethodCallHandler { [weak self] call, result in
-+      guard let self = self else { result(nil); return }
++      guard let self else { result(nil); return }
 +      if call.method == "setSelectedIndex",
-+        let index = call.arguments as? Int {
++        let index = call.arguments as? Int,
++        index >= 0,
++        index < (self.tabBarController.viewControllers?.count ?? 0)
++      {
 +        self.selectedIndex = index
-+        self.refreshSelection()
++        self.tabBarController.selectedIndex = index
 +      }
 +      result(nil)
 +    }
@@ -400,112 +350,25 @@ index 0000000..d5c5221
 +
 +  func view() -> UIView { container }
 +
-+  private func refreshSelection() {
-+    for (index, button) in buttons.enumerated() {
-+      let selected = index == selectedIndex
-+      var config = button.configuration ?? UIButton.Configuration.plain()
-+      config.background.backgroundColor = .clear
-+      config.baseForegroundColor = selected ? accent : UIColor.secondaryLabel
-+      button.configuration = config
-+      button.accessibilityTraits = selected ? [.button, .selected] : [.button]
-+    }
-+    moveSelectionPill(animated: true)
-+  }
++  // MARK: - UITabBarControllerDelegate
 +
-+  private func moveSelectionPill(animated: Bool) {
-+    guard let pill = selectionPill,
-+      let stack = stackView,
-+      selectedIndex >= 0,
-+      selectedIndex < buttons.count
-+    else { return }
-+    container.layoutIfNeeded()
-+    guard let contentView = backgroundView?.contentView else { return }
-+    let target = buttons[selectedIndex].convert(
-+      buttons[selectedIndex].bounds, to: contentView)
-+    guard target.width > 0 else {
-+      // 首次布局还没完成，下一轮 runloop 再放
-+      DispatchQueue.main.async { [weak self] in
-+        self?.moveSelectionPill(animated: false)
-+      }
-+      return
-+    }
-+    let frame = target.insetBy(dx: 2, dy: 2)
-+    pill.layer.cornerRadius = frame.height / 2
-+    if animated && pill.frame != .zero {
-+      UIView.animate(
-+        withDuration: 0.35,
-+        delay: 0,
-+        usingSpringWithDamping: 0.85,
-+        initialSpringVelocity: 0.4,
-+        options: [.curveEaseOut, .allowUserInteraction]
-+      ) {
-+        pill.frame = frame
-+      }
-+    } else {
-+      pill.frame = frame
-+    }
-+    _ = stack
-+  }
-+
-+  @objc private func onTap(_ sender: UIButton) {
-+    channel.invokeMethod("onTap", arguments: sender.tag)
++  func tabBarController(
++    _ tabBarController: UITabBarController,
++    didSelect viewController: UIViewController
++  ) {
++    selectedIndex = tabBarController.selectedIndex
++    channel.invokeMethod("onTap", arguments: selectedIndex)
 +  }
 +
 +  @objc private func onLongPress(_ gesture: UILongPressGestureRecognizer) {
-+    guard gesture.state == .began,
-+      let button = gesture.view as? UIButton else { return }
-+    channel.invokeMethod("onLongTap", arguments: button.tag)
-+  }
-+}
-+
-+extension LiquidGlassTabBarView {
-+  @objc func onPan(_ gesture: UIPanGestureRecognizer) {
-+    guard let pill = selectionPill,
-+      let contentView = backgroundView?.contentView,
-+      !buttons.isEmpty
-+    else { return }
-+    let location = gesture.location(in: contentView)
-+    let centers = buttons.map {
-+      $0.convert(CGPoint(x: $0.bounds.midX, y: $0.bounds.midY), to: contentView).x
-+    }
-+    switch gesture.state {
-+    case .began:
-+      contentView.bringSubviewToFront(pill)
-+      UIView.animate(withDuration: 0.2) {
-+        pill.transform = CGAffineTransform(scaleX: 1.08, y: 1.18)
-+      }
-+    case .changed:
-+      let minX = centers.first ?? location.x
-+      let maxX = centers.last ?? location.x
-+      let x = min(max(location.x, minX), maxX)
-+      pill.center = CGPoint(x: x, y: pill.center.y)
-+      // 拖到哪个 Tab 上，哪个先变色
-+      let nearest = centers.enumerated().min {
-+        abs($0.element - x) < abs($1.element - x)
-+      }?.offset ?? selectedIndex
-+      if nearest != selectedIndex {
-+        selectedIndex = nearest
-+        refreshSelectionColorsOnly()
-+      }
-+    case .ended, .cancelled, .failed:
-+      UIView.animate(withDuration: 0.2) {
-+        pill.transform = .identity
-+      }
-+      contentView.sendSubviewToBack(pill)
-+      channel.invokeMethod("onTap", arguments: selectedIndex)
-+      moveSelectionPill(animated: true)
-+    default:
-+      break
-+    }
-+  }
-+
-+  func refreshSelectionColorsOnly() {
-+    for (index, button) in buttons.enumerated() {
-+      let selected = index == selectedIndex
-+      var config = button.configuration ?? UIButton.Configuration.plain()
-+      config.background.backgroundColor = .clear
-+      config.baseForegroundColor = selected ? accent : UIColor.secondaryLabel
-+      button.configuration = config
++    guard gesture.state == .began else { return }
++    let bar = tabBarController.tabBar
++    let count = tabBarController.viewControllers?.count ?? 0
++    guard count > 0 else { return }
++    let x = gesture.location(in: bar).x
++    let index = min(count - 1, max(0, Int(x / (bar.bounds.width / CGFloat(count)))))
++    if index == count - 1 {
++      channel.invokeMethod("onLongTap", arguments: index)
 +    }
 +  }
 +}
@@ -753,7 +616,7 @@ index 0000000..e04cec0
 +  }
 +}
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
-index 8a343c9..a6ad88f 100644
+index 8a343c9..d3669ea 100644
 --- a/lib/module/home/home_page.dart
 +++ b/lib/module/home/home_page.dart
 @@ -11,6 +11,7 @@ import 'package:qinglong_app/base/single_account_page.dart';
@@ -859,21 +722,16 @@ index 8a343c9..a6ad88f 100644
                    children: [
                      Positioned.fill(
                        child: TaskPage(
-@@ -274,7 +325,38 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -274,7 +325,33 @@ class HomePageState extends ConsumerState<HomePage> {
                      Positioned.fill(child: OtherPage(key: meKey)),
                    ],
                  ),
 -                bottomNavigationBar: ClipRect(
 +                bottomNavigationBar: LiquidGlassTabBar.isSupported && _navVisible
 +                    ? Padding(
-+                        padding: EdgeInsets.fromLTRB(
-+                          16,
-+                          0,
-+                          16,
-+                          MediaQuery.of(context).padding.bottom > 0 ? 8 : 12,
-+                        ),
++                        padding: EdgeInsets.zero,
 +                        child: SizedBox(
-+                          height: 60,
++                          height: 88,
 +                          child: LiquidGlassTabBar(
 +                            titles: titles.map((e) => e.title).toList(),
 +                            symbols: const [
@@ -899,7 +757,7 @@ index 8a343c9..a6ad88f 100644
                    child: BackdropFilter(
                      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
                      child: Container(
-@@ -308,66 +390,15 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -308,66 +385,15 @@ class HomePageState extends ConsumerState<HomePage> {
                                ),
                              )
                              .toList(),
@@ -1030,10 +888,10 @@ index 5eb89d8..6f8c49f 100644
                            padding: const EdgeInsets.symmetric(
                              vertical: 3,
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..ecddaeb 100644
+index 7cae916..adde3a7 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
-@@ -576,9 +576,22 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -576,6 +576,18 @@ class TaskPageState extends ConsumerState<TaskPage>
                        controller: _scrollController,
                        headerSliverBuilder:
                            (BuildContext context, bool innerBoxIsScrolled) {
@@ -1051,13 +909,29 @@ index 7cae916..ecddaeb 100644
 +                            }
                              return [
                                _buildAppBar(ref, model),
--                              SliverOverlapAbsorber(
-+                              if (showFilterTabs)
-+                                SliverOverlapAbsorber(
-                                 handle:
-                                     NestedScrollView.sliverOverlapAbsorberHandleFor(
-                                       context,
-@@ -1115,8 +1128,14 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+                               SliverOverlapAbsorber(
+@@ -590,6 +602,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+                                     _tabController!,
+                                     ref,
+                                     editMode,
++                                    visible: showFilterTabs,
+                                   ),
+                                 ),
+                               ),
+@@ -1067,7 +1080,11 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+     return ListView.separated(
+       padding: EdgeInsets.only(
+         bottom: kBottomNavigationBarHeight + 50,
+-        top: widget.onlyShowPullRepo ? 0 : kToolbarHeight,
++        top: widget.onlyShowPullRepo
++            ? 0
++            : (SpUtil.getBool(spShowTaskFilterTabs, defValue: true)
++                  ? kToolbarHeight
++                  : 0),
+       ),
+       shrinkWrap: true,
+       physics: const NeverScrollableScrollPhysics(),
+@@ -1115,8 +1132,14 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
                  false) ||
              (item.schedule?.contains(widget.searchText.toLowerCase()) ??
                  false)) {
@@ -1074,7 +948,7 @@ index 7cae916..ecddaeb 100644
          } else {
            return const SizedBox.shrink();
          }
-@@ -1149,7 +1168,7 @@ class TaskItemCell extends StatelessWidget {
+@@ -1149,7 +1172,7 @@ class TaskItemCell extends StatelessWidget {
      // 滑动时卡片圆角归零与方形菜单平直对接，关闭后恢复圆角；
      // 边距放 Slidable 外层，保证菜单与卡片同宽、不贴屏幕边缘
      return Padding(
@@ -1083,7 +957,7 @@ index 7cae916..ecddaeb 100644
        child: Slidable(
          enabled: !editMode,
          key: ValueKey(bean.sId),
-@@ -1255,16 +1274,10 @@ class TaskItemCell extends StatelessWidget {
+@@ -1255,16 +1278,10 @@ class TaskItemCell extends StatelessWidget {
                    decoration: BoxDecoration(
                      color: bean.isPinned == 1
                          ? ref.watch(themeProvider).themeColor.pinColor()
@@ -1104,7 +978,7 @@ index 7cae916..ecddaeb 100644
                    ),
                    child: cardChild,
                  );
-@@ -1393,59 +1406,37 @@ class TaskItemCell extends StatelessWidget {
+@@ -1393,59 +1410,37 @@ class TaskItemCell extends StatelessWidget {
                                  ],
                                ),
                                const SizedBox(height: 8),
@@ -1120,20 +994,7 @@ index 7cae916..ecddaeb 100644
 -                                          .descColor(),
 -                                      fontSize: 12,
 -                                    ),
-+                              // 第二、三行：定时规则、命令各一行（平铺列表样式）
-+                              Align(
-+                                alignment: Alignment.centerLeft,
-+                                child: Text(
-+                                  bean.schedule ?? "",
-+                                  maxLines: 1,
-+                                  overflow: TextOverflow.ellipsis,
-+                                  style: TextStyle(
-+                                    color: ref
-+                                        .watch(themeProvider)
-+                                        .themeColor
-+                                        .descColor(),
-+                                    fontSize: 13,
-                                   ),
+-                                  ),
 -                                  const SizedBox(width: 6),
 -                                  Expanded(
 -                                    child: Material(
@@ -1151,7 +1012,20 @@ index 7cae916..ecddaeb 100644
 -                                        ),
 -                                      ),
 -                                    ),
--                                  ),
++                              // 第二、三行：定时规则、命令各一行（平铺列表样式）
++                              Align(
++                                alignment: Alignment.centerLeft,
++                                child: Text(
++                                  bean.schedule ?? "",
++                                  maxLines: 1,
++                                  overflow: TextOverflow.ellipsis,
++                                  style: TextStyle(
++                                    color: ref
++                                        .watch(themeProvider)
++                                        .themeColor
++                                        .descColor(),
++                                    fontSize: 13,
+                                   ),
 -                                  const SizedBox(width: 8),
 -                                  // Expanded（tight）保证命令真正右对齐
 -                                  Expanded(
@@ -1193,3 +1067,40 @@ index 7cae916..ecddaeb 100644
                                ),
                              ],
                            ),
+@@ -1578,8 +1573,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+   final TabController tabController;
+   final WidgetRef ref;
+   final bool editMode;
++  final bool visible;
+ 
+-  const SliverTabBarDelegate(this.tabController, this.ref, this.editMode);
++  const SliverTabBarDelegate(
++    this.tabController,
++    this.ref,
++    this.editMode, {
++    this.visible = true,
++  });
+ 
+   @override
+   Widget build(
+@@ -1587,6 +1588,7 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+     double shrinkOffset,
+     bool overlapsContent,
+   ) {
++    if (!visible) return const SizedBox.shrink();
+     return SizedBox(
+       height: 55,
+       child: IgnorePointer(
+@@ -1664,10 +1666,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+   }
+ 
+   @override
+-  double get maxExtent => 55;
++  double get maxExtent => visible ? 55 : 0;
+ 
+   @override
+-  double get minExtent => 55;
++  double get minExtent => visible ? 55 : 0;
+ }
+ 
+ class EditModeButton extends ConsumerWidget {
