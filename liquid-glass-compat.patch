@@ -2087,7 +2087,7 @@ index 3d3904d..d51f9ee 100644
            appBar: QlAppBar(
              canBack: true,
 diff --git a/lib/module/task/task_detail/task_detail_page.dart b/lib/module/task/task_detail/task_detail_page.dart
-index 6b69090..34aa8d3 100644
+index 6b69090..a1d0d28 100644
 --- a/lib/module/task/task_detail/task_detail_page.dart
 +++ b/lib/module/task/task_detail/task_detail_page.dart
 @@ -141,29 +141,28 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
@@ -2139,6 +2139,58 @@ index 6b69090..34aa8d3 100644
                            },
                          ),
                        ),
+@@ -280,23 +279,11 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
+                                 .themeColor
+                                 .descColor(),
+                           ),
+-                          desc:
+-                              widget.taskBean.command
+-                                  ?.replaceAll("task ", "")
+-                                  .replaceAll("/", "_")
+-                                  .split(".")[0] ??
+-                              "-",
++                          desc: _logHistorySearch(),
+                           taped: () {
+                             Navigator.of(context).pushNamed(
+                               Routes.routeTaskLog,
+-                              arguments: {
+-                                "search":
+-                                    widget.taskBean.command
+-                                        ?.replaceAll("task ", "")
+-                                        .replaceAll("/", "_")
+-                                        .split(".")[0] ??
+-                                    "",
+-                              },
++                              arguments: {"search": _logHistorySearch()},
+                             );
+                           },
+                         ),
+@@ -621,6 +608,25 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
+     );
+   }
+ 
++  /// 日志历史搜索词：优先面板返回的 log_name / log_path 目录，
++  /// 命令拼出来的名字与实际日志目录对不上（多级路径时搜不到）。
++  String _logHistorySearch() {
++    final String logName = widget.taskBean.logName ?? "";
++    if (logName.isNotEmpty) return logName;
++    final String logPath = widget.taskBean.logPath ?? "";
++    if (logPath.contains("/")) {
++      return logPath.substring(0, logPath.lastIndexOf("/"));
++    }
++    return widget.taskBean.command
++            ?.replaceFirst("task ", "")
++            .trim()
++            .split(RegExp(r"\s+"))
++            .first
++            .replaceAll("/", "_")
++            .replaceAll(RegExp(r"\.[^.]+$"), "") ??
++        "";
++  }
++
+   void showLog() {
+     Navigator.of(context).push(
+       CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
 index 7cae916..3f18155 100644
 --- a/lib/module/task/task_page.dart
