@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..4faa210 100644
+index 767b641..038c234 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..4faa210 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 116;
++				CURRENT_PROJECT_VERSION = 117;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..4faa210 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.16;
++				MARKETING_VERSION = 1.0.17;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..4faa210 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 116;
++				CURRENT_PROJECT_VERSION = 117;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..4faa210 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.16;
++				MARKETING_VERSION = 1.0.17;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..4faa210 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 116;
++				CURRENT_PROJECT_VERSION = 117;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,15 +144,15 @@ index 767b641..4faa210 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.16;
++				MARKETING_VERSION = 1.0.17;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
 diff --git a/ios/Runner/AppDelegate.swift b/ios/Runner/AppDelegate.swift
-index 9413c69..a6d56ca 100644
+index 9413c69..1bbf80e 100644
 --- a/ios/Runner/AppDelegate.swift
 +++ b/ios/Runner/AppDelegate.swift
-@@ -1,16 +1,82 @@
+@@ -1,16 +1,80 @@
  import UIKit
  import Flutter
  
@@ -212,27 +212,25 @@ index 9413c69..a6d56ca 100644
 +          while let presented = top.presentedViewController {
 +            top = presented
 +          }
-+          // 系统 actionSheet: iOS 26/27 自动液体玻璃材质与变形动画
-+          let sheet = UIAlertController(
-+            title: args["title"] as? String,
-+            message: nil,
-+            preferredStyle: .actionSheet
++          // 系统 UIMenu: 从右上角按钮位置变形展开, LCSign 同款
++          let anchor = UIButton(type: .system)
++          anchor.frame = CGRect(
++            x: top.view.bounds.width - 70, y: 55, width: 48, height: 48
 +          )
-+          for (i, title) in titles.enumerated() {
-+            sheet.addAction(UIAlertAction(title: title, style: .default) { _ in
++          anchor.backgroundColor = .clear
++          let actions = titles.enumerated().map { i, title in
++            UIAction(title: title) { _ in
++              anchor.removeFromSuperview()
 +              result(i)
-+            })
++            }
 +          }
-+          sheet.addAction(UIAlertAction(title: "取消", style: .cancel) { _ in
-+            result(nil)
-+          })
-+          if let pop = sheet.popoverPresentationController {
-+            pop.sourceView = top.view
-+            pop.sourceRect = CGRect(
-+              x: top.view.bounds.width - 60, y: 60, width: 1, height: 1
-+            )
++          anchor.menu = UIMenu(title: "", children: actions)
++          anchor.showsMenuAsPrimaryAction = true
++          top.view.addSubview(anchor)
++          anchor.sendActions(for: .touchUpInside)
++          DispatchQueue.main.asyncAfter(deadline: .now() + 30) {
++            anchor.removeFromSuperview()
 +          }
-+          top.present(sheet, animated: true)
 +        }
 +      }
 +    }
@@ -482,7 +480,7 @@ index 0000000..5754d31
 +class SceneDelegate: FlutterSceneDelegate {
 +}
 diff --git a/lib/base/cupertino_sheet.dart b/lib/base/cupertino_sheet.dart
-index eac5689..1b0ad13 100644
+index eac5689..7fba0f7 100644
 --- a/lib/base/cupertino_sheet.dart
 +++ b/lib/base/cupertino_sheet.dart
 @@ -1,3 +1,6 @@
@@ -501,7 +499,7 @@ index eac5689..1b0ad13 100644
 +  // iOS: 系统原生菜单 (液体玻璃材质+变形动画, LCSign 同款)
 +  if (Platform.isIOS) {
 +    final items = list.whereType<CupertinoSheer>().toList();
-+    if (items.isNotEmpty && items.length == list.length) {
++    if (items.isNotEmpty) {
 +      const channel = MethodChannel("qinglong/native_menu");
 +      final int? index = await channel.invokeMethod<int>("showMenu", {
 +        "title": "更多操作",
@@ -3152,7 +3150,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..ddb1ac5 100644
+index 358100b..a0ed80f 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -3160,7 +3158,7 @@ index 358100b..ddb1ac5 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.16+116
++version: 1.0.17+117
  
  environment:
    sdk: ^3.14.0
