@@ -221,10 +221,10 @@ index 0eca25f..9129cd0 100644
  		<key>UISupportedInterfaceOrientations</key>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..90b2f01
+index 0000000..d5c5221
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,284 @@
 +import Flutter
 +import UIKit
 +
@@ -380,6 +380,13 @@ index 0000000..90b2f01
 +    }
 +    refreshSelection()
 +
++    // 拖动玻璃透镜：按住选中胶囊左右拖，胶囊跟手放大，
++    // 松手吸附到最近的 Tab 并切换（系统 TabBar 的拖动行为）。
++    let pan = UIPanGestureRecognizer(
++      target: self, action: #selector(onPan(_:)))
++    pan.cancelsTouchesInView = false
++    container.addGestureRecognizer(pan)
++
 +    channel.setMethodCallHandler { [weak self] call, result in
 +      guard let self = self else { result(nil); return }
 +      if call.method == "setSelectedIndex",
@@ -448,6 +455,58 @@ index 0000000..90b2f01
 +    guard gesture.state == .began,
 +      let button = gesture.view as? UIButton else { return }
 +    channel.invokeMethod("onLongTap", arguments: button.tag)
++  }
++}
++
++extension LiquidGlassTabBarView {
++  @objc func onPan(_ gesture: UIPanGestureRecognizer) {
++    guard let pill = selectionPill,
++      let contentView = backgroundView?.contentView,
++      !buttons.isEmpty
++    else { return }
++    let location = gesture.location(in: contentView)
++    let centers = buttons.map {
++      $0.convert(CGPoint(x: $0.bounds.midX, y: $0.bounds.midY), to: contentView).x
++    }
++    switch gesture.state {
++    case .began:
++      contentView.bringSubviewToFront(pill)
++      UIView.animate(withDuration: 0.2) {
++        pill.transform = CGAffineTransform(scaleX: 1.08, y: 1.18)
++      }
++    case .changed:
++      let minX = centers.first ?? location.x
++      let maxX = centers.last ?? location.x
++      let x = min(max(location.x, minX), maxX)
++      pill.center = CGPoint(x: x, y: pill.center.y)
++      // 拖到哪个 Tab 上，哪个先变色
++      let nearest = centers.enumerated().min {
++        abs($0.element - x) < abs($1.element - x)
++      }?.offset ?? selectedIndex
++      if nearest != selectedIndex {
++        selectedIndex = nearest
++        refreshSelectionColorsOnly()
++      }
++    case .ended, .cancelled, .failed:
++      UIView.animate(withDuration: 0.2) {
++        pill.transform = .identity
++      }
++      contentView.sendSubviewToBack(pill)
++      channel.invokeMethod("onTap", arguments: selectedIndex)
++      moveSelectionPill(animated: true)
++    default:
++      break
++    }
++  }
++
++  func refreshSelectionColorsOnly() {
++    for (index, button) in buttons.enumerated() {
++      let selected = index == selectedIndex
++      var config = button.configuration ?? UIButton.Configuration.plain()
++      config.background.backgroundColor = .clear
++      config.baseForegroundColor = selected ? accent : UIColor.secondaryLabel
++      button.configuration = config
++    }
 +  }
 +}
 diff --git a/ios/Runner/SceneDelegate.swift b/ios/Runner/SceneDelegate.swift
@@ -581,6 +640,30 @@ index ddf7ed6..d183c57 100644
      );
    }
  
+diff --git a/lib/base/single_account_page.dart b/lib/base/single_account_page.dart
+index 6019e6a..177e5fb 100644
+--- a/lib/base/single_account_page.dart
++++ b/lib/base/single_account_page.dart
+@@ -181,6 +181,11 @@ class SingleAccountPageState extends State<SingleAccountPage> {
+ 
+   GlobalKey<NavigatorState> navigator = GlobalKey();
+ 
++  /// 首页监听路由进出：子页面打开时隐藏原生玻璃导航，
++  /// 避免 PlatformView 压在子页面上面。
++  final RouteObserver<PageRoute<dynamic>> routeObserver =
++      RouteObserver<PageRoute<dynamic>>();
++
+   @override
+   Widget build(BuildContext context) {
+     return Builder(
+@@ -192,6 +197,7 @@ class SingleAccountPageState extends State<SingleAccountPage> {
+             return Routes.generateRoute(setting);
+           },
+           reportsRouteUpdateToEngine: true,
++          observers: [routeObserver],
+           initialRoute: ofUserInfo(context).isLogined()
+               ? Routes.routeHomePage
+               : Routes.routeLogin,
 diff --git a/lib/base/ui/liquid_glass_tab_bar.dart b/lib/base/ui/liquid_glass_tab_bar.dart
 new file mode 100644
 index 0000000..e04cec0
@@ -661,7 +744,7 @@ index 0000000..e04cec0
 +  }
 +}
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
-index 8a343c9..6b2d49a 100644
+index 8a343c9..a6ad88f 100644
 --- a/lib/module/home/home_page.dart
 +++ b/lib/module/home/home_page.dart
 @@ -11,6 +11,7 @@ import 'package:qinglong_app/base/single_account_page.dart';
@@ -672,7 +755,49 @@ index 8a343c9..6b2d49a 100644
  import 'package:qinglong_app/main.dart';
  import 'package:qinglong_app/module/config/config_page.dart';
  import 'package:qinglong_app/module/env/env_page.dart';
-@@ -241,8 +242,39 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -33,7 +34,7 @@ class HomePage extends ConsumerStatefulWidget {
+   HomePageState createState() => HomePageState();
+ }
+ 
+-class HomePageState extends ConsumerState<HomePage> {
++class HomePageState extends ConsumerState<HomePage> with RouteAware {
+   List<IndexBean> titles = [];
+ 
+   @override
+@@ -231,18 +232,72 @@ class HomePageState extends ConsumerState<HomePage> {
+ 
+   @override
+   void dispose() {
++    _routeObserver?.unsubscribe(this);
+     MultiAccountPageState.clearAction();
+     super.dispose();
+   }
+ 
+   bool showMask = false;
++  bool _navVisible = true;
++  RouteObserver<PageRoute<dynamic>>? _routeObserver;
++
++  @override
++  void didChangeDependencies() {
++    super.didChangeDependencies();
++    final route = ModalRoute.of(context);
++    if (route is PageRoute) {
++      _routeObserver = SingleAccountPageState.of(context)?.routeObserver;
++      _routeObserver?.subscribe(this, route);
++    }
++  }
++
++  @override
++  void didPushNext() {
++    if (mounted) setState(() => _navVisible = false);
++  }
++
++  @override
++  void didPopNext() {
++    if (mounted) setState(() => _navVisible = true);
++  }
+ 
+   GlobalKey<TaskPageState> taskKey = GlobalKey();
    GlobalKey<EnvPageState> envKey = GlobalKey();
    GlobalKey<OtherPageState> meKey = GlobalKey();
  
@@ -712,7 +837,7 @@ index 8a343c9..6b2d49a 100644
      return PopScope(
        canPop: false,
        onPopInvokedWithResult: (bool didPop, Object? result) async {
-@@ -257,11 +289,7 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -257,11 +312,7 @@ class HomePageState extends ConsumerState<HomePage> {
                child: Scaffold(
                  extendBody: true,
                  body: IndexedStack(
@@ -725,12 +850,12 @@ index 8a343c9..6b2d49a 100644
                    children: [
                      Positioned.fill(
                        child: TaskPage(
-@@ -274,7 +302,38 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -274,7 +325,38 @@ class HomePageState extends ConsumerState<HomePage> {
                      Positioned.fill(child: OtherPage(key: meKey)),
                    ],
                  ),
 -                bottomNavigationBar: ClipRect(
-+                bottomNavigationBar: LiquidGlassTabBar.isSupported
++                bottomNavigationBar: LiquidGlassTabBar.isSupported && _navVisible
 +                    ? Padding(
 +                        padding: EdgeInsets.fromLTRB(
 +                          16,
@@ -765,7 +890,7 @@ index 8a343c9..6b2d49a 100644
                    child: BackdropFilter(
                      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
                      child: Container(
-@@ -308,66 +367,15 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -308,66 +390,15 @@ class HomePageState extends ConsumerState<HomePage> {
                                ),
                              )
                              .toList(),
