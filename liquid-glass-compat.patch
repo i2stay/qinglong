@@ -888,7 +888,7 @@ index 5eb89d8..6f8c49f 100644
                            padding: const EdgeInsets.symmetric(
                              vertical: 3,
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..adde3a7 100644
+index 7cae916..24f9dc7 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -576,6 +576,18 @@ class TaskPageState extends ConsumerState<TaskPage>
@@ -918,25 +918,46 @@ index 7cae916..adde3a7 100644
                                    ),
                                  ),
                                ),
-@@ -1067,7 +1080,11 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
-     return ListView.separated(
-       padding: EdgeInsets.only(
-         bottom: kBottomNavigationBarHeight + 50,
+@@ -1064,15 +1077,21 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+   @override
+   Widget build(BuildContext context) {
+     super.build(context);
+-    return ListView.separated(
+-      padding: EdgeInsets.only(
+-        bottom: kBottomNavigationBarHeight + 50,
 -        top: widget.onlyShowPullRepo ? 0 : kToolbarHeight,
-+        top: widget.onlyShowPullRepo
-+            ? 0
-+            : (SpUtil.getBool(spShowTaskFilterTabs, defValue: true)
-+                  ? kToolbarHeight
-+                  : 0),
-       ),
-       shrinkWrap: true,
-       physics: const NeverScrollableScrollPhysics(),
-@@ -1115,8 +1132,14 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+-      ),
+-      shrinkWrap: true,
+-      physics: const NeverScrollableScrollPhysics(),
++    // 懒渲染列表：只构建可见行，1267 条也不卡（旧版同款做法）
++    return CustomScrollView(
++      physics: const AlwaysScrollableScrollPhysics(),
+       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+-      itemBuilder: (context, index) {
++      slivers: [
++        if (!widget.onlyShowPullRepo)
++          SliverOverlapInjector(
++            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
++          ),
++        SliverPadding(
++          padding: const EdgeInsets.only(
++            bottom: kBottomNavigationBarHeight + 50,
++          ),
++          sliver: SliverList.separated(
++            itemBuilder: (context, index) {
+         TaskBean item = widget.list[index];
+         if (widget.searchText.isEmpty ||
+             (item.name?.toLowerCase().contains(
+@@ -1115,12 +1134,21 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
                  false) ||
              (item.schedule?.contains(widget.searchText.toLowerCase()) ??
                  false)) {
 -          // 与环境变量列表一致：不加额外间隔，靠卡片自身 margin 形成间距
 -          return const SizedBox.shrink();
+-        } else {
+-          return const SizedBox.shrink();
+-        }
+-      },
 +          return Divider(
 +            height: 1,
 +            indent: 15,
@@ -945,10 +966,17 @@ index 7cae916..adde3a7 100644
 +                ? const Color(0xFF26262A)
 +                : const Color(0xFFE6E8EC),
 +          );
-         } else {
-           return const SizedBox.shrink();
-         }
-@@ -1149,7 +1172,7 @@ class TaskItemCell extends StatelessWidget {
++            } else {
++              return const SizedBox.shrink();
++            }
++            },
++          ),
++        ),
++      ],
+     );
+   }
+ 
+@@ -1149,7 +1177,7 @@ class TaskItemCell extends StatelessWidget {
      // 滑动时卡片圆角归零与方形菜单平直对接，关闭后恢复圆角；
      // 边距放 Slidable 外层，保证菜单与卡片同宽、不贴屏幕边缘
      return Padding(
@@ -957,7 +985,7 @@ index 7cae916..adde3a7 100644
        child: Slidable(
          enabled: !editMode,
          key: ValueKey(bean.sId),
-@@ -1255,16 +1278,10 @@ class TaskItemCell extends StatelessWidget {
+@@ -1255,16 +1283,10 @@ class TaskItemCell extends StatelessWidget {
                    decoration: BoxDecoration(
                      color: bean.isPinned == 1
                          ? ref.watch(themeProvider).themeColor.pinColor()
@@ -978,7 +1006,7 @@ index 7cae916..adde3a7 100644
                    ),
                    child: cardChild,
                  );
-@@ -1393,59 +1410,37 @@ class TaskItemCell extends StatelessWidget {
+@@ -1393,59 +1415,37 @@ class TaskItemCell extends StatelessWidget {
                                  ],
                                ),
                                const SizedBox(height: 8),
@@ -1067,7 +1095,7 @@ index 7cae916..adde3a7 100644
                                ),
                              ],
                            ),
-@@ -1578,8 +1573,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1578,8 +1578,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    final TabController tabController;
    final WidgetRef ref;
    final bool editMode;
@@ -1083,7 +1111,7 @@ index 7cae916..adde3a7 100644
  
    @override
    Widget build(
-@@ -1587,6 +1588,7 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1587,6 +1593,7 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
      double shrinkOffset,
      bool overlapsContent,
    ) {
@@ -1091,7 +1119,7 @@ index 7cae916..adde3a7 100644
      return SizedBox(
        height: 55,
        child: IgnorePointer(
-@@ -1664,10 +1666,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1664,10 +1671,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    }
  
    @override
@@ -1104,3 +1132,16 @@ index 7cae916..adde3a7 100644
  }
  
  class EditModeButton extends ConsumerWidget {
+diff --git a/lib/module/task/task_viewmodel.dart b/lib/module/task/task_viewmodel.dart
+index 65365c0..9425c53 100644
+--- a/lib/module/task/task_viewmodel.dart
++++ b/lib/module/task/task_viewmodel.dart
+@@ -31,7 +31,7 @@ class TaskViewModel extends BaseViewModel {
+   bool runAllTasked = false;
+ 
+   /// 分页与视图筛选（对齐官方 GET /crons?page&size&searchValue&filters）
+-  static const int pageSize = 20;
++  static const int pageSize = 10000; // 与旧版一致：一页拉全部，列表懒渲染
+   int page = 1;
+   int total = 0;
+   bool hasMore = true;
