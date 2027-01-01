@@ -2275,7 +2275,7 @@ index 6b69090..a1d0d28 100644
      Navigator.of(context).push(
        CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..3f18155 100644
+index 7cae916..592ea3f 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -379,11 +379,12 @@ class TaskPageState extends ConsumerState<TaskPage>
@@ -2413,24 +2413,22 @@ index 7cae916..3f18155 100644
                    ),
                    child: cardChild,
                  );
-@@ -1330,6 +1351,16 @@ class TaskItemCell extends StatelessWidget {
+@@ -1330,6 +1351,14 @@ class TaskItemCell extends StatelessWidget {
                                        mainAxisAlignment:
                                            MainAxisAlignment.start,
                                        children: [
 +                                        if (bean.isPinned == 1) ...[
-+                                          Icon(
++                                          const Icon(
 +                                            CupertinoIcons.pin_fill,
 +                                            size: 13,
-+                                            color: ref
-+                                                .watch(themeProvider)
-+                                                .primaryColor,
++                                            color: Color(0xFFFF3B30),
 +                                          ),
 +                                          const SizedBox(width: 4),
 +                                        ],
                                          Flexible(
                                            child: Material(
                                              color: Colors.transparent,
-@@ -1393,59 +1424,37 @@ class TaskItemCell extends StatelessWidget {
+@@ -1393,59 +1422,37 @@ class TaskItemCell extends StatelessWidget {
                                  ],
                                ),
                                const SizedBox(height: 8),
@@ -2519,7 +2517,7 @@ index 7cae916..3f18155 100644
                                ),
                              ],
                            ),
-@@ -1578,8 +1587,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1578,8 +1585,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    final TabController tabController;
    final WidgetRef ref;
    final bool editMode;
@@ -2535,7 +2533,7 @@ index 7cae916..3f18155 100644
  
    @override
    Widget build(
-@@ -1587,6 +1602,7 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1587,6 +1600,7 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
      double shrinkOffset,
      bool overlapsContent,
    ) {
@@ -2543,7 +2541,7 @@ index 7cae916..3f18155 100644
      return SizedBox(
        height: 55,
        child: IgnorePointer(
-@@ -1664,10 +1680,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1664,10 +1678,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    }
  
    @override
