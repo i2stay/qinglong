@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..81f6420 100644
+index 767b641..d6bd012 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..81f6420 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 105;
++				CURRENT_PROJECT_VERSION = 106;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..81f6420 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.5;
++				MARKETING_VERSION = 1.0.6;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..81f6420 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 105;
++				CURRENT_PROJECT_VERSION = 106;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..81f6420 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.5;
++				MARKETING_VERSION = 1.0.6;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..81f6420 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 105;
++				CURRENT_PROJECT_VERSION = 106;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,15 +144,15 @@ index 767b641..81f6420 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.5;
++				MARKETING_VERSION = 1.0.6;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
 diff --git a/ios/Runner/AppDelegate.swift b/ios/Runner/AppDelegate.swift
-index 9413c69..8ab5ba9 100644
+index 9413c69..10b86f7 100644
 --- a/ios/Runner/AppDelegate.swift
 +++ b/ios/Runner/AppDelegate.swift
-@@ -1,16 +1,29 @@
+@@ -1,16 +1,33 @@
  import UIKit
  import Flutter
  
@@ -181,6 +181,10 @@ index 9413c69..8ab5ba9 100644
 +      registrar.register(
 +        LiquidGlassTabBarFactory(messenger: registrar.messenger()),
 +        withId: "qinglong/liquid_glass_tab_bar"
++      )
++      registrar.register(
++        GlassBackgroundFactory(),
++        withId: "qinglong/glass_background"
 +      )
 +    }
 +  }
@@ -221,10 +225,10 @@ index 0eca25f..9129cd0 100644
  		<key>UISupportedInterfaceOrientations</key>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..cab90a2
+index 0000000..f1b1b2e
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,186 @@
 +import Flutter
 +import UIKit
 +
@@ -372,6 +376,45 @@ index 0000000..cab90a2
 +    }
 +  }
 +}
++
++/// 原生液体玻璃胶囊背景（UIGlassEffect），Flutter 按钮叠在上面。
++/// 与 LCSign 顶部左右胶囊同一套系统材质：透光、边缘高光、折射。
++final class GlassBackgroundFactory: NSObject, FlutterPlatformViewFactory {
++  func create(
++    withFrame frame: CGRect,
++    viewIdentifier viewId: Int64,
++    arguments args: Any?
++  ) -> FlutterPlatformView {
++    return GlassBackgroundView(frame: frame)
++  }
++}
++
++final class GlassBackgroundView: NSObject, FlutterPlatformView {
++  private let container = UIView()
++
++  init(frame: CGRect) {
++    super.init()
++    container.frame = frame
++    container.backgroundColor = .clear
++    let effectView: UIVisualEffectView
++    if #available(iOS 26.0, *) {
++      let glass = UIGlassEffect()
++      glass.isInteractive = true
++      effectView = UIVisualEffectView(effect: glass)
++    } else {
++      effectView = UIVisualEffectView(
++        effect: UIBlurEffect(style: .systemThinMaterial)
++      )
++    }
++    effectView.frame = container.bounds
++    effectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
++    effectView.layer.cornerRadius = frame.height / 2
++    effectView.clipsToBounds = true
++    container.addSubview(effectView)
++  }
++
++  func view() -> UIView { container }
++}
 diff --git a/ios/Runner/SceneDelegate.swift b/ios/Runner/SceneDelegate.swift
 new file mode 100644
 index 0000000..5754d31
@@ -506,16 +549,17 @@ index ddf7ed6..75b70c5 100644
    }
  
 diff --git a/lib/base/ql_app_bar.dart b/lib/base/ql_app_bar.dart
-index 3dabf26..52476b0 100644
+index 3dabf26..3e17b9c 100644
 --- a/lib/base/ql_app_bar.dart
 +++ b/lib/base/ql_app_bar.dart
-@@ -1,3 +1,5 @@
+@@ -1,3 +1,6 @@
++import 'dart:io';
 +import 'dart:ui';
 +
  import 'package:cupertino_ui/cupertino_ui.dart';
  import 'package:material_ui/material_ui.dart';
  import 'package:qinglong_app/base/sp_const.dart';
-@@ -54,10 +56,13 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -54,10 +57,13 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
      }
  
      Widget appBar = AppBar(
@@ -531,7 +575,7 @@ index 3dabf26..52476b0 100644
            if (!canClick2Vip) return;
  
            if (SpUtil.getBool(spSingleInstance, defValue: false)) {
-@@ -72,10 +77,35 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -72,10 +78,35 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
              ),
            );
          },
@@ -569,7 +613,7 @@ index 3dabf26..52476b0 100644
      );
  
      if (ref.watch(themeProvider).themeMode == modeLight) {
-@@ -94,3 +124,53 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -94,3 +125,54 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
    @override
    Size get preferredSize => const Size.fromHeight(kToolbarHeight);
  }
@@ -584,39 +628,40 @@ index 3dabf26..52476b0 100644
 +
 +  @override
 +  Widget build(BuildContext context) {
-+    final bool dark = Theme.of(context).brightness == Brightness.dark;
-+    // LCSign 顶部: 40 高的圆形/胶囊玻璃钮, 不是大椭圆
++    // LCSign 同款: 原生 UIGlassEffect 胶囊背景, Flutter 按钮叠在上面
 +    return Center(
 +      child: Padding(
 +        padding: const EdgeInsets.symmetric(horizontal: 4),
-+        child: ClipRRect(
-+          borderRadius: BorderRadius.circular(22),
-+          child: BackdropFilter(
-+            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-+            child: Container(
-+              height: 44,
-+              constraints: const BoxConstraints(minWidth: 44),
-+              padding: const EdgeInsets.symmetric(horizontal: 3),
-+              decoration: BoxDecoration(
-+                color: dark
-+                    ? Colors.white.withValues(alpha: 0.10)
-+                    : Colors.white.withValues(alpha: 0.45),
-+                borderRadius: BorderRadius.circular(22),
-+                border: Border.all(
-+                  color: dark
-+                      ? Colors.white.withValues(alpha: 0.22)
-+                      : Colors.black.withValues(alpha: 0.08),
-+                  width: 0.8,
++        child: SizedBox(
++          height: 44,
++          child: Stack(
++            alignment: Alignment.center,
++            children: [
++              Positioned.fill(
++                child: Platform.isIOS
++                    ? const UiKitView(viewType: "qinglong/glass_background")
++                    : ClipRRect(
++                        borderRadius: BorderRadius.circular(22),
++                        child: BackdropFilter(
++                          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
++                          child: Container(
++                            color: Colors.white.withValues(alpha: 0.10),
++                          ),
++                        ),
++                      ),
++              ),
++              Container(
++                constraints: const BoxConstraints(minWidth: 44),
++                padding: const EdgeInsets.symmetric(horizontal: 3),
++                child: IconTheme(
++                  data: const IconThemeData(size: 19),
++                  child: DefaultTextStyle.merge(
++                    style: const TextStyle(fontSize: 15),
++                    child: FittedBox(fit: BoxFit.scaleDown, child: child),
++                  ),
 +                ),
 +              ),
-+              child: IconTheme(
-+                data: const IconThemeData(size: 19),
-+                child: DefaultTextStyle.merge(
-+                  style: const TextStyle(fontSize: 15),
-+                  child: FittedBox(fit: BoxFit.scaleDown, child: child),
-+                ),
-+              ),
-+            ),
++            ],
 +          ),
 +        ),
 +      ),
@@ -2601,7 +2646,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..84b2616 100644
+index 358100b..45e6a50 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -2609,7 +2654,7 @@ index 358100b..84b2616 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.5+105
++version: 1.0.6+106
  
  environment:
    sdk: ^3.14.0
