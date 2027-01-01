@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..225b091 100644
+index 767b641..1088a16 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..225b091 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 110;
++				CURRENT_PROJECT_VERSION = 111;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..225b091 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.10;
++				MARKETING_VERSION = 1.0.11;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..225b091 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 110;
++				CURRENT_PROJECT_VERSION = 111;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..225b091 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.10;
++				MARKETING_VERSION = 1.0.11;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..225b091 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 110;
++				CURRENT_PROJECT_VERSION = 111;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..225b091 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.10;
++				MARKETING_VERSION = 1.0.11;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -710,15 +710,17 @@ index 6019e6a..177e5fb 100644
                ? Routes.routeHomePage
                : Routes.routeLogin,
 diff --git a/lib/base/sp_const.dart b/lib/base/sp_const.dart
-index 46bd6f1..c1b4bec 100644
+index 46bd6f1..f7dbd04 100644
 --- a/lib/base/sp_const.dart
 +++ b/lib/base/sp_const.dart
-@@ -26,3 +26,5 @@ String spTextScaleFactor = "spTextScaleFactor"; //字体缩放大小
+@@ -26,3 +26,7 @@ String spTextScaleFactor = "spTextScaleFactor"; //字体缩放大小
  String spLogAutoJump2Bottom = "spLogAutoJump2Bottom"; //任务日志自动滚动到底部
  String spAndroidKeyboardError = "spAndroidKeyboardError"; //android 键盘的bug
  String spSingleInstance = "spSingleInstance"; //启用单实体模式
 +String spShowTaskFilterTabs = "spShowTaskFilterTabs"; //定时任务页显示筛选标签
 +String spShowTaskMoreButton = "spShowTaskMoreButton"; //定时任务页显示更多操作按钮
++
++String spCodeColorStyle = "spCodeColorStyle"; //代码颜色: original/web/native
 diff --git a/lib/base/ui/app_logo.dart b/lib/base/ui/app_logo.dart
 index e8f97b5..ffbaf26 100644
 --- a/lib/base/ui/app_logo.dart
@@ -864,19 +866,39 @@ index 0000000..e04cec0
 +  }
 +}
 diff --git a/lib/module/code_editor/codemirror/io.dart b/lib/module/code_editor/codemirror/io.dart
-index a0dbe05..0190cee 100644
+index a0dbe05..cc3958f 100644
 --- a/lib/module/code_editor/codemirror/io.dart
 +++ b/lib/module/code_editor/codemirror/io.dart
-@@ -148,7 +148,7 @@ class CodeMirrorViewState extends ConsumerState<CodeMirrorView> {
+@@ -11,7 +11,9 @@ import 'package:re_highlight/re_highlight.dart';
+ import 'package:re_highlight/styles/atom-one-dark.dart';
+ import 'package:re_highlight/styles/atom-one-light.dart';
+ 
++import '../../../base/sp_const.dart';
+ import '../../../base/theme.dart';
++import '../../../utils/sp_utils.dart';
+ import 'impl.dart';
+ 
+ /// 基于 re_editor 的原生代码编辑器（替代原 WebView + CodeMirror 方案）。
+@@ -147,9 +149,15 @@ class CodeMirrorViewState extends ConsumerState<CodeMirrorView> {
+     final themeColor = ref.watch(themeProvider).themeColor;
  
      // 高亮主题：深浅色各一套（atom-one 系），root 节点提供编辑器底色与文字色
-     final Map<String, TextStyle> hlTheme = dark
+-    final Map<String, TextStyle> hlTheme = dark
 -        ? atomOneDarkTheme
-+        ? _theme3024Night
-         : atomOneLightTheme;
+-        : atomOneLightTheme;
++    final String codeStyle =
++        SpUtil.getString(spCodeColorStyle, defValue: "original");
++    final Map<String, TextStyle> hlTheme = !dark
++        ? atomOneLightTheme
++        : codeStyle == "web"
++            ? _themeWebPanel
++            : codeStyle == "native"
++                ? atomOneDarkTheme
++                : _theme3024Night;
      final TextStyle rootStyle = hlTheme['root'] ?? const TextStyle();
      final Color backgroundColor =
-@@ -361,3 +361,49 @@ class _PanelIcon extends StatelessWidget {
+         rootStyle.backgroundColor ?? themeColor.codeBgColor();
+@@ -361,3 +369,90 @@ class _PanelIcon extends StatelessWidget {
      );
    }
  }
@@ -923,6 +945,47 @@ index a0dbe05..0190cee 100644
 +  'link': TextStyle(color: Color(0xff01a0e4)),
 +  'bullet': TextStyle(color: Color(0xffa16a94)),
 +  'code': TextStyle(color: Color(0xfffded02)),
++  'emphasis': TextStyle(fontStyle: FontStyle.italic),
++  'strong': TextStyle(fontWeight: FontWeight.bold),
++};
++
++/// 网页端面板代码配色（VS Code Dark+ 系）：注释绿、字符串橙、关键字蓝
++const Map<String, TextStyle> _themeWebPanel = {
++  'root': TextStyle(color: Color(0xffd4d4d4), backgroundColor: Color(0xff1e1e1e)),
++  'comment': TextStyle(color: Color(0xff6a9955)),
++  'quote': TextStyle(color: Color(0xff6a9955)),
++  'keyword': TextStyle(color: Color(0xff569cd6)),
++  'selector-tag': TextStyle(color: Color(0xff569cd6)),
++  'literal': TextStyle(color: Color(0xff569cd6)),
++  'number': TextStyle(color: Color(0xffb5cea8)),
++  'string': TextStyle(color: Color(0xffce9178)),
++  'regexp': TextStyle(color: Color(0xffd16969)),
++  'variable': TextStyle(color: Color(0xff9cdcfe)),
++  'template-variable': TextStyle(color: Color(0xff9cdcfe)),
++  'tag': TextStyle(color: Color(0xff569cd6)),
++  'name': TextStyle(color: Color(0xffdcdcaa)),
++  'title': TextStyle(color: Color(0xffdcdcaa)),
++  'section': TextStyle(color: Color(0xffdcdcaa)),
++  'function': TextStyle(color: Color(0xffdcdcaa)),
++  'built_in': TextStyle(color: Color(0xffdcdcaa)),
++  'builtin-name': TextStyle(color: Color(0xffdcdcaa)),
++  'type': TextStyle(color: Color(0xff4ec9b0)),
++  'class': TextStyle(color: Color(0xff4ec9b0)),
++  'attribute': TextStyle(color: Color(0xff9cdcfe)),
++  'attr': TextStyle(color: Color(0xff9cdcfe)),
++  'symbol': TextStyle(color: Color(0xffb5cea8)),
++  'meta': TextStyle(color: Color(0xff569cd6)),
++  'subst': TextStyle(color: Color(0xffd4d4d4)),
++  'params': TextStyle(color: Color(0xffd4d4d4)),
++  'selector-id': TextStyle(color: Color(0xffd7ba7d)),
++  'selector-class': TextStyle(color: Color(0xffd7ba7d)),
++  'selector-attr': TextStyle(color: Color(0xff9cdcfe)),
++  'selector-pseudo': TextStyle(color: Color(0xffd7ba7d)),
++  'addition': TextStyle(color: Color(0xffb5cea8)),
++  'deletion': TextStyle(color: Color(0xffce9178)),
++  'link': TextStyle(color: Color(0xff569cd6)),
++  'bullet': TextStyle(color: Color(0xffd7ba7d)),
++  'code': TextStyle(color: Color(0xffce9178)),
 +  'emphasis': TextStyle(fontStyle: FontStyle.italic),
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
@@ -2038,10 +2101,10 @@ index 7d9207e..c2d7e01 100644
      return Container(
        margin: const EdgeInsets.symmetric(horizontal: 2),
 diff --git a/lib/module/setting_page.dart b/lib/module/setting_page.dart
-index 5eb89d8..2f19832 100644
+index 5eb89d8..1b635cd 100644
 --- a/lib/module/setting_page.dart
 +++ b/lib/module/setting_page.dart
-@@ -211,6 +211,104 @@ class _SettingPageState extends ConsumerState<SettingPage> {
+@@ -211,6 +211,158 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                            ),
                          ),
                          const Divider(indent: 55, height: 1),
@@ -2094,7 +2157,61 @@ index 5eb89d8..2f19832 100644
 +                          ),
 +                        ),
 +                        const Divider(indent: 55, height: 1),
++                                                const Divider(indent: 55, height: 1),
 +                        Padding(
++                          padding: const EdgeInsets.symmetric(
++                            vertical: 8,
++                            horizontal: 15,
++                          ),
++                          child: Row(
++                            children: [
++                              Icon(
++                                CupertinoIcons.paintbrush,
++                                color: ref.watch(themeProvider).primaryColor,
++                                size: 20,
++                              ),
++                              const SizedBox(width: 15),
++                              Text(
++                                "代码颜色",
++                                style: TextStyle(
++                                  color: ref
++                                      .watch(themeProvider)
++                                      .themeColor
++                                      .titleColor(),
++                                  fontSize: 16,
++                                ),
++                              ),
++                              const Spacer(),
++                              CupertinoSlidingSegmentedControl<String>(
++                                groupValue: SpUtil.getString(
++                                  spCodeColorStyle,
++                                  defValue: "original",
++                                ),
++                                children: const {
++                                  "original": Padding(
++                                    padding: EdgeInsets.symmetric(horizontal: 8),
++                                    child: Text("原版"),
++                                  ),
++                                  "web": Padding(
++                                    padding: EdgeInsets.symmetric(horizontal: 8),
++                                    child: Text("网页端"),
++                                  ),
++                                  "native": Padding(
++                                    padding: EdgeInsets.symmetric(horizontal: 8),
++                                    child: Text("原生"),
++                                  ),
++                                },
++                                onValueChanged: (v) async {
++                                  if (v != null) {
++                                    await SpUtil.putString(spCodeColorStyle, v);
++                                    setState(() {});
++                                  }
++                                },
++                              ),
++                            ],
++                          ),
++                        ),
++Padding(
 +                          padding: const EdgeInsets.symmetric(
 +                            vertical: 3,
 +                            horizontal: 15,
@@ -2663,7 +2780,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..85ad439 100644
+index 358100b..c9b4fb0 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -2671,7 +2788,7 @@ index 358100b..85ad439 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.10+110
++version: 1.0.11+111
  
  environment:
    sdk: ^3.14.0
