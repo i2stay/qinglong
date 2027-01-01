@@ -1,0 +1,97 @@
+name: Build iOS IPA (Liquid Glass)
+
+on:
+  push:
+    branches:
+      - main
+      - liquid-glass-compat
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.0"
+  UPSTREAM_TAG: "v4.1.0"
+
+jobs:
+  build-ios:
+    name: 构建未签名 IPA
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: 拉取补丁仓库
+        uses: actions/checkout@v4
+
+      - name: 拉取上游源码并应用液体玻璃补丁
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$UPSTREAM_TAG" \
+            https://github.com/LinxiDev/qinglong-app.git app
+          cd app
+          git apply --check ../liquid-glass-compat.patch
+          git apply ../liquid-glass-compat.patch
+          git status --short
+
+      - name: 选择最新 Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: 打印构建环境
+        run: |
+          xcodebuild -version
+          SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iPhoneOS SDK: $SDK_VERSION"
+          case "$SDK_VERSION" in
+            2[7-9].*|[3-9][0-9].*) echo "iOS 27+ SDK，液体玻璃按系统材质编译" ;;
+            *) echo "::warning::当前 SDK $SDK_VERSION < 27，液体玻璃仍按 iOS 26 API 编译，iOS 27 适配需在 Xcode 27 runner 上重编" ;;
+          esac
+          pod --version
+
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: 安装依赖
+        working-directory: app
+        run: |
+          flutter pub get
+          cd ios && pod install --repo-update
+
+      - name: 静态检查
+        working-directory: app
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: 构建 Release（不签名）
+        working-directory: app
+        run: flutter build ios --release --no-codesign
+
+      - name: 打包未签名 IPA
+        working-directory: app
+        run: |
+          set -euo pipefail
+          APP_PATH="build/ios/iphoneos/Runner.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "未找到构建产物：$APP_PATH"
+            exit 1
+          fi
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/Runner.app
+          zip -qry ../qinglong_app-4.1.0-liquid-glass-unsigned.ipa Payload -x "*.DS_Store"
+          ls -lh ../qinglong_app-4.1.0-liquid-glass-unsigned.ipa
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: qinglong-liquid-glass-ipa
+          path: qinglong_app-4.1.0-liquid-glass-unsigned.ipa
+          if-no-files-found: error
