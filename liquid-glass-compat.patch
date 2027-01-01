@@ -1,30 +1,3 @@
-From 7a22c486329782cc778fa89b1853dbd8eb4a4169 Mon Sep 17 00:00:00 2001
-From: Muse <muse@local>
-Date: Fri, 1 Jan 2027 13:57:01 +0800
-Subject: [PATCH] =?UTF-8?q?feat:=20iOS27=E6=B6=B2=E4=BD=93=E7=8E=BB?=
- =?UTF-8?q?=E7=92=83=E5=BA=95=E9=83=A8=E5=AF=BC=E8=88=AA+UIScene,=20?=
- =?UTF-8?q?=E9=9D=92=E9=BE=99=E6=96=B0=E6=97=A7=E6=8E=A5=E5=8F=A3=E5=8F=8C?=
- =?UTF-8?q?=E5=90=91=E5=85=BC=E5=AE=B9?=
-MIME-Version: 1.0
-Content-Type: text/plain; charset=UTF-8
-Content-Transfer-Encoding: 8bit
-
----
- .github/workflows/ios-ci.yml          |  15 +-
- .github/workflows/ios-release.yml     |   5 +-
- ios/Runner.xcodeproj/project.pbxproj  |  20 ++-
- ios/Runner/AppDelegate.swift          |  19 ++-
- ios/Runner/Info.plist                 |  23 +++-
- ios/Runner/LiquidGlassTabBar.swift    | 191 ++++++++++++++++++++++++++
- ios/Runner/SceneDelegate.swift        |   7 +
- lib/base/http/api.dart                |  85 ++++++++----
- lib/base/ui/liquid_glass_tab_bar.dart |  73 ++++++++++
- lib/module/home/home_page.dart        | 128 +++++++++--------
- 10 files changed, 460 insertions(+), 106 deletions(-)
- create mode 100644 ios/Runner/LiquidGlassTabBar.swift
- create mode 100644 ios/Runner/SceneDelegate.swift
- create mode 100644 lib/base/ui/liquid_glass_tab_bar.dart
-
 diff --git a/.github/workflows/ios-ci.yml b/.github/workflows/ios-ci.yml
 index de24759..dd00d74 100644
 --- a/.github/workflows/ios-ci.yml
@@ -248,10 +221,10 @@ index 0eca25f..9129cd0 100644
  		<key>UISupportedInterfaceOrientations</key>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..ed32a14
+index 0000000..90b2f01
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,191 @@
+@@ -0,0 +1,225 @@
 +import Flutter
 +import UIKit
 +
@@ -288,6 +261,9 @@ index 0000000..ed32a14
 +  private let container = UIView()
 +  private let channel: FlutterMethodChannel
 +  private var buttons: [UIButton] = []
++  private var stackView: UIStackView?
++  private var selectionPill: UIVisualEffectView?
++  private var backgroundView: UIVisualEffectView?
 +  private var selectedIndex: Int
 +  private let accent: UIColor
 +
@@ -331,12 +307,30 @@ index 0000000..ed32a14
 +    background.layer.cornerCurve = .continuous
 +    background.clipsToBounds = true
 +    container.addSubview(background)
++    backgroundView = background
 +    NSLayoutConstraint.activate([
 +      background.leadingAnchor.constraint(equalTo: container.leadingAnchor),
 +      background.trailingAnchor.constraint(equalTo: container.trailingAnchor),
 +      background.topAnchor.constraint(equalTo: container.topAnchor),
 +      background.bottomAnchor.constraint(equalTo: container.bottomAnchor),
 +    ])
++
++    // 选中胶囊：系统 TabBar 的液体玻璃选中透镜，只罩住选中项，
++    // 其余按钮直接坐在玻璃栏上，不给每个按钮套玻璃。
++    let pillEffect: UIVisualEffect
++    if #available(iOS 26.0, *) {
++      let pillGlass = UIGlassEffect()
++      pillGlass.isInteractive = true
++      pillEffect = pillGlass
++    } else {
++      pillEffect = UIBlurEffect(style: .systemThinMaterial)
++    }
++    let pill = UIVisualEffectView(effect: pillEffect)
++    pill.layer.cornerCurve = .continuous
++    pill.clipsToBounds = true
++    pill.isUserInteractionEnabled = false
++    background.contentView.addSubview(pill)
++    selectionPill = pill
 +
 +    let titles = args["titles"] as? [String] ?? []
 +    let symbols = args["symbols"] as? [String] ?? []
@@ -347,6 +341,7 @@ index 0000000..ed32a14
 +    stack.spacing = 4
 +    stack.translatesAutoresizingMaskIntoConstraints = false
 +    background.contentView.addSubview(stack)
++    stackView = stack
 +    NSLayoutConstraint.activate([
 +      stack.leadingAnchor.constraint(
 +        equalTo: background.contentView.leadingAnchor, constant: 6),
@@ -402,35 +397,47 @@ index 0000000..ed32a14
 +    for (index, button) in buttons.enumerated() {
 +      let selected = index == selectedIndex
 +      var config = button.configuration ?? UIButton.Configuration.plain()
-+      if selected {
-+        if #available(iOS 26.0, *) {
-+          // 选中项用系统玻璃按钮样式，与外层玻璃胶囊同材质
-+          let title = config.title
-+          let image = config.image
-+          config = UIButton.Configuration.glass()
-+          config.title = title
-+          config.image = image
-+          config.imagePlacement = .top
-+          config.imagePadding = 2
-+          config.cornerStyle = .capsule
-+          config.titleTextAttributesTransformer =
-+            UIConfigurationTextAttributesTransformer { incoming in
-+              var outgoing = incoming
-+              outgoing.font = UIFont.systemFont(ofSize: 11, weight: .semibold)
-+              return outgoing
-+            }
-+        } else {
-+          config.background.backgroundColor =
-+            accent.withAlphaComponent(0.16)
-+          config.background.cornerRadius = 24
-+        }
-+      } else {
-+        config.background.backgroundColor = .clear
-+      }
++      config.background.backgroundColor = .clear
 +      config.baseForegroundColor = selected ? accent : UIColor.secondaryLabel
 +      button.configuration = config
 +      button.accessibilityTraits = selected ? [.button, .selected] : [.button]
 +    }
++    moveSelectionPill(animated: true)
++  }
++
++  private func moveSelectionPill(animated: Bool) {
++    guard let pill = selectionPill,
++      let stack = stackView,
++      selectedIndex >= 0,
++      selectedIndex < buttons.count
++    else { return }
++    container.layoutIfNeeded()
++    guard let contentView = backgroundView?.contentView else { return }
++    let target = buttons[selectedIndex].convert(
++      buttons[selectedIndex].bounds, to: contentView)
++    guard target.width > 0 else {
++      // 首次布局还没完成，下一轮 runloop 再放
++      DispatchQueue.main.async { [weak self] in
++        self?.moveSelectionPill(animated: false)
++      }
++      return
++    }
++    let frame = target.insetBy(dx: 2, dy: 2)
++    pill.layer.cornerRadius = frame.height / 2
++    if animated && pill.frame != .zero {
++      UIView.animate(
++        withDuration: 0.35,
++        delay: 0,
++        usingSpringWithDamping: 0.85,
++        initialSpringVelocity: 0.4,
++        options: [.curveEaseOut, .allowUserInteraction]
++      ) {
++        pill.frame = frame
++      }
++    } else {
++      pill.frame = frame
++    }
++    _ = stack
 +  }
 +
 +  @objc private func onTap(_ sender: UIButton) {
@@ -828,6 +835,3 @@ index 8a343c9..6b2d49a 100644
                        ),
                      ),
                    ),
--- 
-2.43.0
-
