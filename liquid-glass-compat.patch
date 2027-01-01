@@ -693,6 +693,69 @@ index 0000000..e04cec0
 +    );
 +  }
 +}
+diff --git a/lib/module/code_editor/codemirror/io.dart b/lib/module/code_editor/codemirror/io.dart
+index a0dbe05..49467ee 100644
+--- a/lib/module/code_editor/codemirror/io.dart
++++ b/lib/module/code_editor/codemirror/io.dart
+@@ -148,7 +148,7 @@ class CodeMirrorViewState extends ConsumerState<CodeMirrorView> {
+ 
+     // 高亮主题：深浅色各一套（atom-one 系），root 节点提供编辑器底色与文字色
+     final Map<String, TextStyle> hlTheme = dark
+-        ? atomOneDarkTheme
++        ? _theme3024Night
+         : atomOneLightTheme;
+     final TextStyle rootStyle = hlTheme['root'] ?? const TextStyle();
+     final Color backgroundColor =
+@@ -361,3 +361,49 @@ class _PanelIcon extends StatelessWidget {
+     );
+   }
+ }
++
++
++/// 旧版（3.0.0）CodeMirror 3024-night 主题配色，
++/// 新版原生编辑器按同一套颜色还原。
++const Map<String, TextStyle> _theme3024Night = {
++  'root': TextStyle(
++    color: Color(0xffd6d5d4),
++    backgroundColor: Color(0xff090300),
++  ),
++  'comment': TextStyle(color: Color(0xff5c5855), fontStyle: FontStyle.italic),
++  'quote': TextStyle(color: Color(0xff5c5855), fontStyle: FontStyle.italic),
++  'keyword': TextStyle(color: Color(0xffdb2d20)),
++  'selector-tag': TextStyle(color: Color(0xffdb2d20)),
++  'literal': TextStyle(color: Color(0xffa16a94)),
++  'number': TextStyle(color: Color(0xffdb2d20)),
++  'string': TextStyle(color: Color(0xff01a252)),
++  'regexp': TextStyle(color: Color(0xff01a252)),
++  'variable': TextStyle(color: Color(0xffa5a2a2)),
++  'template-variable': TextStyle(color: Color(0xffa5a2a2)),
++  'tag': TextStyle(color: Color(0xffa5a2a2)),
++  'name': TextStyle(color: Color(0xff01a0e4)),
++  'title': TextStyle(color: Color(0xff01a0e4)),
++  'section': TextStyle(color: Color(0xff01a0e4)),
++  'function': TextStyle(color: Color(0xff01a0e4)),
++  'built_in': TextStyle(color: Color(0xff01a0e4)),
++  'builtin-name': TextStyle(color: Color(0xff01a0e4)),
++  'type': TextStyle(color: Color(0xfffded02)),
++  'class': TextStyle(color: Color(0xfffded02)),
++  'attribute': TextStyle(color: Color(0xff01a252)),
++  'attr': TextStyle(color: Color(0xff01a252)),
++  'symbol': TextStyle(color: Color(0xffa16a94)),
++  'meta': TextStyle(color: Color(0xff555555)),
++  'subst': TextStyle(color: Color(0xffd6d5d4)),
++  'params': TextStyle(color: Color(0xffd6d5d4)),
++  'selector-id': TextStyle(color: Color(0xff01a0e4)),
++  'selector-class': TextStyle(color: Color(0xff01a252)),
++  'selector-attr': TextStyle(color: Color(0xff01a252)),
++  'selector-pseudo': TextStyle(color: Color(0xffa16a94)),
++  'addition': TextStyle(color: Color(0xff01a252)),
++  'deletion': TextStyle(color: Color(0xffdb2d20)),
++  'link': TextStyle(color: Color(0xff01a0e4)),
++  'bullet': TextStyle(color: Color(0xffa16a94)),
++  'code': TextStyle(color: Color(0xff01a252)),
++  'emphasis': TextStyle(fontStyle: FontStyle.italic),
++  'strong': TextStyle(fontWeight: FontWeight.bold),
++};
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
 index 8a343c9..d3669ea 100644
 --- a/lib/module/home/home_page.dart
