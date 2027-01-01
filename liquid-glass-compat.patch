@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..0af936f 100644
+index 767b641..669c611 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..0af936f 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 131;
++				CURRENT_PROJECT_VERSION = 132;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..0af936f 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.31;
++				MARKETING_VERSION = 1.0.32;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..0af936f 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 131;
++				CURRENT_PROJECT_VERSION = 132;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..0af936f 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.31;
++				MARKETING_VERSION = 1.0.32;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..0af936f 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 131;
++				CURRENT_PROJECT_VERSION = 132;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..0af936f 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.31;
++				MARKETING_VERSION = 1.0.32;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1277,6 +1277,80 @@ index a0dbe05..d9a8dfe 100644
 +  'emphasis': TextStyle(fontStyle: FontStyle.italic),
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
+diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
+index 98443ee..121ea5b 100644
+--- a/lib/module/env/env_page.dart
++++ b/lib/module/env/env_page.dart
+@@ -699,8 +699,8 @@ class EnvItemCell extends StatelessWidget {
+           motion: const StretchMotion(),
+           extentRatio: 0.5,
+           children: [
+-            SlidableAction(
+-              backgroundColor: const Color(0xff5D5E70),
++            CustomSlidableAction(
++              backgroundColor: Colors.transparent,
+               onPressed: (_) {
+                 Navigator.of(context)
+                     .push(
+@@ -720,26 +720,47 @@ class EnvItemCell extends StatelessWidget {
+                       }
+                     });
+               },
+-              foregroundColor: Colors.white,
+-              icon: CupertinoIcons.pencil_outline,
++              child: Container(
++                width: 52,
++                height: 52,
++                decoration: const BoxDecoration(
++                  color: Color(0xff5D5E70),
++                  shape: BoxShape.circle,
++                ),
++                child: Icon(CupertinoIcons.pencil_outline, color: Colors.white, size: 24),
++              ),
+             ),
+-            SlidableAction(
+-              backgroundColor: const Color(0xffA356D6),
++            CustomSlidableAction(
++              backgroundColor: Colors.transparent,
+               onPressed: (_) {
+                 enableEnv(context);
+               },
+-              foregroundColor: Colors.white,
+-              icon: bean.status == 0
++              child: Container(
++                width: 52,
++                height: 52,
++                decoration: const BoxDecoration(
++                  color: Color(0xffA356D6),
++                  shape: BoxShape.circle,
++                ),
++                child: Icon(bean.status == 0
+                   ? Icons.dnd_forwardslash
+-                  : Icons.check_circle_outline_sharp,
++                  : Icons.check_circle_outline_sharp, color: Colors.white, size: 24),
++              ),
+             ),
+-            SlidableAction(
+-              backgroundColor: const Color(0xffEA4D3E),
++            CustomSlidableAction(
++              backgroundColor: Colors.transparent,
+               onPressed: (_) {
+                 delEnv(context, ref);
+               },
+-              foregroundColor: Colors.white,
+-              icon: CupertinoIcons.delete,
++              child: Container(
++                width: 52,
++                height: 52,
++                decoration: const BoxDecoration(
++                  color: Color(0xffEA4D3E),
++                  shape: BoxShape.circle,
++                ),
++                child: Icon(CupertinoIcons.delete, color: Colors.white, size: 24),
++              ),
+             ),
+           ],
+         ),
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
 index 8a343c9..b1b31dc 100644
 --- a/lib/module/home/home_page.dart
@@ -2944,7 +3018,7 @@ index 6b69090..a1d0d28 100644
      Navigator.of(context).push(
        CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..a67314b 100644
+index 7cae916..be8f82d 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -379,11 +379,12 @@ class TaskPageState extends ConsumerState<TaskPage>
@@ -3058,7 +3132,162 @@ index 7cae916..a67314b 100644
        child: Slidable(
          enabled: !editMode,
          key: ValueKey(bean.sId),
-@@ -1253,20 +1281,28 @@ class TaskItemCell extends StatelessWidget {
+@@ -1157,8 +1185,8 @@ class TaskItemCell extends StatelessWidget {
+           motion: const StretchMotion(),
+           extentRatio: 0.7,
+           children: [
+-            SlidableAction(
+-              backgroundColor: const Color(0xff5D5E70),
++            CustomSlidableAction(
++              backgroundColor: Colors.transparent,
+               onPressed: (_) {
+                 Navigator.of(context).push(
+                   CupertinoPageRoute(
+@@ -1167,11 +1195,18 @@ class TaskItemCell extends StatelessWidget {
+                   ),
+                 );
+               },
+-              foregroundColor: Colors.white,
+-              icon: CupertinoIcons.pencil_outline,
++              child: Container(
++                width: 52,
++                height: 52,
++                decoration: const BoxDecoration(
++                  color: Color(0xff5D5E70),
++                  shape: BoxShape.circle,
++                ),
++                child: Icon(CupertinoIcons.pencil_outline, color: Colors.white, size: 24),
++              ),
+             ),
+-            SlidableAction(
+-              backgroundColor: const Color(0xffF19A39),
++            CustomSlidableAction(
++              backgroundColor: Colors.transparent,
+               onPressed: (_) {
+                 WidgetsBinding.instance.endOfFrame.then((timeStamp) {
+                   if (context.mounted) {
+@@ -1179,13 +1214,20 @@ class TaskItemCell extends StatelessWidget {
+                   }
+                 });
+               },
+-              foregroundColor: Colors.white,
+-              icon: (bean.isPinned ?? 0) == 0
++              child: Container(
++                width: 52,
++                height: 52,
++                decoration: const BoxDecoration(
++                  color: Color(0xffF19A39),
++                  shape: BoxShape.circle,
++                ),
++                child: Icon((bean.isPinned ?? 0) == 0
+                   ? CupertinoIcons.pin
+-                  : CupertinoIcons.pin_slash,
++                  : CupertinoIcons.pin_slash, color: Colors.white, size: 24),
++              ),
+             ),
+-            SlidableAction(
+-              backgroundColor: const Color(0xffA356D6),
++            CustomSlidableAction(
++              backgroundColor: Colors.transparent,
+               onPressed: (_) {
+                 WidgetsBinding.instance.endOfFrame.then((timeStamp) {
+                   if (context.mounted) {
+@@ -1193,13 +1235,20 @@ class TaskItemCell extends StatelessWidget {
+                   }
+                 });
+               },
+-              foregroundColor: Colors.white,
+-              icon: bean.isDisabled! == 0
++              child: Container(
++                width: 52,
++                height: 52,
++                decoration: const BoxDecoration(
++                  color: Color(0xffA356D6),
++                  shape: BoxShape.circle,
++                ),
++                child: Icon(bean.isDisabled! == 0
+                   ? Icons.dnd_forwardslash
+-                  : Icons.check_circle_outline_sharp,
++                  : Icons.check_circle_outline_sharp, color: Colors.white, size: 24),
++              ),
+             ),
+-            SlidableAction(
+-              backgroundColor: const Color(0xffEA4D3E),
++            CustomSlidableAction(
++              backgroundColor: Colors.transparent,
+               onPressed: (_) {
+                 WidgetsBinding.instance.endOfFrame.then((timeStamp) {
+                   if (context.mounted) {
+@@ -1207,8 +1256,15 @@ class TaskItemCell extends StatelessWidget {
+                   }
+                 });
+               },
+-              foregroundColor: Colors.white,
+-              icon: CupertinoIcons.delete,
++              child: Container(
++                width: 52,
++                height: 52,
++                decoration: const BoxDecoration(
++                  color: Color(0xffEA4D3E),
++                  shape: BoxShape.circle,
++                ),
++                child: Icon(CupertinoIcons.delete, color: Colors.white, size: 24),
++              ),
+             ),
+           ],
+         ),
+@@ -1216,8 +1272,8 @@ class TaskItemCell extends StatelessWidget {
+           motion: const StretchMotion(),
+           extentRatio: 0.4,
+           children: [
+-            SlidableAction(
+-              backgroundColor: const Color(0xffD25535),
++            CustomSlidableAction(
++              backgroundColor: Colors.transparent,
+               onPressed: (_) {
+                 if (bean.status! == 1) {
+                   startCron(
+@@ -1229,18 +1285,32 @@ class TaskItemCell extends StatelessWidget {
+                   stopCron(context, ref);
+                 }
+               },
+-              foregroundColor: Colors.white,
+-              icon: bean.status! == 1
++              child: Container(
++                width: 52,
++                height: 52,
++                decoration: const BoxDecoration(
++                  color: Color(0xffD25535),
++                  shape: BoxShape.circle,
++                ),
++                child: Icon(bean.status! == 1
+                   ? CupertinoIcons.memories
+-                  : CupertinoIcons.stop_circle,
++                  : CupertinoIcons.stop_circle, color: Colors.white, size: 24),
++              ),
+             ),
+-            SlidableAction(
+-              backgroundColor: const Color(0xff606467),
++            CustomSlidableAction(
++              backgroundColor: Colors.transparent,
+               onPressed: (_) {
+                 logCron(context, ref);
+               },
+-              foregroundColor: Colors.white,
+-              icon: CupertinoIcons.text_justifyleft,
++              child: Container(
++                width: 52,
++                height: 52,
++                decoration: const BoxDecoration(
++                  color: Color(0xff606467),
++                  shape: BoxShape.circle,
++                ),
++                child: Icon(CupertinoIcons.text_justifyleft, color: Colors.white, size: 24),
++              ),
+             ),
+           ],
+         ),
+@@ -1253,20 +1323,26 @@ class TaskItemCell extends StatelessWidget {
                  final bool sliding = paneType != ActionPaneType.none;
                  return Container(
                    decoration: BoxDecoration(
@@ -3081,8 +3310,6 @@ index 7cae916..a67314b 100644
 +                  child: Stack(
 +                    children: [
 +                      cardChild!,
-                           ),
-+                        ),
 +                      if (bean.isPinned == 1)
 +                        const Positioned(
 +                          right: 15,
@@ -3091,7 +3318,7 @@ index 7cae916..a67314b 100644
 +                            CupertinoIcons.pin_fill,
 +                            size: 14,
 +                            color: Color(0xFFFF3B30),
-+                          ),
+                           ),
 +                        ),
 +                    ],
                    ),
@@ -3099,7 +3326,7 @@ index 7cae916..a67314b 100644
                  );
                },
                child: Material(
-@@ -1373,11 +1409,11 @@ class TaskItemCell extends StatelessWidget {
+@@ -1373,11 +1449,11 @@ class TaskItemCell extends StatelessWidget {
                                    Material(
                                      color: Colors.transparent,
                                      child: Text(
@@ -3115,7 +3342,7 @@ index 7cae916..a67314b 100644
                                              ),
                                        maxLines: 1,
                                        style: TextStyle(
-@@ -1393,59 +1429,37 @@ class TaskItemCell extends StatelessWidget {
+@@ -1393,59 +1469,37 @@ class TaskItemCell extends StatelessWidget {
                                  ],
                                ),
                                const SizedBox(height: 8),
@@ -3204,7 +3431,7 @@ index 7cae916..a67314b 100644
                                ),
                              ],
                            ),
-@@ -1578,8 +1592,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1578,8 +1632,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    final TabController tabController;
    final WidgetRef ref;
    final bool editMode;
@@ -3220,7 +3447,7 @@ index 7cae916..a67314b 100644
  
    @override
    Widget build(
-@@ -1587,6 +1607,7 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1587,6 +1647,7 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
      double shrinkOffset,
      bool overlapsContent,
    ) {
@@ -3228,7 +3455,7 @@ index 7cae916..a67314b 100644
      return SizedBox(
        height: 55,
        child: IgnorePointer(
-@@ -1664,10 +1685,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1664,10 +1725,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    }
  
    @override
@@ -3241,7 +3468,7 @@ index 7cae916..a67314b 100644
  }
  
  class EditModeButton extends ConsumerWidget {
-@@ -1715,3 +1736,12 @@ class EditModeButton extends ConsumerWidget {
+@@ -1715,3 +1776,12 @@ class EditModeButton extends ConsumerWidget {
      );
    }
  }
@@ -3268,7 +3495,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..3187174 100644
+index 358100b..593f94e 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -3276,7 +3503,7 @@ index 358100b..3187174 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.31+131
++version: 1.0.32+132
  
  environment:
    sdk: ^3.14.0
