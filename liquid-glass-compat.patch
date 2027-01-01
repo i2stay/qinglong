@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..f5add16 100644
+index 767b641..788a0f5 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..f5add16 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 124;
++				CURRENT_PROJECT_VERSION = 125;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..f5add16 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.24;
++				MARKETING_VERSION = 1.0.25;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..f5add16 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 124;
++				CURRENT_PROJECT_VERSION = 125;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..f5add16 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.24;
++				MARKETING_VERSION = 1.0.25;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..f5add16 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 124;
++				CURRENT_PROJECT_VERSION = 125;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..f5add16 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.24;
++				MARKETING_VERSION = 1.0.25;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2944,7 +2944,7 @@ index 6b69090..a1d0d28 100644
      Navigator.of(context).push(
        CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..7705c94 100644
+index 7cae916..00aad6b 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -379,11 +379,12 @@ class TaskPageState extends ConsumerState<TaskPage>
@@ -3110,6 +3110,15 @@ index 7cae916..7705c94 100644
                  );
                },
                child: Material(
+@@ -1376,7 +1423,7 @@ class TaskItemCell extends StatelessWidget {
+                                       (bean.lastExecutionTime == null ||
+                                               bean.lastExecutionTime == 0)
+                                           ? "-"
+-                                          : Utils.formatMessageTime(
++                                          : _formatFullTime(
+                                               bean.lastExecutionTime!,
+                                             ),
+                                       maxLines: 1,
 @@ -1393,59 +1440,37 @@ class TaskItemCell extends StatelessWidget {
                                  ],
                                ),
@@ -3236,7 +3245,7 @@ index 7cae916..7705c94 100644
  }
  
  class EditModeButton extends ConsumerWidget {
-@@ -1715,3 +1747,10 @@ class EditModeButton extends ConsumerWidget {
+@@ -1715,3 +1747,19 @@ class EditModeButton extends ConsumerWidget {
      );
    }
  }
@@ -3246,6 +3255,15 @@ index 7cae916..7705c94 100644
 +  if (seconds < 60) return "$seconds秒";
 +  if (seconds < 3600) return "${seconds ~/ 60}分${seconds % 60}秒";
 +  return "${seconds ~/ 3600}小时${(seconds % 3600) ~/ 60}分${seconds % 60}秒";
++}
++
++
++String _formatFullTime(int ts) {
++  final DateTime d = DateTime.fromMillisecondsSinceEpoch(
++    ts < 100000000000 ? ts * 1000 : ts,
++  );
++  String two(int n) => n.toString().padLeft(2, '0');
++  return "${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}:${two(d.second)}";
 +}
 diff --git a/lib/module/task/task_viewmodel.dart b/lib/module/task/task_viewmodel.dart
 index 65365c0..9425c53 100644
@@ -3261,7 +3279,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..2e692fa 100644
+index 358100b..adbfb95 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -3269,7 +3287,7 @@ index 358100b..2e692fa 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.24+124
++version: 1.0.25+125
  
  environment:
    sdk: ^3.14.0
