@@ -903,6 +903,847 @@ index 8a343c9..d3669ea 100644
                        ),
                      ),
                    ),
+diff --git a/lib/module/others/other_page.dart b/lib/module/others/other_page.dart
+index 7d9207e..9defa4b 100644
+--- a/lib/module/others/other_page.dart
++++ b/lib/module/others/other_page.dart
+@@ -99,7 +99,7 @@ class OtherPageState extends ConsumerState<OtherPage>
+               children: [
+                 Container(
+                   width: MediaQuery.of(context).size.width,
+-                  height: 250,
++                  height: 175,
+                   decoration: BoxDecoration(
+                     image: (ref.watch(themeProvider).themeMode == modeDark)
+                         ? null
+@@ -242,595 +242,168 @@ class OtherPageState extends ConsumerState<OtherPage>
+                           ],
+                         ),
+                       ),
+-                      const Spacer(),
+-                      Container(
+-                        margin: const EdgeInsets.symmetric(horizontal: 15),
+-                        decoration: BoxDecoration(
+-                          borderRadius: BorderRadius.circular(10),
+-                          color: ref
+-                              .watch(themeProvider)
+-                              .themeColor
+-                              .settingBordorColor(),
+-                        ),
+-                        child: Row(
+-                          children: [
+-                            const SizedBox(width: 20),
+-                            Expanded(
+-                              flex: 2,
+-                              child: Column(
+-                                children: [
+-                                  const SizedBox(height: 10),
+-                                  CupertinoButton(
+-                                    padding: EdgeInsets.zero,
+-                                    onPressed: () {
+-                                      if (_systemBean.isUpperVersion2_13_0()) {
+-                                        Navigator.of(
+-                                          context,
+-                                        ).pushNamed(Routes.routeSubscribeList);
+-                                      } else {
+-                                        Navigator.of(context).push(
+-                                          CupertinoPageRoute(
+-                                            builder: (context) =>
+-                                                const TaskPage(
+-                                                  onlyShowPullRepo: true,
+-                                                ),
+-                                          ),
+-                                        );
+-                                      }
+-                                    },
+-                                    child: Padding(
+-                                      padding: const EdgeInsets.symmetric(
+-                                        horizontal: 15,
+-                                        vertical: 10,
+-                                      ),
+-                                      child: Column(
+-                                        children: [
+-                                          Image.asset(
+-                                            "assets/images/icon_subsctibe.png",
+-                                            width: 30,
+-                                            fit: BoxFit.cover,
+-                                          ),
+-                                          const SizedBox(height: 5),
+-                                          Text(
+-                                            _systemBean.isUpperVersion2_13_0()
+-                                                ? "订阅管理"
+-                                                : "拉库管理",
+-                                            style: TextStyle(
+-                                              fontSize: 16,
+-                                              color: ref
+-                                                  .watch(themeProvider)
+-                                                  .themeColor
+-                                                  .titleColor(),
+-                                            ),
+-                                          ),
+-                                        ],
+-                                      ),
+-                                    ),
+-                                  ),
+-                                  const SizedBox(height: 10),
+-                                ],
+-                              ),
+-                            ),
+-                            Expanded(
+-                              flex: 2,
+-                              child: Column(
+-                                children: [
+-                                  const SizedBox(height: 10),
+-                                  CupertinoButton(
+-                                    padding: EdgeInsets.zero,
+-                                    onPressed: () {
+-                                      Navigator.of(context)
+-                                          .pushNamed(Routes.routeScript);
+-                                    },
+-                                    child: Padding(
+-                                      padding: const EdgeInsets.symmetric(
+-                                        horizontal: 15,
+-                                        vertical: 10,
+-                                      ),
+-                                      child: Column(
+-                                        children: [
+-                                          Image.asset(
+-                                            "assets/images/icon_s.png",
+-                                            width: 30,
+-                                            fit: BoxFit.cover,
+-                                          ),
+-                                          const SizedBox(height: 5),
+-                                          Text(
+-                                            "脚本管理",
+-                                            style: TextStyle(
+-                                              fontSize: 16,
+-                                              color: ref
+-                                                  .watch(themeProvider)
+-                                                  .themeColor
+-                                                  .titleColor(),
+-                                            ),
+-                                          ),
+-                                        ],
+-                                      ),
+-                                    ),
+-                                  ),
+-                                  const SizedBox(height: 10),
+-                                ],
+-                              ),
+-                            ),
+-                            Expanded(
+-                              flex: 2,
+-                              child: Column(
+-                                children: [
+-                                  const SizedBox(height: 10),
+-                                  CupertinoButton(
+-                                    padding: EdgeInsets.zero,
+-                                    onPressed: () {
+-                                      Navigator.of(context)
+-                                          .pushNamed(Routes.routeDependency);
+-                                    },
+-                                    child: Padding(
+-                                      padding: const EdgeInsets.symmetric(
+-                                        horizontal: 15,
+-                                        vertical: 10,
+-                                      ),
+-                                      child: Column(
+-                                        children: [
+-                                          Image.asset(
+-                                            "assets/images/icon_d.png",
+-                                            width: 30,
+-                                            fit: BoxFit.cover,
+-                                          ),
+-                                          const SizedBox(height: 5),
+-                                          Text(
+-                                            "依赖管理",
+-                                            style: TextStyle(
+-                                              fontSize: 16,
+-                                              color: ref
+-                                                  .watch(themeProvider)
+-                                                  .themeColor
+-                                                  .titleColor(),
+-                                            ),
+-                                          ),
+-                                        ],
+-                                      ),
+-                                    ),
+-                                  ),
+-                                  const SizedBox(height: 10),
+-                                ],
+-                              ),
+-                            ),
+-                            const SizedBox(width: 20),
+-                          ],
+-                        ),
+-                      ),
+                     ],
+                   ),
+                 ),
+-                SizedBox.shrink(),
+-                const SizedBox(height: 20),
+-                Container(
+-                  margin: const EdgeInsets.symmetric(horizontal: 15),
+-                  decoration: BoxDecoration(
+-                    borderRadius: BorderRadius.circular(10),
+-                    color: ref
+-                        .watch(themeProvider)
+-                        .themeColor
+-                        .settingBordorColor(),
+-                  ),
+-                  width: MediaQuery.of(context).size.width,
+-                  padding: const EdgeInsets.symmetric(
+-                    vertical: 10,
+-                    horizontal: 15,
+-                  ),
+-                  child: Column(
+-                    crossAxisAlignment: CrossAxisAlignment.start,
+-                    children: [
+-                      const SizedBox(height: 5),
+-                      Text(
+-                        "账号与面板",
+-                        style: TextStyle(
+-                          fontWeight: FontWeight.w600,
+-                          fontSize: 16,
+-                          color: ref
+-                              .watch(themeProvider)
+-                              .themeColor
+-                              .titleColor(),
+-                        ),
+-                      ),
+-                      const SizedBox(height: 10),
+-                      Row(
+-                        children: [
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "多账号数",
+-                              CupertinoIcons.infinite,
+-                              () {
+-                                if (SpUtil.getBool(
+-                                  spSingleInstance,
+-                                  defValue: false,
+-                                )) {
+-                                  '请先进入 系统设置 关闭单实例模式'.toast();
+-                                  return;
+-                                }
+-
+-                                Navigator.of(context).push(
+-                                  CupertinoPageRoute(
+-                                    builder: (context) =>
+-                                        const UpdateMaxAccountPage(),
+-                                  ),
+-                                );
+-                              },
+-                            ),
+-                          ),
+-                          // client_id（Open API）登录不支持面板维护接口
+-                          Expanded(
+-                            child:
+-                                SingleAccountPageState.ofUserInfo(context)
+-                                    .useSecretLogined
+-                                ? const SizedBox.shrink()
+-                                : buildOtherFun2(
+-                                    "面板升级",
+-                                    CupertinoIcons.arrow_up_circle,
+-                                    () {
+-                                      Navigator.of(context).push(
+-                                        CupertinoPageRoute(
+-                                          builder: (context) =>
+-                                              const PanelUpgradePage(),
+-                                        ),
+-                                      );
+-                                    },
+-                                  ),
+-                          ),
+-                          Expanded(
+-                            child:
+-                                SingleAccountPageState.ofUserInfo(context)
+-                                    .useSecretLogined
+-                                ? const SizedBox.shrink()
+-                                : buildOtherFun2(
+-                                    "系统配置",
+-                                    CupertinoIcons.slider_horizontal_3,
+-                                    () {
+-                                      Navigator.of(context).push(
+-                                        CupertinoPageRoute(
+-                                          builder: (context) =>
+-                                              const SystemConfigPage(),
+-                                        ),
+-                                      );
+-                                    },
+-                                  ),
++                _settingsSection("管理", [
++                  _settingsRow(
++                    CupertinoIcons.bookmark,
++                    _systemBean.isUpperVersion2_13_0() ? "订阅管理" : "拉库管理",
++                    () {
++                      if (_systemBean.isUpperVersion2_13_0()) {
++                        Navigator.of(
++                          context,
++                        ).pushNamed(Routes.routeSubscribeList);
++                      } else {
++                        Navigator.of(context).push(
++                          CupertinoPageRoute(
++                            builder: (context) =>
++                                const TaskPage(onlyShowPullRepo: true),
+                           ),
+-                          Expanded(
+-                            child:
+-                                SingleAccountPageState.ofUserInfo(context)
+-                                    .useSecretLogined
+-                                ? const SizedBox.shrink()
+-                                : buildOtherFun2(
+-                                    "两步验证",
+-                                    CupertinoIcons.lock_shield,
+-                                    () {
+-                                      Navigator.of(context).push(
+-                                        CupertinoPageRoute(
+-                                          builder: (context) =>
+-                                              const TwoFactorPage(),
+-                                        ),
+-                                      );
+-                                    },
+-                                  ),
+-                          ),
+-                        ],
+-                      ),
+-                    ],
+-                  ),
+-                ),
+-                const SizedBox(height: 20),
+-                Container(
+-                  margin: const EdgeInsets.symmetric(horizontal: 15),
+-                  decoration: BoxDecoration(
+-                    borderRadius: BorderRadius.circular(10),
+-                    color: ref
+-                        .watch(themeProvider)
+-                        .themeColor
+-                        .settingBordorColor(),
+-                  ),
+-                  width: MediaQuery.of(context).size.width,
+-                  padding: const EdgeInsets.symmetric(
+-                    vertical: 10,
+-                    horizontal: 15,
++                        );
++                      }
++                    },
+                   ),
+-                  child: Column(
+-                    crossAxisAlignment: CrossAxisAlignment.start,
+-                    children: [
+-                      const SizedBox(height: 5),
+-                      Text(
+-                        "面板运维",
+-                        style: TextStyle(
+-                          fontWeight: FontWeight.w600,
+-                          fontSize: 16,
+-                          color: ref
+-                              .watch(themeProvider)
+-                              .themeColor
+-                              .titleColor(),
+-                        ),
++                  _settingsRow(CupertinoIcons.doc_text, "脚本管理", () {
++                    Navigator.of(context).pushNamed(Routes.routeScript);
++                  }),
++                  _settingsRow(CupertinoIcons.desktopcomputer, "依赖管理", () {
++                    Navigator.of(context).pushNamed(Routes.routeDependency);
++                  }),
++                ]),
++                _settingsSection("账号与面板", [
++                  _settingsRow(CupertinoIcons.infinite, "多账号数", () {
++                    if (SpUtil.getBool(spSingleInstance, defValue: false)) {
++                      '请先进入 系统设置 关闭单实例模式'.toast();
++                      return;
++                    }
++                    Navigator.of(context).push(
++                      CupertinoPageRoute(
++                        builder: (context) => const UpdateMaxAccountPage(),
+                       ),
+-                      const SizedBox(height: 10),
+-                      Row(
+-                        children: [
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "运行概览",
+-                              CupertinoIcons.chart_bar_alt_fill,
+-                              () {
+-                                checkVersion("/dashboard", 22200);
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "通知日志",
+-                              CupertinoIcons.bell,
+-                              () {
+-                                checkVersion("/notifyLog", 22300);
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "数据清理",
+-                              CupertinoIcons.trash_slash,
+-                              () {
+-                                checkVersion("/retention", 22200);
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "IP黑名单",
+-                              CupertinoIcons.nosign,
+-                              () {
+-                                checkVersion("/ipBlacklist", 22200);
+-                              },
+-                            ),
++                    );
++                  }),
++                  if (!SingleAccountPageState.ofUserInfo(
++                    context,
++                  ).useSecretLogined) ...[
++                    _settingsRow(CupertinoIcons.arrow_up_circle, "面板升级", () {
++                      Navigator.of(context).push(
++                        CupertinoPageRoute(
++                          builder: (context) => const PanelUpgradePage(),
++                        ),
++                      );
++                    }),
++                    _settingsRow(
++                      CupertinoIcons.slider_horizontal_3,
++                      "系统配置",
++                      () {
++                        Navigator.of(context).push(
++                          CupertinoPageRoute(
++                            builder: (context) => const SystemConfigPage(),
+                           ),
+-                        ],
+-                      ),
+-                      const SizedBox(height: 10),
+-                    ],
+-                  ),
+-                ),
+-                const SizedBox(height: 20),
+-                Container(
+-                  margin: const EdgeInsets.symmetric(horizontal: 15),
+-                  decoration: BoxDecoration(
+-                    borderRadius: BorderRadius.circular(10),
+-                    color: ref
+-                        .watch(themeProvider)
+-                        .themeColor
+-                        .settingBordorColor(),
+-                  ),
+-                  width: MediaQuery.of(context).size.width,
+-                  padding: const EdgeInsets.symmetric(
+-                    vertical: 10,
+-                    horizontal: 15,
+-                  ),
+-                  child: Column(
+-                    crossAxisAlignment: CrossAxisAlignment.start,
+-                    children: [
+-                      const SizedBox(height: 5),
+-                      Text(
+-                        "高级功能",
+-                        style: TextStyle(
+-                          fontWeight: FontWeight.w600,
+-                          fontSize: 16,
+-                          color: ref
+-                              .watch(themeProvider)
+-                              .themeColor
+-                              .titleColor(),
++                        );
++                      },
++                    ),
++                    _settingsRow(CupertinoIcons.lock_shield, "两步验证", () {
++                      Navigator.of(context).push(
++                        CupertinoPageRoute(
++                          builder: (context) => const TwoFactorPage(),
+                         ),
++                      );
++                    }),
++                  ],
++                ]),
++                _settingsSection("面板运维", [
++                  _settingsRow(CupertinoIcons.chart_bar_alt_fill, "运行概览", () {
++                    checkVersion("/dashboard", 22200);
++                  }),
++                  _settingsRow(CupertinoIcons.bell, "通知日志", () {
++                    checkVersion("/notifyLog", 22300);
++                  }),
++                  _settingsRow(CupertinoIcons.trash_slash, "数据清理", () {
++                    checkVersion("/retention", 22200);
++                  }),
++                  _settingsRow(CupertinoIcons.nosign, "IP黑名单", () {
++                    checkVersion("/ipBlacklist", 22200);
++                  }),
++                ]),
++                _settingsSection("高级功能", [
++                  _settingsRow(CupertinoIcons.doc_text_search, "扫描依赖", () {
++                    Navigator.of(context).push(
++                      CupertinoPageRoute(
++                        builder: (context) => const ScanPage(),
+                       ),
+-                      const SizedBox(height: 10),
+-                      Row(
+-                        children: [
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "扫描依赖",
+-                              CupertinoIcons.doc_text_search,
+-                              () {
+-                                Navigator.of(context).push(
+-                                  CupertinoPageRoute(
+-                                    builder: (context) => const ScanPage(),
+-                                  ),
+-                                );
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "字体大小",
+-                              CupertinoIcons.textformat_size,
+-                              () {
+-                                Navigator.of(context).push(
+-                                  CupertinoPageRoute(
+-                                    builder: (context) => const TextSizePage(),
+-                                  ),
+-                                );
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "文件备份",
+-                              CupertinoIcons.cloud_upload,
+-                              () {
+-                                Navigator.of(context)
+-                                    .pushNamed(Routes.routeICloud);
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child:
+-                                SpUtil.getBool(
+-                                  spSingleInstance,
+-                                  defValue: false,
+-                                )
+-                                ? const SizedBox.shrink()
+-                                : buildOtherFun2(
+-                                    "账号排序",
+-                                    CupertinoIcons.arrow_swap,
+-                                    () {
+-                                      Navigator.of(context).push(
+-                                        CupertinoPageRoute(
+-                                          builder: (context) =>
+-                                              const SortAccountPage(),
+-                                        ),
+-                                      );
+-                                    },
+-                                  ),
+-                          ),
+-                        ],
++                    );
++                  }),
++                  _settingsRow(CupertinoIcons.textformat_size, "字体大小", () {
++                    Navigator.of(context).push(
++                      CupertinoPageRoute(
++                        builder: (context) => const TextSizePage(),
+                       ),
+-                      const SizedBox(height: 10),
+-                    ],
+-                  ),
+-                ),
+-                const SizedBox(height: 20),
+-                Container(
+-                  margin: const EdgeInsets.symmetric(horizontal: 15),
+-                  decoration: BoxDecoration(
+-                    borderRadius: BorderRadius.circular(10),
+-                    color: ref
+-                        .watch(themeProvider)
+-                        .themeColor
+-                        .settingBordorColor(),
+-                  ),
+-                  width: MediaQuery.of(context).size.width,
+-                  padding: const EdgeInsets.symmetric(
+-                    vertical: 10,
+-                    horizontal: 15,
+-                  ),
+-                  child: Column(
+-                    crossAxisAlignment: CrossAxisAlignment.start,
+-                    children: [
+-                      const SizedBox(height: 5),
+-                      Text(
+-                        "基础功能",
+-                        style: TextStyle(
+-                          fontWeight: FontWeight.w600,
+-                          fontSize: 16,
+-                          color: ref
+-                              .watch(themeProvider)
+-                              .themeColor
+-                              .titleColor(),
++                    );
++                  }),
++                  _settingsRow(CupertinoIcons.cloud_upload, "文件备份", () {
++                    Navigator.of(context).pushNamed(Routes.routeICloud);
++                  }),
++                  if (!SpUtil.getBool(spSingleInstance, defValue: false))
++                    _settingsRow(CupertinoIcons.arrow_swap, "账号排序", () {
++                      Navigator.of(context).push(
++                        CupertinoPageRoute(
++                          builder: (context) => const SortAccountPage(),
+                         ),
++                      );
++                    }),
++                ]),
++                _settingsSection("基础功能", [
++                  _settingsRow(CupertinoIcons.square_stack_3d_up, "任务日志", () {
++                    Navigator.of(context).pushNamed(Routes.routeTaskLog);
++                  }),
++                  _settingsRow(CupertinoIcons.doc_text, "登录日志", () {
++                    if (SingleAccountPageState.ofUserInfo(
++                      context,
++                    ).useSecretLogined) {
++                      "使用client_id方式登录无法获取登录日志".toast();
++                    } else {
++                      Navigator.of(context).pushNamed(Routes.routeLoginLog);
++                    }
++                  }),
++                  _settingsRow(CupertinoIcons.gear_alt, "应用设置", () {
++                    Navigator.of(context).push(
++                      CupertinoPageRoute(
++                        builder: (context) => const AppKeyPage(),
+                       ),
+-                      const SizedBox(height: 10),
+-                      Row(
+-                        children: [
+-                          Expanded(
+-                            child: buildOtherFun(
+-                              "任务日志",
+-                              "assets/images/icon_task_log.png",
+-                              () {
+-                                Navigator.of(context)
+-                                    .pushNamed(Routes.routeTaskLog);
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun(
+-                              "登录日志",
+-                              "assets/images/icon_login_icon.png",
+-                              () {
+-                                if (SingleAccountPageState.ofUserInfo(context)
+-                                    .useSecretLogined) {
+-                                  "使用client_id方式登录无法获取登录日志".toast();
+-                                } else {
+-                                  Navigator.of(context)
+-                                      .pushNamed(Routes.routeLoginLog);
+-                                }
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "应用设置",
+-                              CupertinoIcons.gear_alt,
+-                              () {
+-                                Navigator.of(context).push(
+-                                  CupertinoPageRoute(
+-                                    builder: (context) => const AppKeyPage(),
+-                                  ),
+-                                );
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "通知设置",
+-                              CupertinoIcons.envelope,
+-                              () {
+-                                Navigator.of(context).push(
+-                                  CupertinoPageRoute(
+-                                    builder: (context) =>
+-                                        const PushSettingPage(),
+-                                  ),
+-                                );
+-                              },
+-                            ),
+-                          ),
+-                        ],
+-                      ),
+-                      const SizedBox(height: 10),
+-                      Row(
+-                        children: [
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "修改密码",
+-                              CupertinoIcons.lock_shield,
+-                              () {
+-                                if (SingleAccountPageState.ofUserInfo(context)
+-                                    .useSecretLogined) {
+-                                  "使用client_id方式登录无法修改密码".toast();
+-                                } else {
+-                                  Navigator.of(context).push(
+-                                    CupertinoPageRoute(
+-                                      builder: (context) =>
+-                                          const UpdatePasswordPage(),
+-                                    ),
+-                                  );
+-                                }
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun2(
+-                              "日志设置",
+-                              CupertinoIcons.gobackward_30,
+-                              () {
+-                                _delLog(context);
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun(
+-                              "系统设置",
+-                              "assets/images/icon_safety.png",
+-                              () {
+-                                Navigator.of(context)
+-                                    .pushNamed(Routes.routeSetting);
+-                              },
+-                            ),
+-                          ),
+-                          Expanded(
+-                            child: buildOtherFun(
+-                              "关于软件",
+-                              "assets/images/icon_about.png",
+-                              () {
+-                                Navigator.of(context)
+-                                    .pushNamed(Routes.routeAbout);
+-                              },
+-                            ),
+-                          ),
+-                        ],
++                    );
++                  }),
++                  _settingsRow(CupertinoIcons.envelope, "通知设置", () {
++                    Navigator.of(context).push(
++                      CupertinoPageRoute(
++                        builder: (context) => const PushSettingPage(),
+                       ),
+-                    ],
+-                  ),
+-                ),
++                    );
++                  }),
++                  _settingsRow(CupertinoIcons.lock_shield, "修改密码", () {
++                    if (SingleAccountPageState.ofUserInfo(
++                      context,
++                    ).useSecretLogined) {
++                      "使用client_id方式登录无法修改密码".toast();
++                    } else {
++                      Navigator.of(context).push(
++                        CupertinoPageRoute(
++                          builder: (context) => const UpdatePasswordPage(),
++                        ),
++                      );
++                    }
++                  }),
++                  _settingsRow(CupertinoIcons.gobackward_30, "日志设置", () {
++                    _delLog(context);
++                  }),
++                  _settingsRow(CupertinoIcons.shield, "系统设置", () {
++                    Navigator.of(context).pushNamed(Routes.routeSetting);
++                  }),
++                  _settingsRow(CupertinoIcons.info_circle, "关于软件", () {
++                    Navigator.of(context).pushNamed(Routes.routeAbout);
++                  }),
++                ]),
+                 SizedBox(
+                   height:
+                       kBottomNavigationBarHeight +
+@@ -1009,6 +582,82 @@ class OtherPageState extends ConsumerState<OtherPage>
+     }
+   }
+ 
++
++  /// LCSign 设置页同款分组列表：小标题 + 圆角分组 + 行（图标/名称/箭头）
++  Widget _settingsSection(String title, List<Widget> rows) {
++    return Padding(
++      padding: const EdgeInsets.fromLTRB(15, 22, 15, 0),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.start,
++        children: [
++          Padding(
++            padding: const EdgeInsets.only(left: 4, bottom: 8),
++            child: Text(
++              title,
++              style: TextStyle(
++                fontSize: 13,
++                color: ref.watch(themeProvider).themeColor.descColor(),
++              ),
++            ),
++          ),
++          Container(
++            decoration: BoxDecoration(
++              color: ref.watch(themeProvider).themeColor.settingBgColor(),
++              borderRadius: BorderRadius.circular(16),
++            ),
++            child: Column(
++              children: [
++                for (int i = 0; i < rows.length; i++) ...[
++                  rows[i],
++                  if (i != rows.length - 1)
++                    const Divider(height: 1, indent: 52, endIndent: 0),
++                ],
++              ],
++            ),
++          ),
++        ],
++      ),
++    );
++  }
++
++  Widget _settingsRow(
++    IconData icon,
++    String title,
++    GestureTapCallback onTap,
++  ) {
++    return CupertinoButton(
++      padding: EdgeInsets.zero,
++      onPressed: onTap,
++      child: Padding(
++        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
++        child: Row(
++          children: [
++            Icon(
++              icon,
++              size: 22,
++              color: ref.watch(themeProvider).primaryColor,
++            ),
++            const SizedBox(width: 14),
++            Expanded(
++              child: Text(
++                title,
++                style: TextStyle(
++                  fontSize: 16,
++                  color: ref.watch(themeProvider).themeColor.titleColor(),
++                ),
++              ),
++            ),
++            Icon(
++              CupertinoIcons.chevron_right,
++              size: 16,
++              color: ref.watch(themeProvider).themeColor.descColor(),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++
+   Widget buildOtherFun(String title, String icon, GestureTapCallback onTap) {
+     return Container(
+       margin: const EdgeInsets.symmetric(horizontal: 2),
 diff --git a/lib/module/setting_page.dart b/lib/module/setting_page.dart
 index 5eb89d8..6f8c49f 100644
 --- a/lib/module/setting_page.dart
