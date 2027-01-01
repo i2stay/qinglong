@@ -664,6 +664,15 @@ index 6019e6a..177e5fb 100644
            initialRoute: ofUserInfo(context).isLogined()
                ? Routes.routeHomePage
                : Routes.routeLogin,
+diff --git a/lib/base/sp_const.dart b/lib/base/sp_const.dart
+index 46bd6f1..0d61f02 100644
+--- a/lib/base/sp_const.dart
++++ b/lib/base/sp_const.dart
+@@ -26,3 +26,4 @@ String spTextScaleFactor = "spTextScaleFactor"; //字体缩放大小
+ String spLogAutoJump2Bottom = "spLogAutoJump2Bottom"; //任务日志自动滚动到底部
+ String spAndroidKeyboardError = "spAndroidKeyboardError"; //android 键盘的bug
+ String spSingleInstance = "spSingleInstance"; //启用单实体模式
++String spShowTaskFilterTabs = "spShowTaskFilterTabs"; //定时任务页显示筛选标签
 diff --git a/lib/base/ui/liquid_glass_tab_bar.dart b/lib/base/ui/liquid_glass_tab_bar.dart
 new file mode 100644
 index 0000000..e04cec0
@@ -960,3 +969,227 @@ index 8a343c9..a6ad88f 100644
                        ),
                      ),
                    ),
+diff --git a/lib/module/setting_page.dart b/lib/module/setting_page.dart
+index 5eb89d8..6f8c49f 100644
+--- a/lib/module/setting_page.dart
++++ b/lib/module/setting_page.dart
+@@ -211,6 +211,55 @@ class _SettingPageState extends ConsumerState<SettingPage> {
+                           ),
+                         ),
+                         const Divider(indent: 55, height: 1),
++                        Padding(
++                          padding: const EdgeInsets.symmetric(
++                            vertical: 3,
++                            horizontal: 15,
++                          ),
++                          child: Row(
++                            crossAxisAlignment: CrossAxisAlignment.center,
++                            mainAxisAlignment: MainAxisAlignment.center,
++                            children: [
++                              Icon(
++                                CupertinoIcons.slider_horizontal_3,
++                                color: ref.watch(themeProvider).primaryColor,
++                                size: 20,
++                              ),
++                              const SizedBox(width: 15),
++                              Text(
++                                "显示任务筛选标签",
++                                style: TextStyle(
++                                  color: ref
++                                      .watch(themeProvider)
++                                      .themeColor
++                                      .titleColor(),
++                                  fontSize: 16,
++                                ),
++                              ),
++                              const Spacer(),
++                              Transform.scale(
++                                scale: 0.9,
++                                child: CupertinoSwitch(
++                                  activeTrackColor: ref
++                                      .watch(themeProvider)
++                                      .primaryColor,
++                                  value: SpUtil.getBool(
++                                    spShowTaskFilterTabs,
++                                    defValue: true,
++                                  ),
++                                  onChanged: (open) async {
++                                    await SpUtil.putBool(
++                                      spShowTaskFilterTabs,
++                                      open,
++                                    );
++                                    setState(() {});
++                                  },
++                                ),
++                              ),
++                            ],
++                          ),
++                        ),
++                        const Divider(indent: 55, height: 1),
+                         Padding(
+                           padding: const EdgeInsets.symmetric(
+                             vertical: 3,
+diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
+index 7cae916..ecddaeb 100644
+--- a/lib/module/task/task_page.dart
++++ b/lib/module/task/task_page.dart
+@@ -576,9 +576,22 @@ class TaskPageState extends ConsumerState<TaskPage>
+                       controller: _scrollController,
+                       headerSliverBuilder:
+                           (BuildContext context, bool innerBoxIsScrolled) {
++                            final bool showFilterTabs = SpUtil.getBool(
++                              spShowTaskFilterTabs,
++                              defValue: true,
++                            );
++                            if (!showFilterTabs &&
++                                (_tabController?.index ?? 0) != 0) {
++                              WidgetsBinding.instance.addPostFrameCallback((
++                                _,
++                              ) {
++                                if (mounted) _tabController?.index = 0;
++                              });
++                            }
+                             return [
+                               _buildAppBar(ref, model),
+-                              SliverOverlapAbsorber(
++                              if (showFilterTabs)
++                                SliverOverlapAbsorber(
+                                 handle:
+                                     NestedScrollView.sliverOverlapAbsorberHandleFor(
+                                       context,
+@@ -1115,8 +1128,14 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+                 false) ||
+             (item.schedule?.contains(widget.searchText.toLowerCase()) ??
+                 false)) {
+-          // 与环境变量列表一致：不加额外间隔，靠卡片自身 margin 形成间距
+-          return const SizedBox.shrink();
++          return Divider(
++            height: 1,
++            indent: 15,
++            endIndent: 15,
++            color: ref.watch(themeProvider).themeMode == modeDark
++                ? const Color(0xFF26262A)
++                : const Color(0xFFE6E8EC),
++          );
+         } else {
+           return const SizedBox.shrink();
+         }
+@@ -1149,7 +1168,7 @@ class TaskItemCell extends StatelessWidget {
+     // 滑动时卡片圆角归零与方形菜单平直对接，关闭后恢复圆角；
+     // 边距放 Slidable 外层，保证菜单与卡片同宽、不贴屏幕边缘
+     return Padding(
+-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
++      padding: EdgeInsets.zero,
+       child: Slidable(
+         enabled: !editMode,
+         key: ValueKey(bean.sId),
+@@ -1255,16 +1274,10 @@ class TaskItemCell extends StatelessWidget {
+                   decoration: BoxDecoration(
+                     color: bean.isPinned == 1
+                         ? ref.watch(themeProvider).themeColor.pinColor()
+-                        : ref.watch(themeProvider).themeColor.settingBgColor(),
+-                    borderRadius: BorderRadius.circular(sliding ? 0 : 14),
+-                    border: sliding
+-                        ? Border.all(color: Colors.transparent)
+-                        : Border.all(
+-                            color:
+-                                ref.watch(themeProvider).themeMode == modeDark
+-                                ? const Color(0xFF2E2E31)
+-                                : const Color(0xFFE6E8EC),
+-                          ),
++                        : ref
++                              .watch(themeProvider)
++                              .currentTheme
++                              .scaffoldBackgroundColor,
+                   ),
+                   child: cardChild,
+                 );
+@@ -1393,59 +1406,37 @@ class TaskItemCell extends StatelessWidget {
+                                 ],
+                               ),
+                               const SizedBox(height: 8),
+-                              // 第二行：定时规则在左，命令在右
+-                              Row(
+-                                children: [
+-                                  Text(
+-                                    "定时",
+-                                    style: TextStyle(
+-                                      color: ref
+-                                          .watch(themeProvider)
+-                                          .themeColor
+-                                          .descColor(),
+-                                      fontSize: 12,
+-                                    ),
++                              // 第二、三行：定时规则、命令各一行（平铺列表样式）
++                              Align(
++                                alignment: Alignment.centerLeft,
++                                child: Text(
++                                  bean.schedule ?? "",
++                                  maxLines: 1,
++                                  overflow: TextOverflow.ellipsis,
++                                  style: TextStyle(
++                                    color: ref
++                                        .watch(themeProvider)
++                                        .themeColor
++                                        .descColor(),
++                                    fontSize: 13,
+                                   ),
+-                                  const SizedBox(width: 6),
+-                                  Expanded(
+-                                    child: Material(
+-                                      color: Colors.transparent,
+-                                      child: Text(
+-                                        bean.schedule ?? "",
+-                                        maxLines: 1,
+-                                        overflow: TextOverflow.ellipsis,
+-                                        style: TextStyle(
+-                                          color: ref
+-                                              .watch(themeProvider)
+-                                              .themeColor
+-                                              .descColor(),
+-                                          fontSize: 13,
+-                                        ),
+-                                      ),
+-                                    ),
+-                                  ),
+-                                  const SizedBox(width: 8),
+-                                  // Expanded（tight）保证命令真正右对齐
+-                                  Expanded(
+-                                    flex: 2,
+-                                    child: Material(
+-                                      color: Colors.transparent,
+-                                      child: Text(
+-                                        bean.command ?? "",
+-                                        maxLines: 1,
+-                                        overflow: TextOverflow.ellipsis,
+-                                        textAlign: TextAlign.right,
+-                                        style: TextStyle(
+-                                          color: ref
+-                                              .watch(themeProvider)
+-                                              .themeColor
+-                                              .descColor(),
+-                                          fontSize: 13,
+-                                        ),
+-                                      ),
+-                                    ),
++                                ),
++                              ),
++                              const SizedBox(height: 4),
++                              Align(
++                                alignment: Alignment.centerLeft,
++                                child: Text(
++                                  bean.command ?? "",
++                                  maxLines: 1,
++                                  overflow: TextOverflow.ellipsis,
++                                  style: TextStyle(
++                                    color: ref
++                                        .watch(themeProvider)
++                                        .themeColor
++                                        .descColor(),
++                                    fontSize: 13,
+                                   ),
+-                                ],
++                                ),
+                               ),
+                             ],
+                           ),
