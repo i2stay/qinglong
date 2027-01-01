@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..1088a16 100644
+index 767b641..4627616 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..1088a16 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 111;
++				CURRENT_PROJECT_VERSION = 112;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..1088a16 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.11;
++				MARKETING_VERSION = 1.0.12;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..1088a16 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 111;
++				CURRENT_PROJECT_VERSION = 112;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..1088a16 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.11;
++				MARKETING_VERSION = 1.0.12;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..1088a16 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 111;
++				CURRENT_PROJECT_VERSION = 112;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..1088a16 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.11;
++				MARKETING_VERSION = 1.0.12;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -866,7 +866,7 @@ index 0000000..e04cec0
 +  }
 +}
 diff --git a/lib/module/code_editor/codemirror/io.dart b/lib/module/code_editor/codemirror/io.dart
-index a0dbe05..cc3958f 100644
+index a0dbe05..8a86e83 100644
 --- a/lib/module/code_editor/codemirror/io.dart
 +++ b/lib/module/code_editor/codemirror/io.dart
 @@ -11,7 +11,9 @@ import 'package:re_highlight/re_highlight.dart';
@@ -879,7 +879,7 @@ index a0dbe05..cc3958f 100644
  import 'impl.dart';
  
  /// 基于 re_editor 的原生代码编辑器（替代原 WebView + CodeMirror 方案）。
-@@ -147,9 +149,15 @@ class CodeMirrorViewState extends ConsumerState<CodeMirrorView> {
+@@ -147,9 +149,17 @@ class CodeMirrorViewState extends ConsumerState<CodeMirrorView> {
      final themeColor = ref.watch(themeProvider).themeColor;
  
      // 高亮主题：深浅色各一套（atom-one 系），root 节点提供编辑器底色与文字色
@@ -888,9 +888,11 @@ index a0dbe05..cc3958f 100644
 -        : atomOneLightTheme;
 +    final String codeStyle =
 +        SpUtil.getString(spCodeColorStyle, defValue: "original");
-+    final Map<String, TextStyle> hlTheme = !dark
-+        ? atomOneLightTheme
-+        : codeStyle == "web"
++    final Map<String, TextStyle> hlTheme = codeStyle == "light"
++        ? _themeFinalShell
++        : !dark
++            ? atomOneLightTheme
++            : codeStyle == "web"
 +            ? _themeWebPanel
 +            : codeStyle == "native"
 +                ? atomOneDarkTheme
@@ -898,7 +900,7 @@ index a0dbe05..cc3958f 100644
      final TextStyle rootStyle = hlTheme['root'] ?? const TextStyle();
      final Color backgroundColor =
          rootStyle.backgroundColor ?? themeColor.codeBgColor();
-@@ -361,3 +369,90 @@ class _PanelIcon extends StatelessWidget {
+@@ -361,3 +371,131 @@ class _PanelIcon extends StatelessWidget {
      );
    }
  }
@@ -986,6 +988,47 @@ index a0dbe05..cc3958f 100644
 +  'link': TextStyle(color: Color(0xff569cd6)),
 +  'bullet': TextStyle(color: Color(0xffd7ba7d)),
 +  'code': TextStyle(color: Color(0xffce9178)),
++  'emphasis': TextStyle(fontStyle: FontStyle.italic),
++  'strong': TextStyle(fontWeight: FontWeight.bold),
++};
++
++/// FinalShell 浅色配色：白底、注释绿、变量橙、字符串品红、数字紫
++const Map<String, TextStyle> _themeFinalShell = {
++  'root': TextStyle(color: Color(0xff000000), backgroundColor: Color(0xffffffff)),
++  'comment': TextStyle(color: Color(0xff008000)),
++  'quote': TextStyle(color: Color(0xff008000)),
++  'keyword': TextStyle(color: Color(0xffe65100)),
++  'selector-tag': TextStyle(color: Color(0xffe65100)),
++  'literal': TextStyle(color: Color(0xff7b1fa2)),
++  'number': TextStyle(color: Color(0xff7b1fa2)),
++  'string': TextStyle(color: Color(0xffc2188b)),
++  'regexp': TextStyle(color: Color(0xffc2188b)),
++  'variable': TextStyle(color: Color(0xffe65100)),
++  'template-variable': TextStyle(color: Color(0xffe65100)),
++  'tag': TextStyle(color: Color(0xffe65100)),
++  'name': TextStyle(color: Color(0xffe65100)),
++  'title': TextStyle(color: Color(0xffe65100)),
++  'section': TextStyle(color: Color(0xffe65100)),
++  'function': TextStyle(color: Color(0xffe65100)),
++  'built_in': TextStyle(color: Color(0xffe65100)),
++  'builtin-name': TextStyle(color: Color(0xffe65100)),
++  'type': TextStyle(color: Color(0xff7b1fa2)),
++  'class': TextStyle(color: Color(0xff7b1fa2)),
++  'attribute': TextStyle(color: Color(0xffe65100)),
++  'attr': TextStyle(color: Color(0xffe65100)),
++  'symbol': TextStyle(color: Color(0xff7b1fa2)),
++  'meta': TextStyle(color: Color(0xffe65100)),
++  'subst': TextStyle(color: Color(0xff000000)),
++  'params': TextStyle(color: Color(0xff000000)),
++  'selector-id': TextStyle(color: Color(0xffe65100)),
++  'selector-class': TextStyle(color: Color(0xffe65100)),
++  'selector-attr': TextStyle(color: Color(0xffe65100)),
++  'selector-pseudo': TextStyle(color: Color(0xffe65100)),
++  'addition': TextStyle(color: Color(0xff008000)),
++  'deletion': TextStyle(color: Color(0xffc2188b)),
++  'link': TextStyle(color: Color(0xff1565c0)),
++  'bullet': TextStyle(color: Color(0xffe65100)),
++  'code': TextStyle(color: Color(0xffc2188b)),
 +  'emphasis': TextStyle(fontStyle: FontStyle.italic),
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
@@ -2101,10 +2144,10 @@ index 7d9207e..c2d7e01 100644
      return Container(
        margin: const EdgeInsets.symmetric(horizontal: 2),
 diff --git a/lib/module/setting_page.dart b/lib/module/setting_page.dart
-index 5eb89d8..1b635cd 100644
+index 5eb89d8..43dc211 100644
 --- a/lib/module/setting_page.dart
 +++ b/lib/module/setting_page.dart
-@@ -211,6 +211,158 @@ class _SettingPageState extends ConsumerState<SettingPage> {
+@@ -211,6 +211,162 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                            ),
                          ),
                          const Divider(indent: 55, height: 1),
@@ -2199,6 +2242,10 @@ index 5eb89d8..1b635cd 100644
 +                                  "native": Padding(
 +                                    padding: EdgeInsets.symmetric(horizontal: 8),
 +                                    child: Text("原生"),
++                                  ),
++                                  "light": Padding(
++                                    padding: EdgeInsets.symmetric(horizontal: 8),
++                                    child: Text("浅色"),
 +                                  ),
 +                                },
 +                                onValueChanged: (v) async {
@@ -2780,7 +2827,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..c9b4fb0 100644
+index 358100b..98e6fc1 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -2788,7 +2835,7 @@ index 358100b..c9b4fb0 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.11+111
++version: 1.0.12+112
  
  environment:
    sdk: ^3.14.0
