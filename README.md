@@ -70,6 +70,7 @@
 | --- | --- | --- |
 | iOS | 15.0 及以上 | 液体玻璃效果需新版 iOS；未签名 IPA 需自签安装 |
 | Flutter | 3.50.0 | Dart SDK ^3.14.0（自行构建时） |
+| 原版青龙客户端 | [ayoulx/qinglong-app](https://github.com/ayoulx/qinglong-app) |
 | LCSign（签名工具，液体玻璃参照） | [sign.lc](https://www.sign.lc/) |
 | 青龙面板 | v2.16.5 及以上 | 新旧接口自动兼容；运行概览/数据清理/IP 黑名单等需 v2.22+ |
 
@@ -124,6 +125,7 @@ qinglong/
 | 资源 | 地址 |
 | --- | --- |
 | 原项目（二改来源） | [LinxiDev/qinglong-app](https://github.com/LinxiDev/qinglong-app) |
+| 原版青龙客户端 | [ayoulx/qinglong-app](https://github.com/ayoulx/qinglong-app) |
 | LCSign（签名工具，液体玻璃参照） | [sign.lc](https://www.sign.lc/) |
 | 青龙面板 | [whyour/qinglong](https://github.com/whyour/qinglong) |
 | 版本下载 | [GitHub Releases](https://github.com/i2stay/qinglong/releases) |
