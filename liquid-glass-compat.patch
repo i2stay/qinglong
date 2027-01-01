@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..d6bd012 100644
+index 767b641..8c9d37b 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..d6bd012 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 106;
++				CURRENT_PROJECT_VERSION = 107;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..d6bd012 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.6;
++				MARKETING_VERSION = 1.0.7;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..d6bd012 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 106;
++				CURRENT_PROJECT_VERSION = 107;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..d6bd012 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.6;
++				MARKETING_VERSION = 1.0.7;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..d6bd012 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 106;
++				CURRENT_PROJECT_VERSION = 107;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..d6bd012 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.6;
++				MARKETING_VERSION = 1.0.7;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -549,7 +549,7 @@ index ddf7ed6..75b70c5 100644
    }
  
 diff --git a/lib/base/ql_app_bar.dart b/lib/base/ql_app_bar.dart
-index 3dabf26..3e17b9c 100644
+index 3dabf26..5b1a304 100644
 --- a/lib/base/ql_app_bar.dart
 +++ b/lib/base/ql_app_bar.dart
 @@ -1,3 +1,6 @@
@@ -597,7 +597,7 @@ index 3dabf26..3e17b9c 100644
 +                for (int i = 0; i < actions!.length; i++) ...[
 +                  if (i > 0) const SizedBox(width: 4),
 +                  SizedBox(
-+                    width: 38,
++                    width: 40,
 +                    height: 40,
 +                    child: FittedBox(
 +                      fit: BoxFit.scaleDown,
@@ -633,7 +633,7 @@ index 3dabf26..3e17b9c 100644
 +      child: Padding(
 +        padding: const EdgeInsets.symmetric(horizontal: 4),
 +        child: SizedBox(
-+          height: 44,
++          height: 48,
 +          child: Stack(
 +            alignment: Alignment.center,
 +            children: [
@@ -651,10 +651,10 @@ index 3dabf26..3e17b9c 100644
 +                      ),
 +              ),
 +              Container(
-+                constraints: const BoxConstraints(minWidth: 44),
++                constraints: const BoxConstraints(minWidth: 48),
 +                padding: const EdgeInsets.symmetric(horizontal: 3),
 +                child: IconTheme(
-+                  data: const IconThemeData(size: 19),
++                  data: const IconThemeData(size: 22),
 +                  child: DefaultTextStyle.merge(
 +                    style: const TextStyle(fontSize: 15),
 +                    child: FittedBox(fit: BoxFit.scaleDown, child: child),
@@ -2646,7 +2646,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..45e6a50 100644
+index 358100b..b9c4961 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -2654,7 +2654,7 @@ index 358100b..45e6a50 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.6+106
++version: 1.0.7+107
  
  environment:
    sdk: ^3.14.0
