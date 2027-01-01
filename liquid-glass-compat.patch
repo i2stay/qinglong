@@ -506,7 +506,7 @@ index ddf7ed6..75b70c5 100644
    }
  
 diff --git a/lib/base/ql_app_bar.dart b/lib/base/ql_app_bar.dart
-index 3dabf26..edd8c5a 100644
+index 3dabf26..1a33178 100644
 --- a/lib/base/ql_app_bar.dart
 +++ b/lib/base/ql_app_bar.dart
 @@ -1,3 +1,5 @@
@@ -572,18 +572,18 @@ index 3dabf26..edd8c5a 100644
 +      child: Padding(
 +        padding: const EdgeInsets.symmetric(horizontal: 4),
 +        child: ClipRRect(
-+          borderRadius: BorderRadius.circular(20),
++          borderRadius: BorderRadius.circular(22),
 +          child: BackdropFilter(
 +            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
 +            child: Container(
-+              height: 40,
-+              constraints: const BoxConstraints(minWidth: 40),
++              height: 44,
++              constraints: const BoxConstraints(minWidth: 44),
 +              padding: const EdgeInsets.symmetric(horizontal: 6),
 +              decoration: BoxDecoration(
 +                color: dark
 +                    ? Colors.white.withValues(alpha: 0.10)
 +                    : Colors.white.withValues(alpha: 0.45),
-+                borderRadius: BorderRadius.circular(20),
++                borderRadius: BorderRadius.circular(22),
 +                border: Border.all(
 +                  color: dark
 +                      ? Colors.white.withValues(alpha: 0.22)
@@ -1044,7 +1044,7 @@ index 8a343c9..d3669ea 100644
                      ),
                    ),
 diff --git a/lib/module/others/other_page.dart b/lib/module/others/other_page.dart
-index 7d9207e..001ed2a 100644
+index 7d9207e..a310cec 100644
 --- a/lib/module/others/other_page.dart
 +++ b/lib/module/others/other_page.dart
 @@ -99,7 +99,7 @@ class OtherPageState extends ConsumerState<OtherPage>
@@ -1294,24 +1294,6 @@ index 7d9207e..001ed2a 100644
 -                                      );
 -                                    },
 -                                  ),
--                          ),
--                          Expanded(
--                            child:
--                                SingleAccountPageState.ofUserInfo(context)
--                                    .useSecretLogined
--                                ? const SizedBox.shrink()
--                                : buildOtherFun2(
--                                    "系统配置",
--                                    CupertinoIcons.slider_horizontal_3,
--                                    () {
--                                      Navigator.of(context).push(
--                                        CupertinoPageRoute(
--                                          builder: (context) =>
--                                              const SystemConfigPage(),
--                                        ),
--                                      );
--                                    },
--                                  ),
 +                _settingsSection("管理", [
 +                  _settingsRow(
 +                    CupertinoIcons.bookmark,
@@ -1333,6 +1315,24 @@ index 7d9207e..001ed2a 100644
 -                                    .useSecretLogined
 -                                ? const SizedBox.shrink()
 -                                : buildOtherFun2(
+-                                    "系统配置",
+-                                    CupertinoIcons.slider_horizontal_3,
+-                                    () {
+-                                      Navigator.of(context).push(
+-                                        CupertinoPageRoute(
+-                                          builder: (context) =>
+-                                              const SystemConfigPage(),
+-                                        ),
+-                                      );
+-                                    },
+-                                  ),
+-                          ),
+-                          Expanded(
+-                            child:
+-                                SingleAccountPageState.ofUserInfo(context)
+-                                    .useSecretLogined
+-                                ? const SizedBox.shrink()
+-                                : buildOtherFun2(
 -                                    "两步验证",
 -                                    CupertinoIcons.lock_shield,
 -                                    () {
@@ -1348,7 +1348,10 @@ index 7d9207e..001ed2a 100644
 -                        ],
 -                      ),
 -                    ],
--                  ),
++                        );
++                      }
++                    },
+                   ),
 -                ),
 -                const SizedBox(height: 20),
 -                Container(
@@ -1364,10 +1367,7 @@ index 7d9207e..001ed2a 100644
 -                  padding: const EdgeInsets.symmetric(
 -                    vertical: 10,
 -                    horizontal: 15,
-+                        );
-+                      }
-+                    },
-                   ),
+-                  ),
 -                  child: Column(
 -                    crossAxisAlignment: CrossAxisAlignment.start,
 -                    children: [
@@ -1801,7 +1801,7 @@ index 7d9207e..001ed2a 100644
                  SizedBox(
                    height:
                        kBottomNavigationBarHeight +
-@@ -1009,6 +582,88 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -1009,6 +582,130 @@ class OtherPageState extends ConsumerState<OtherPage>
      }
    }
  
@@ -1809,12 +1809,12 @@ index 7d9207e..001ed2a 100644
 +  /// LCSign 设置页同款分组列表：小标题 + 圆角分组 + 行（图标/名称/箭头）
 +  Widget _settingsSection(String title, List<Widget> rows) {
 +    return Padding(
-+      padding: const EdgeInsets.fromLTRB(15, 22, 15, 0),
++      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
 +      child: Column(
 +        crossAxisAlignment: CrossAxisAlignment.start,
 +        children: [
 +          Padding(
-+            padding: const EdgeInsets.only(left: 4, bottom: 8),
++            padding: const EdgeInsets.only(left: 4, bottom: 12),
 +            child: Text(
 +              title,
 +              style: TextStyle(
@@ -1823,65 +1823,107 @@ index 7d9207e..001ed2a 100644
 +              ),
 +            ),
 +          ),
-+          Container(
-+            decoration: BoxDecoration(
-+              // LCSign 设置页: 黑底上 #1C1C1E 圆角分组卡片
-+              color: Theme.of(context).brightness == Brightness.dark
-+                  ? const Color(0xFF1C1C1E)
-+                  : Colors.white,
-+              borderRadius: BorderRadius.circular(18),
-+            ),
-+            child: Column(
-+              children: [
-+                for (int i = 0; i < rows.length; i++) ...[
-+                  rows[i],
-+                  if (i != rows.length - 1)
-+                    const Divider(height: 1, indent: 52, endIndent: 0),
-+                ],
-+              ],
-+            ),
-+          ),
++          for (int i = 0; i < rows.length; i++) ...[
++            rows[i],
++            if (i != rows.length - 1) const SizedBox(height: 14),
++          ],
 +        ],
 +      ),
 +    );
 +  }
 +
++  /// LCSign 设置页同款: 每项一张大圆角卡片, 图标 + 标题 + 副标题 + 箭头
 +  Widget _settingsRow(
 +    IconData icon,
 +    String title,
-+    GestureTapCallback onTap,
-+  ) {
++    GestureTapCallback onTap, [
++    String? subtitle,
++  ]) {
++    subtitle ??= const {
++      "订阅管理": "拉取与更新订阅脚本",
++      "拉库管理": "拉取与更新脚本仓库",
++      "脚本管理": "浏览、编辑面板脚本",
++      "依赖管理": "安装与更新运行依赖",
++      "多账号数": "设置面板最大账号数量",
++      "面板升级": "检查并升级青龙面板",
++      "系统配置": "面板系统级配置项",
++      "两步验证": "账号登录二次验证",
++      "运行概览": "面板运行状态总览",
++      "通知日志": "查看通知发送记录",
++      "数据清理": "清理过期日志与数据",
++      "IP黑名单": "管理被封禁的 IP",
++      "扫描依赖": "自动扫描脚本缺失依赖",
++      "字体大小": "调整界面字体大小",
++      "文件备份": "备份与恢复本地文件",
++      "账号排序": "调整多账号显示顺序",
++      "任务日志": "查看全部任务日志",
++      "登录日志": "查看面板登录记录",
++      "应用设置": "应用与密钥相关设置",
++      "通知设置": "配置通知推送方式",
++      "修改密码": "修改面板登录密码",
++      "日志设置": "日志保留与清理设置",
++      "系统设置": "单实例、显示等系统选项",
++      "关于软件": "版本信息与关于",
++    }[title];
++    final bool dark = Theme.of(context).brightness == Brightness.dark;
 +    return GestureDetector(
 +      behavior: HitTestBehavior.opaque,
 +      onTap: onTap,
-+      child: SizedBox(
-+        height: 54,
-+        child: Padding(
-+          padding: const EdgeInsets.symmetric(horizontal: 16),
-+          child: Row(
++      child: Container(
++        height: 78,
++        padding: const EdgeInsets.symmetric(horizontal: 20),
++        decoration: BoxDecoration(
++          color: dark ? const Color(0xFF1A1A1C) : Colors.white,
++          borderRadius: BorderRadius.circular(26),
++          border: Border.all(
++            color: dark
++                ? Colors.white.withValues(alpha: 0.07)
++                : Colors.black.withValues(alpha: 0.05),
++          ),
++        ),
++        child: Row(
 +          children: [
 +            Icon(
 +              icon,
-+              size: 22,
++              size: 25,
 +              color: ref.watch(themeProvider).primaryColor,
 +            ),
-+            const SizedBox(width: 14),
++            const SizedBox(width: 18),
 +            Expanded(
-+              child: Text(
-+                title,
-+                style: TextStyle(
-+                  fontSize: 16,
-+                  color: ref.watch(themeProvider).themeColor.titleColor(),
-+                ),
++              child: Column(
++                mainAxisAlignment: MainAxisAlignment.center,
++                crossAxisAlignment: CrossAxisAlignment.start,
++                children: [
++                  Text(
++                    title,
++                    style: TextStyle(
++                      fontSize: 16,
++                      fontWeight: FontWeight.w600,
++                      color: ref.watch(themeProvider).themeColor.titleColor(),
++                    ),
++                  ),
++                  if (subtitle != null) ...[
++                    const SizedBox(height: 4),
++                    Text(
++                      subtitle,
++                      maxLines: 1,
++                      overflow: TextOverflow.ellipsis,
++                      style: TextStyle(
++                        fontSize: 12.5,
++                        color:
++                            ref.watch(themeProvider).themeColor.descColor(),
++                      ),
++                    ),
++                  ],
++                ],
 +              ),
 +            ),
-+              Icon(
-+                CupertinoIcons.chevron_right,
-+                size: 16,
-+                color: ref.watch(themeProvider).themeColor.descColor(),
-+              ),
-+            ],
-+          ),
++            Icon(
++              CupertinoIcons.chevron_right,
++              size: 17,
++              color: ref.watch(themeProvider).themeColor.descColor(),
++            ),
++          ],
 +        ),
 +      ),
 +    );
