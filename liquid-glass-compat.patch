@@ -503,6 +503,82 @@ index ddf7ed6..d183c57 100644
      );
    }
  
+diff --git a/lib/base/ql_app_bar.dart b/lib/base/ql_app_bar.dart
+index 3dabf26..b2da6b5 100644
+--- a/lib/base/ql_app_bar.dart
++++ b/lib/base/ql_app_bar.dart
+@@ -1,3 +1,5 @@
++import 'dart:ui';
++
+ import 'package:cupertino_ui/cupertino_ui.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:qinglong_app/base/sp_const.dart';
+@@ -54,7 +56,8 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+     }
+ 
+     Widget appBar = AppBar(
+-      leading: canBack ? back : null,
++      leadingWidth: 76,
++      leading: canBack ? _GlassCapsule(child: back) : null,
+       automaticallyImplyLeading: canBack,
+       title: GestureDetector(
+         onTap: () {
+@@ -75,7 +78,11 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+         child: Text(title),
+       ),
+       centerTitle: true,
+-      actions: [...?actions],
++      actions: [
++        for (final action in actions ?? const <Widget>[])
++          _GlassCapsule(child: action),
++        const SizedBox(width: 8),
++      ],
+     );
+ 
+     if (ref.watch(themeProvider).themeMode == modeLight) {
+@@ -94,3 +101,42 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+   @override
+   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+ }
++
++
++/// 顶部左右按钮的液体玻璃胶囊（与 LCSign 顶部圆形玻璃按钮同款观感）：
++/// 背景模糊 + 半透明底 + 高光描边，文字/图标按钮都适用。
++class _GlassCapsule extends StatelessWidget {
++  final Widget child;
++
++  const _GlassCapsule({required this.child});
++
++  @override
++  Widget build(BuildContext context) {
++    final bool dark = Theme.of(context).brightness == Brightness.dark;
++    return Padding(
++      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
++      child: ClipRRect(
++        borderRadius: BorderRadius.circular(20),
++        child: BackdropFilter(
++          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
++          child: Container(
++            constraints: const BoxConstraints(minWidth: 44),
++            decoration: BoxDecoration(
++              color: dark
++                  ? Colors.white.withValues(alpha: 0.10)
++                  : Colors.white.withValues(alpha: 0.45),
++              borderRadius: BorderRadius.circular(20),
++              border: Border.all(
++                color: dark
++                    ? Colors.white.withValues(alpha: 0.22)
++                    : Colors.black.withValues(alpha: 0.08),
++                width: 0.8,
++              ),
++            ),
++            child: child,
++          ),
++        ),
++      ),
++    );
++  }
++}
 diff --git a/lib/base/single_account_page.dart b/lib/base/single_account_page.dart
 index 6019e6a..177e5fb 100644
 --- a/lib/base/single_account_page.dart
