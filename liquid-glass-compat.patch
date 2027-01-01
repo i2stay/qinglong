@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..1650dd9 100644
+index 767b641..7fb34c0 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..1650dd9 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 122;
++				CURRENT_PROJECT_VERSION = 123;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..1650dd9 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.22;
++				MARKETING_VERSION = 1.0.23;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..1650dd9 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 122;
++				CURRENT_PROJECT_VERSION = 123;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..1650dd9 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.22;
++				MARKETING_VERSION = 1.0.23;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..1650dd9 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 122;
++				CURRENT_PROJECT_VERSION = 123;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..1650dd9 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.22;
++				MARKETING_VERSION = 1.0.23;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -1278,18 +1278,22 @@ index a0dbe05..d9a8dfe 100644
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
-index 8a343c9..d3669ea 100644
+index 8a343c9..b1b31dc 100644
 --- a/lib/module/home/home_page.dart
 +++ b/lib/module/home/home_page.dart
-@@ -11,6 +11,7 @@ import 'package:qinglong_app/base/single_account_page.dart';
+@@ -11,8 +11,11 @@ import 'package:qinglong_app/base/single_account_page.dart';
  import 'package:qinglong_app/base/sp_const.dart';
  import 'package:qinglong_app/base/theme.dart';
  import 'package:qinglong_app/base/ui/bottom_nav_bar.dart';
 +import 'package:qinglong_app/base/ui/liquid_glass_tab_bar.dart';
  import 'package:qinglong_app/main.dart';
  import 'package:qinglong_app/module/config/config_page.dart';
++import 'package:qinglong_app/module/dashboard/dashboard_page.dart';
++import 'package:qinglong_app/module/home/system_bean.dart';
  import 'package:qinglong_app/module/env/env_page.dart';
-@@ -33,7 +34,7 @@ class HomePage extends ConsumerStatefulWidget {
+ import 'package:qinglong_app/module/home/version_history_bean.dart';
+ import 'package:qinglong_app/module/others/other_page.dart';
+@@ -33,7 +36,7 @@ class HomePage extends ConsumerStatefulWidget {
    HomePageState createState() => HomePageState();
  }
  
@@ -1298,7 +1302,26 @@ index 8a343c9..d3669ea 100644
    List<IndexBean> titles = [];
  
    @override
-@@ -231,18 +232,72 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -80,7 +83,18 @@ class HomePageState extends ConsumerState<HomePage> {
+ 
+   bool getSystemBeanSuccess = false;
+ 
++  bool _showDashboard = false;
++
+   void updateSystemBean() {
++    // 仪表盘 v2.22+ 才有: 支持的面板底部多一个运行概览 tab
++    try {
++      final idx = (SingleAccountPageState.of(context)?.index ?? 0).toString();
++      if (getIt.isRegistered<SystemBean>(instanceName: idx)) {
++        _showDashboard =
++            getIt<SystemBean>(instanceName: idx).versionCode >= 22200;
++      }
++    } catch (_) {}
++    initTitles();
+     setState(() {
+       getSystemBeanSuccess = true;
+     });
+@@ -231,18 +245,73 @@ class HomePageState extends ConsumerState<HomePage> {
  
    @override
    void dispose() {
@@ -1340,11 +1363,12 @@ index 8a343c9..d3669ea 100644
 +      getProviderName(context),
 +    );
 +    if (ref.read<int>(provider) == index) {
-+      if (index == 0) {
++      final int off = _showDashboard ? 1 : 0;
++      if (index == off) {
 +        await taskKey.currentState?.move2Top();
-+      } else if (index == 1) {
++      } else if (index == off + 1) {
 +        await envKey.currentState?.move2Top();
-+      } else if (index == 3) {
++      } else if (index == titles.length - 1) {
 +        await meKey.currentState?.move2Top();
 +      }
 +      return;
@@ -1353,7 +1377,7 @@ index 8a343c9..d3669ea 100644
 +  }
 +
 +  void _onNavLongTap(int index) {
-+    if (index == 3) {
++    if (index == titles.length - 1) {
 +      HapticFeedback.mediumImpact();
 +      setState(() {
 +        showMask = true;
@@ -1371,7 +1395,7 @@ index 8a343c9..d3669ea 100644
      return PopScope(
        canPop: false,
        onPopInvokedWithResult: (bool didPop, Object? result) async {
-@@ -257,11 +312,7 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -257,12 +326,10 @@ class HomePageState extends ConsumerState<HomePage> {
                child: Scaffold(
                  extendBody: true,
                  body: IndexedStack(
@@ -1382,9 +1406,12 @@ index 8a343c9..d3669ea 100644
 -                  ),
 +                  index: homeIndex,
                    children: [
++                    if (_showDashboard)
++                      const Positioned.fill(child: DashboardPage()),
                      Positioned.fill(
                        child: TaskPage(
-@@ -274,7 +325,33 @@ class HomePageState extends ConsumerState<HomePage> {
+                         key: taskKey,
+@@ -274,7 +341,34 @@ class HomePageState extends ConsumerState<HomePage> {
                      Positioned.fill(child: OtherPage(key: meKey)),
                    ],
                  ),
@@ -1396,7 +1423,8 @@ index 8a343c9..d3669ea 100644
 +                          height: 88,
 +                          child: LiquidGlassTabBar(
 +                            titles: titles.map((e) => e.title).toList(),
-+                            symbols: const [
++                            symbols: [
++                              if (_showDashboard) 'chart.bar.fill',
 +                              'timer',
 +                              'key.fill',
 +                              'doc.text',
@@ -1419,7 +1447,7 @@ index 8a343c9..d3669ea 100644
                    child: BackdropFilter(
                      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
                      child: Container(
-@@ -308,66 +385,15 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -308,66 +402,15 @@ class HomePageState extends ConsumerState<HomePage> {
                                ),
                              )
                              .toList(),
@@ -1489,6 +1517,22 @@ index 8a343c9..d3669ea 100644
                        ),
                      ),
                    ),
+@@ -419,6 +462,15 @@ class HomePageState extends ConsumerState<HomePage> {
+ 
+   void initTitles() {
+     titles.clear();
++    if (_showDashboard) {
++      titles.add(
++        IndexBean(
++          "assets/images/icon_cron.png",
++          "assets/images/icon_cron_checked.png",
++          "运行概览",
++        ),
++      );
++    }
+     titles.add(
+       IndexBean(
+         "assets/images/icon_cron.png",
 diff --git a/lib/module/others/about_page.dart b/lib/module/others/about_page.dart
 index 9a58e0a..d22a031 100644
 --- a/lib/module/others/about_page.dart
@@ -3194,7 +3238,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..cd042bf 100644
+index 358100b..020e0a5 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -3202,7 +3246,7 @@ index 358100b..cd042bf 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.22+122
++version: 1.0.23+123
  
  environment:
    sdk: ^3.14.0
