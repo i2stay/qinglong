@@ -62,7 +62,7 @@
 | ![定时任务](screenshots/tasks.png) | ![我的页面](screenshots/mine.png) | ![配置文件](screenshots/config.png) | ![关于软件](screenshots/about.png) |
 -->
 
-截图待补充。
+正式版 v1.0.22 已发布，见 Releases 下载。
 
 ## 系统要求
 
