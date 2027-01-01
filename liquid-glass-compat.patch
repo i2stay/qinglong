@@ -506,7 +506,7 @@ index ddf7ed6..75b70c5 100644
    }
  
 diff --git a/lib/base/ql_app_bar.dart b/lib/base/ql_app_bar.dart
-index 3dabf26..1a33178 100644
+index 3dabf26..de476c0 100644
 --- a/lib/base/ql_app_bar.dart
 +++ b/lib/base/ql_app_bar.dart
 @@ -1,3 +1,5 @@
@@ -531,7 +531,7 @@ index 3dabf26..1a33178 100644
            if (!canClick2Vip) return;
  
            if (SpUtil.getBool(spSingleInstance, defValue: false)) {
-@@ -72,10 +77,17 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -72,10 +77,28 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
              ),
            );
          },
@@ -544,14 +544,25 @@ index 3dabf26..1a33178 100644
        centerTitle: true,
 -      actions: [...?actions],
 +      actions: [
-+        for (final action in actions ?? const <Widget>[])
-+          _GlassCapsule(child: action),
-+        const SizedBox(width: 8),
++        // LCSign: 右侧多个按钮共用一个玻璃胶囊, 单个图标是圆钮
++        if (actions != null && actions!.isNotEmpty)
++          _GlassCapsule(
++            child: Row(
++              mainAxisSize: MainAxisSize.min,
++              children: [
++                for (int i = 0; i < actions!.length; i++) ...[
++                  if (i > 0) const SizedBox(width: 10),
++                  actions![i],
++                ],
++              ],
++            ),
++          ),
++        const SizedBox(width: 10),
 +      ],
      );
  
      if (ref.watch(themeProvider).themeMode == modeLight) {
-@@ -94,3 +106,53 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -94,3 +117,53 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
    @override
    Size get preferredSize => const Size.fromHeight(kToolbarHeight);
  }
