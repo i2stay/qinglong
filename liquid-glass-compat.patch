@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..8c9d37b 100644
+index 767b641..ab748af 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..8c9d37b 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 107;
++				CURRENT_PROJECT_VERSION = 108;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..8c9d37b 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.7;
++				MARKETING_VERSION = 1.0.8;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..8c9d37b 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 107;
++				CURRENT_PROJECT_VERSION = 108;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..8c9d37b 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.7;
++				MARKETING_VERSION = 1.0.8;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..8c9d37b 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 107;
++				CURRENT_PROJECT_VERSION = 108;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..8c9d37b 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.7;
++				MARKETING_VERSION = 1.0.8;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -429,7 +429,7 @@ index 0000000..5754d31
 +class SceneDelegate: FlutterSceneDelegate {
 +}
 diff --git a/lib/base/http/api.dart b/lib/base/http/api.dart
-index ddf7ed6..75b70c5 100644
+index ddf7ed6..49a0180 100644
 --- a/lib/base/http/api.dart
 +++ b/lib/base/http/api.dart
 @@ -32,6 +32,25 @@ class Api {
@@ -523,18 +523,19 @@ index ddf7ed6..75b70c5 100644
    }
  
    Future<HttpResponse<List<ScriptData>>> scripts() async {
-@@ -556,9 +579,21 @@ class Api {
+@@ -556,10 +579,37 @@ class Api {
    }
  
    Future<HttpResponse<String>> scriptDetail(String name, String? path) async {
 -    return await getIt<Http>(instanceName: index.toString()).get<String>(
 -      getIt<Url>(instanceName: index.toString()).scriptDetailForReadFile,
 -      {"file": name, "path": path},
+-    );
 +    final Url url = getIt<Url>(instanceName: index.toString());
 +    final Http http = getIt<Http>(instanceName: index.toString());
 +    // 新面板走 /scripts/detail；极旧面板没有 detail 时回退
 +    // /scripts/:file?path=，旧接口同样保留。
-+    return _compat(
++    final HttpResponse<String> response = await _compat(
 +      () => http.get<String>(url.scriptDetailForReadFile, {
 +        // /open 用 file，/api 用 filename，两个都带，兼容新旧面板
 +        "file": name,
@@ -545,9 +546,25 @@ index ddf7ed6..75b70c5 100644
 +        "${url.scriptDetail}/$name",
 +        {"path": path},
 +      ),
-     );
++    );
++    // 旧面板（如 2.16.5）detail 接口可能返回成功但内容为空，
++    // 此时再走旧接口 /scripts/:file?path= 拿代码
++    if (response.success &&
++        (response.bean == null || response.bean!.isEmpty)) {
++      final HttpResponse<String> legacy = await http.get<String>(
++        "${url.scriptDetail}/$name",
++        {"path": path},
++      );
++      if (legacy.success &&
++          legacy.bean != null &&
++          legacy.bean!.isNotEmpty) {
++        return legacy;
++      }
++    }
++    return response;
    }
  
+   Future<HttpResponse<List<DependencyBean>>> dependencies(String type) async {
 diff --git a/lib/base/ql_app_bar.dart b/lib/base/ql_app_bar.dart
 index 3dabf26..5b1a304 100644
 --- a/lib/base/ql_app_bar.dart
@@ -2646,7 +2663,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..b9c4961 100644
+index 358100b..18fb1e4 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -2654,7 +2671,7 @@ index 358100b..b9c4961 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.7+107
++version: 1.0.8+108
  
  environment:
    sdk: ^3.14.0
