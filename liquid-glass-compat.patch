@@ -1,0 +1,833 @@
+From 7a22c486329782cc778fa89b1853dbd8eb4a4169 Mon Sep 17 00:00:00 2001
+From: Muse <muse@local>
+Date: Fri, 1 Jan 2027 13:57:01 +0800
+Subject: [PATCH] =?UTF-8?q?feat:=20iOS27=E6=B6=B2=E4=BD=93=E7=8E=BB?=
+ =?UTF-8?q?=E7=92=83=E5=BA=95=E9=83=A8=E5=AF=BC=E8=88=AA+UIScene,=20?=
+ =?UTF-8?q?=E9=9D=92=E9=BE=99=E6=96=B0=E6=97=A7=E6=8E=A5=E5=8F=A3=E5=8F=8C?=
+ =?UTF-8?q?=E5=90=91=E5=85=BC=E5=AE=B9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .github/workflows/ios-ci.yml          |  15 +-
+ .github/workflows/ios-release.yml     |   5 +-
+ ios/Runner.xcodeproj/project.pbxproj  |  20 ++-
+ ios/Runner/AppDelegate.swift          |  19 ++-
+ ios/Runner/Info.plist                 |  23 +++-
+ ios/Runner/LiquidGlassTabBar.swift    | 191 ++++++++++++++++++++++++++
+ ios/Runner/SceneDelegate.swift        |   7 +
+ lib/base/http/api.dart                |  85 ++++++++----
+ lib/base/ui/liquid_glass_tab_bar.dart |  73 ++++++++++
+ lib/module/home/home_page.dart        | 128 +++++++++--------
+ 10 files changed, 460 insertions(+), 106 deletions(-)
+ create mode 100644 ios/Runner/LiquidGlassTabBar.swift
+ create mode 100644 ios/Runner/SceneDelegate.swift
+ create mode 100644 lib/base/ui/liquid_glass_tab_bar.dart
+
+diff --git a/.github/workflows/ios-ci.yml b/.github/workflows/ios-ci.yml
+index de24759..dd00d74 100644
+--- a/.github/workflows/ios-ci.yml
++++ b/.github/workflows/ios-ci.yml
+@@ -6,6 +6,7 @@ on:
+     branches:
+       - develop
+       - main
++      - liquid-glass-compat
+     tags-ignore:
+       - "v*"
+     paths:
+@@ -46,11 +47,8 @@ env:
+ jobs:
+   build-ios:
+     name: 构建未签名 IPA
+-    # 必须是 macOS runner 才能跑 Xcode 工具链。
+-    # 使用 Intel 版 runner：macos-latest（arm64）容量长期紧张，
+-    # 常出现 "The job was not acquired by Runner" 的调度失败；
+-    # Xcode 在 Intel 机器上同样能构建 arm64 的 iOS 包。
+-    runs-on: macos-15-intel
++    # macOS runner + 最新 Xcode（iOS 27 SDK / 液体玻璃 / UIScene）
++    runs-on: macos-latest
+     timeout-minutes: 60
+ 
+     steps:
+@@ -65,7 +63,12 @@ jobs:
+       - name: 打印构建环境
+         run: |
+           xcodebuild -version
+-          xcrun --sdk iphoneos --show-sdk-version
++          SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
++          echo "iPhoneOS SDK: $SDK_VERSION"
++          case "$SDK_VERSION" in
++            2[7-9].*|[3-9][0-9].*) echo "iOS 27+ SDK，液体玻璃按系统材质编译" ;;
++            *) echo "::warning::当前 SDK $SDK_VERSION < 27，液体玻璃仍按 iOS 26 API 编译，iOS 27 适配需在 Xcode 27 runner 上重编" ;;
++          esac
+           pod --version
+ 
+       - name: 安装 Flutter 环境
+diff --git a/.github/workflows/ios-release.yml b/.github/workflows/ios-release.yml
+index 8edd408..5d432c8 100644
+--- a/.github/workflows/ios-release.yml
++++ b/.github/workflows/ios-release.yml
+@@ -37,9 +37,8 @@ env:
+ jobs:
+   release-ipa:
+     name: 构建并发布 iOS IPA
+-    # Intel runner：macos-latest（arm64）容量长期紧张易排队/调度失败，
+-    # Xcode 在 Intel 上同样可构建 arm64 的 iOS 包
+-    runs-on: macos-15-intel
++    # macOS runner + 最新 Xcode（iOS 27 SDK / 液体玻璃 / UIScene）
++    runs-on: macos-latest
+     timeout-minutes: 90
+ 
+     steps:
+diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
+index 767b641..d455b3d 100644
+--- a/ios/Runner.xcodeproj/project.pbxproj
++++ b/ios/Runner.xcodeproj/project.pbxproj
+@@ -12,6 +12,8 @@
+ 		5E764EDD28490B5C00336DF2 /* CloudKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E764EDC28490B5C00336DF2 /* CloudKit.framework */; };
+ 		5ED1C9FD2841FCB40084CD4A /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5ED1C9FC2841FCB40084CD4A /* StoreKit.framework */; };
+ 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
++		AA1000032C00000100000001 /* LiquidGlassTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000042C00000100000001 /* LiquidGlassTabBar.swift */; };
++		AA1000012C00000100000001 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000022C00000100000001 /* SceneDelegate.swift */; };
+ 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
+ 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
+ 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+@@ -47,6 +49,8 @@
+ 		5EE535242848B0110050CE05 /* RunnerDebug.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RunnerDebug.entitlements; sourceTree = "<group>"; };
+ 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
+ 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
++		AA1000042C00000100000001 /* LiquidGlassTabBar.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LiquidGlassTabBar.swift; sourceTree = "<group>"; };
++		AA1000022C00000100000001 /* SceneDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+ 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+ 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
+ 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
+@@ -135,6 +139,8 @@
+ 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
+ 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
+ 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
++				AA1000042C00000100000001 /* LiquidGlassTabBar.swift */,
++				AA1000022C00000100000001 /* SceneDelegate.swift */,
+ 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+ 			);
+ 			path = Runner;
+@@ -289,6 +295,8 @@
+ 			buildActionMask = 2147483647;
+ 			files = (
+ 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
++				AA1000032C00000100000001 /* LiquidGlassTabBar.swift in Sources */,
++				AA1000012C00000100000001 /* SceneDelegate.swift in Sources */,
+ 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+@@ -377,7 +385,7 @@
+ 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+ 				CODE_SIGN_IDENTITY = "Apple Development";
+ 				CODE_SIGN_STYLE = Automatic;
+-				CURRENT_PROJECT_VERSION = 300;
++				CURRENT_PROJECT_VERSION = 410;
+ 				DEVELOPMENT_TEAM = 9HY6HYUN8E;
+ 				ENABLE_BITCODE = NO;
+ 				INFOPLIST_FILE = Runner/Info.plist;
+@@ -388,7 +396,7 @@
+ 					"$(inherited)",
+ 					"@executable_path/Frameworks",
+ 				);
+-				MARKETING_VERSION = 3.0.0;
++				MARKETING_VERSION = 4.1.0;
+ 				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+ 				PROVISIONING_PROFILE_SPECIFIER = "";
+@@ -516,7 +524,7 @@
+ 				CODE_SIGN_ENTITLEMENTS = Runner/RunnerDebug.entitlements;
+ 				CODE_SIGN_IDENTITY = "Apple Development";
+ 				CODE_SIGN_STYLE = Automatic;
+-				CURRENT_PROJECT_VERSION = 300;
++				CURRENT_PROJECT_VERSION = 410;
+ 				DEVELOPMENT_TEAM = 9HY6HYUN8E;
+ 				ENABLE_BITCODE = NO;
+ 				INFOPLIST_FILE = Runner/Info.plist;
+@@ -527,7 +535,7 @@
+ 					"$(inherited)",
+ 					"@executable_path/Frameworks",
+ 				);
+-				MARKETING_VERSION = 3.0.0;
++				MARKETING_VERSION = 4.1.0;
+ 				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+ 				PROVISIONING_PROFILE_SPECIFIER = "";
+@@ -547,7 +555,7 @@
+ 				CODE_SIGN_ENTITLEMENTS = Runner/RunnerRelease.entitlements;
+ 				CODE_SIGN_IDENTITY = "Apple Development";
+ 				CODE_SIGN_STYLE = Automatic;
+-				CURRENT_PROJECT_VERSION = 300;
++				CURRENT_PROJECT_VERSION = 410;
+ 				DEVELOPMENT_TEAM = 9HY6HYUN8E;
+ 				ENABLE_BITCODE = NO;
+ 				INFOPLIST_FILE = Runner/Info.plist;
+@@ -558,7 +566,7 @@
+ 					"$(inherited)",
+ 					"@executable_path/Frameworks",
+ 				);
+-				MARKETING_VERSION = 3.0.0;
++				MARKETING_VERSION = 4.1.0;
+ 				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+ 				PROVISIONING_PROFILE_SPECIFIER = "";
+diff --git a/ios/Runner/AppDelegate.swift b/ios/Runner/AppDelegate.swift
+index 9413c69..8ab5ba9 100644
+--- a/ios/Runner/AppDelegate.swift
++++ b/ios/Runner/AppDelegate.swift
+@@ -1,16 +1,29 @@
+ import UIKit
+ import Flutter
+ 
+-@UIApplicationMain
+-@objc class AppDelegate: FlutterAppDelegate {
++@main
++@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+   override func application(
+     _ application: UIApplication,
+     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+   ) -> Bool {
+-    GeneratedPluginRegistrant.register(with: self)
+     if #available(iOS 10.0, *) {
+       UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
+     }
+     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+   }
++
++  // UIScene 生命周期（iOS 27 SDK 编译必需）：插件与平台视图
++  // 在隐式引擎初始化时注册，不再放在 didFinishLaunching。
++  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
++    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
++    if let registrar = engineBridge.pluginRegistry.registrar(
++      forPlugin: "LiquidGlassTabBar"
++    ) {
++      registrar.register(
++        LiquidGlassTabBarFactory(messenger: registrar.messenger()),
++        withId: "qinglong/liquid_glass_tab_bar"
++      )
++    }
++  }
+ }
+diff --git a/ios/Runner/Info.plist b/ios/Runner/Info.plist
+index 0eca25f..9129cd0 100644
+--- a/ios/Runner/Info.plist
++++ b/ios/Runner/Info.plist
+@@ -49,8 +49,27 @@
+ 		<true/>
+ 		<key>UILaunchStoryboardName</key>
+ 		<string>LaunchScreen</string>
+-		<key>UIMainStoryboardFile</key>
+-		<string>Main</string>
++		<key>UIApplicationSceneManifest</key>
++		<dict>
++			<key>UIApplicationSupportsMultipleScenes</key>
++			<false/>
++			<key>UISceneConfigurations</key>
++			<dict>
++				<key>UIWindowSceneSessionRoleApplication</key>
++				<array>
++					<dict>
++						<key>UISceneClassName</key>
++						<string>UIWindowScene</string>
++						<key>UISceneConfigurationName</key>
++						<string>flutter</string>
++						<key>UISceneDelegateClassName</key>
++						<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
++						<key>UISceneStoryboardFile</key>
++						<string>Main</string>
++					</dict>
++				</array>
++			</dict>
++		</dict>
+ 		<key>UIStatusBarHidden</key>
+ 		<false/>
+ 		<key>UISupportedInterfaceOrientations</key>
+diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
+new file mode 100644
+index 0000000..ed32a14
+--- /dev/null
++++ b/ios/Runner/LiquidGlassTabBar.swift
+@@ -0,0 +1,191 @@
++import Flutter
++import UIKit
++
++/// 原生液体玻璃底部导航（iOS 26+ 使用 UIGlassEffect，
++/// iOS 27 SDK 编译时即为系统标准材质；低版本回退系统毛玻璃）。
++/// Flutter 侧通过 PlatformView 嵌入，点按/长按经 MethodChannel 回传。
++final class LiquidGlassTabBarFactory: NSObject, FlutterPlatformViewFactory {
++  private let messenger: FlutterBinaryMessenger
++
++  init(messenger: FlutterBinaryMessenger) {
++    self.messenger = messenger
++    super.init()
++  }
++
++  func create(
++    withFrame frame: CGRect,
++    viewIdentifier viewId: Int64,
++    arguments args: Any?
++  ) -> FlutterPlatformView {
++    return LiquidGlassTabBarView(
++      frame: frame,
++      viewId: viewId,
++      args: args as? [String: Any] ?? [:],
++      messenger: messenger
++    )
++  }
++
++  func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol {
++    return FlutterStandardMessageCodec.sharedInstance()
++  }
++}
++
++final class LiquidGlassTabBarView: NSObject, FlutterPlatformView {
++  private let container = UIView()
++  private let channel: FlutterMethodChannel
++  private var buttons: [UIButton] = []
++  private var selectedIndex: Int
++  private let accent: UIColor
++
++  init(
++    frame: CGRect,
++    viewId: Int64,
++    args: [String: Any],
++    messenger: FlutterBinaryMessenger
++  ) {
++    channel = FlutterMethodChannel(
++      name: "qinglong/liquid_glass_tab_bar_\(viewId)",
++      binaryMessenger: messenger
++    )
++    selectedIndex = args["selectedIndex"] as? Int ?? 0
++    let argb = args["accentColor"] as? Int ?? 0xFF20B54F
++    accent = UIColor(
++      red: CGFloat((argb >> 16) & 0xFF) / 255.0,
++      green: CGFloat((argb >> 8) & 0xFF) / 255.0,
++      blue: CGFloat(argb & 0xFF) / 255.0,
++      alpha: 1.0
++    )
++    super.init()
++
++    if let dark = args["dark"] as? Bool {
++      container.overrideUserInterfaceStyle = dark ? .dark : .light
++    }
++    container.backgroundColor = .clear
++
++    // 玻璃胶囊背景：iOS 26+ 真液体玻璃，低版本系统材质
++    let effect: UIVisualEffect
++    if #available(iOS 26.0, *) {
++      let glass = UIGlassEffect()
++      glass.isInteractive = true
++      effect = glass
++    } else {
++      effect = UIBlurEffect(style: .systemMaterial)
++    }
++    let background = UIVisualEffectView(effect: effect)
++    background.translatesAutoresizingMaskIntoConstraints = false
++    background.layer.cornerRadius = 30
++    background.layer.cornerCurve = .continuous
++    background.clipsToBounds = true
++    container.addSubview(background)
++    NSLayoutConstraint.activate([
++      background.leadingAnchor.constraint(equalTo: container.leadingAnchor),
++      background.trailingAnchor.constraint(equalTo: container.trailingAnchor),
++      background.topAnchor.constraint(equalTo: container.topAnchor),
++      background.bottomAnchor.constraint(equalTo: container.bottomAnchor),
++    ])
++
++    let titles = args["titles"] as? [String] ?? []
++    let symbols = args["symbols"] as? [String] ?? []
++    let stack = UIStackView()
++    stack.axis = .horizontal
++    stack.distribution = .fillEqually
++    stack.alignment = .fill
++    stack.spacing = 4
++    stack.translatesAutoresizingMaskIntoConstraints = false
++    background.contentView.addSubview(stack)
++    NSLayoutConstraint.activate([
++      stack.leadingAnchor.constraint(
++        equalTo: background.contentView.leadingAnchor, constant: 6),
++      stack.trailingAnchor.constraint(
++        equalTo: background.contentView.trailingAnchor, constant: -6),
++      stack.topAnchor.constraint(
++        equalTo: background.contentView.topAnchor, constant: 6),
++      stack.bottomAnchor.constraint(
++        equalTo: background.contentView.bottomAnchor, constant: -6),
++    ])
++
++    for (index, title) in titles.enumerated() {
++      let button = UIButton(type: .system)
++      button.tag = index
++      var config = UIButton.Configuration.plain()
++      config.title = title
++      config.image = UIImage(
++        systemName: index < symbols.count ? symbols[index] : "circle")
++      config.imagePlacement = .top
++      config.imagePadding = 2
++      config.titleTextAttributesTransformer =
++        UIConfigurationTextAttributesTransformer { incoming in
++          var outgoing = incoming
++          outgoing.font = UIFont.systemFont(ofSize: 11, weight: .medium)
++          return outgoing
++        }
++      config.cornerStyle = .capsule
++      button.configuration = config
++      button.addTarget(
++        self, action: #selector(onTap(_:)), for: .touchUpInside)
++      let longPress = UILongPressGestureRecognizer(
++        target: self, action: #selector(onLongPress(_:)))
++      button.addGestureRecognizer(longPress)
++      buttons.append(button)
++      stack.addArrangedSubview(button)
++    }
++    refreshSelection()
++
++    channel.setMethodCallHandler { [weak self] call, result in
++      guard let self = self else { result(nil); return }
++      if call.method == "setSelectedIndex",
++        let index = call.arguments as? Int {
++        self.selectedIndex = index
++        self.refreshSelection()
++      }
++      result(nil)
++    }
++  }
++
++  func view() -> UIView { container }
++
++  private func refreshSelection() {
++    for (index, button) in buttons.enumerated() {
++      let selected = index == selectedIndex
++      var config = button.configuration ?? UIButton.Configuration.plain()
++      if selected {
++        if #available(iOS 26.0, *) {
++          // 选中项用系统玻璃按钮样式，与外层玻璃胶囊同材质
++          let title = config.title
++          let image = config.image
++          config = UIButton.Configuration.glass()
++          config.title = title
++          config.image = image
++          config.imagePlacement = .top
++          config.imagePadding = 2
++          config.cornerStyle = .capsule
++          config.titleTextAttributesTransformer =
++            UIConfigurationTextAttributesTransformer { incoming in
++              var outgoing = incoming
++              outgoing.font = UIFont.systemFont(ofSize: 11, weight: .semibold)
++              return outgoing
++            }
++        } else {
++          config.background.backgroundColor =
++            accent.withAlphaComponent(0.16)
++          config.background.cornerRadius = 24
++        }
++      } else {
++        config.background.backgroundColor = .clear
++      }
++      config.baseForegroundColor = selected ? accent : UIColor.secondaryLabel
++      button.configuration = config
++      button.accessibilityTraits = selected ? [.button, .selected] : [.button]
++    }
++  }
++
++  @objc private func onTap(_ sender: UIButton) {
++    channel.invokeMethod("onTap", arguments: sender.tag)
++  }
++
++  @objc private func onLongPress(_ gesture: UILongPressGestureRecognizer) {
++    guard gesture.state == .began,
++      let button = gesture.view as? UIButton else { return }
++    channel.invokeMethod("onLongTap", arguments: button.tag)
++  }
++}
+diff --git a/ios/Runner/SceneDelegate.swift b/ios/Runner/SceneDelegate.swift
+new file mode 100644
+index 0000000..5754d31
+--- /dev/null
++++ b/ios/Runner/SceneDelegate.swift
+@@ -0,0 +1,7 @@
++import Flutter
++import UIKit
++
++/// UIScene 生命周期入口（iOS 27 SDK 编译必需）。
++/// 继承 FlutterSceneDelegate，场景回调由 Flutter 转发给插件。
++class SceneDelegate: FlutterSceneDelegate {
++}
+diff --git a/lib/base/http/api.dart b/lib/base/http/api.dart
+index ddf7ed6..d183c57 100644
+--- a/lib/base/http/api.dart
++++ b/lib/base/http/api.dart
+@@ -32,6 +32,25 @@ class Api {
+     }
+   }
+ 
++  /// 新旧接口兼容：按面板版本选首选接口，首选返回 404/410
++  /// （旧面板没有 detail / 新面板已下线旧接口）时自动换另一个。
++  /// 这样 2.16.5 这类旧面板和新版面板都能连，旧接口不清除。
++  /// 401 等鉴权错误不回退，避免无意义的二次请求。
++  Future<HttpResponse<T>> _compat<T>(
++    Future<HttpResponse<T>> Function() primary,
++    Future<HttpResponse<T>> Function() fallback,
++  ) async {
++    final response = await primary();
++    if (response.success) return response;
++    if (response.code == 404 ||
++        response.code == 405 ||
++        response.code == 410 ||
++        (response.message?.contains('接口已下线') ?? false)) {
++      return fallback();
++    }
++    return response;
++  }
++
+   /// 日志保留天数写入：官方新接口为 PUT /system/config/log-remove-frequency，
+   /// 旧面板（<2.23）仍为 PUT /system/log/remove，失败时回退一次
+   Future<HttpResponse<String>> logDelTime(int time) async {
+@@ -357,13 +376,17 @@ class Api {
+ 
+   Future<HttpResponse<String>> content(String name) async {
+     final Url url = getIt<Url>(instanceName: index.toString());
+-    // 2.23+ 已下线 /configs/:file，改用 /configs/detail?path=
+-    if (_system?.isUpperVersion2_23_0() ?? false) {
+-      return await getIt<Http>(instanceName: index.toString())
+-          .get<String>(url.configDetail, {"path": name});
+-    }
+-    return await getIt<Http>(instanceName: index.toString())
+-        .get<String>(url.configContent + name, null);
++    final Http http = getIt<Http>(instanceName: index.toString());
++    // 2.23+ 已下线 /configs/:file，改用 /configs/detail?path=；
++    // 旧面板（如 2.16.5）继续走旧接口。版本未知/判断失败时靠
++    // _compat 的 404/410 回退兜底，两个接口都保留。
++    Future<HttpResponse<String>> detail() =>
++        http.get<String>(url.configDetail, {"path": name});
++    Future<HttpResponse<String>> legacy() =>
++        http.get<String>(url.configContent + name, null);
++    return (_system?.isUpperVersion2_23_0() ?? false)
++        ? _compat(detail, legacy)
++        : _compat(legacy, detail);
+   }
+ 
+   Future<HttpResponse<NullResponse>> saveFile(
+@@ -475,23 +498,23 @@ class Api {
+   }
+ 
+   Future<HttpResponse<String>> taskLogDetail(String name, String path) async {
+-    if (_system?.isUpperVersion2_23_0() ?? false) {
+-      return await getIt<Http>(instanceName: index.toString()).get<String>(
+-        getIt<Url>(instanceName: index.toString()).logsDetail,
+-        {"file": name, "path": path},
+-      );
+-    }
+-    if (_system?.isUpperVersion2_13_0() ?? false) {
+-      return await getIt<Http>(instanceName: index.toString()).get<String>(
+-        "${getIt<Url>(instanceName: index.toString()).taskLogDetail}$name?path=$path",
+-        null,
+-      );
+-    } else {
+-      return await getIt<Http>(instanceName: index.toString()).get<String>(
+-        "${getIt<Url>(instanceName: index.toString()).taskLogDetail}$path/$name",
+-        null,
+-      );
++    final Url url = getIt<Url>(instanceName: index.toString());
++    final Http http = getIt<Http>(instanceName: index.toString());
++    Future<HttpResponse<String>> detail() =>
++        http.get<String>(url.logsDetail, {"file": name, "path": path});
++    Future<HttpResponse<String>> legacy() {
++      if (_system?.isUpperVersion2_13_0() ?? false) {
++        return http.get<String>(
++          "${url.taskLogDetail}$name?path=$path",
++          null,
++        );
++      }
++      return http.get<String>("${url.taskLogDetail}$path/$name", null);
+     }
++
++    return (_system?.isUpperVersion2_23_0() ?? false)
++        ? _compat(detail, legacy)
++        : _compat(legacy, detail);
+   }
+ 
+   Future<HttpResponse<List<ScriptData>>> scripts() async {
+@@ -556,9 +579,19 @@ class Api {
+   }
+ 
+   Future<HttpResponse<String>> scriptDetail(String name, String? path) async {
+-    return await getIt<Http>(instanceName: index.toString()).get<String>(
+-      getIt<Url>(instanceName: index.toString()).scriptDetailForReadFile,
+-      {"file": name, "path": path},
++    final Url url = getIt<Url>(instanceName: index.toString());
++    final Http http = getIt<Http>(instanceName: index.toString());
++    // 新面板走 /scripts/detail；极旧面板没有 detail 时回退
++    // /scripts/:file?path=，旧接口同样保留。
++    return _compat(
++      () => http.get<String>(
++        url.scriptDetailForReadFile,
++        {"file": name, "path": path},
++      ),
++      () => http.get<String>(
++        "${url.scriptDetail}/$name",
++        {"path": path},
++      ),
+     );
+   }
+ 
+diff --git a/lib/base/ui/liquid_glass_tab_bar.dart b/lib/base/ui/liquid_glass_tab_bar.dart
+new file mode 100644
+index 0000000..e04cec0
+--- /dev/null
++++ b/lib/base/ui/liquid_glass_tab_bar.dart
+@@ -0,0 +1,73 @@
++import 'dart:io';
++
++import 'package:flutter/foundation.dart';
++import 'package:flutter/services.dart';
++import 'package:flutter/widgets.dart';
++
++/// iOS 原生液体玻璃底部导航（UIGlassEffect，见
++/// ios/Runner/LiquidGlassTabBar.swift）。仅 iOS 使用；
++/// 其他平台由调用方继续用原有 Flutter 导航栏。
++class LiquidGlassTabBar extends StatefulWidget {
++  final List<String> titles;
++  final List<String> symbols;
++  final int selectedIndex;
++  final Color accentColor;
++  final bool dark;
++  final ValueChanged<int> onTap;
++  final ValueChanged<int>? onLongTap;
++
++  const LiquidGlassTabBar({
++    super.key,
++    required this.titles,
++    required this.symbols,
++    required this.selectedIndex,
++    required this.accentColor,
++    required this.dark,
++    required this.onTap,
++    this.onLongTap,
++  });
++
++  static bool get isSupported => !kIsWeb && Platform.isIOS;
++
++  @override
++  State<LiquidGlassTabBar> createState() => _LiquidGlassTabBarState();
++}
++
++class _LiquidGlassTabBarState extends State<LiquidGlassTabBar> {
++  MethodChannel? _channel;
++
++  @override
++  void didUpdateWidget(LiquidGlassTabBar oldWidget) {
++    super.didUpdateWidget(oldWidget);
++    if (oldWidget.selectedIndex != widget.selectedIndex) {
++      _channel?.invokeMethod('setSelectedIndex', widget.selectedIndex);
++    }
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    return UiKitView(
++      viewType: 'qinglong/liquid_glass_tab_bar',
++      creationParams: <String, dynamic>{
++        'titles': widget.titles,
++        'symbols': widget.symbols,
++        'selectedIndex': widget.selectedIndex,
++        'accentColor': widget.accentColor.toARGB32(),
++        'dark': widget.dark,
++      },
++      creationParamsCodec: const StandardMessageCodec(),
++      onPlatformViewCreated: (int viewId) {
++        _channel = MethodChannel('qinglong/liquid_glass_tab_bar_$viewId')
++          ..setMethodCallHandler((call) async {
++            final int index = (call.arguments as num?)?.toInt() ?? 0;
++            if (call.method == 'onTap') {
++              widget.onTap(index);
++            } else if (call.method == 'onLongTap') {
++              widget.onLongTap?.call(index);
++            }
++            return null;
++          });
++      },
++    );
++  }
++}
+diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
+index 8a343c9..6b2d49a 100644
+--- a/lib/module/home/home_page.dart
++++ b/lib/module/home/home_page.dart
+@@ -11,6 +11,7 @@ import 'package:qinglong_app/base/single_account_page.dart';
+ import 'package:qinglong_app/base/sp_const.dart';
+ import 'package:qinglong_app/base/theme.dart';
+ import 'package:qinglong_app/base/ui/bottom_nav_bar.dart';
++import 'package:qinglong_app/base/ui/liquid_glass_tab_bar.dart';
+ import 'package:qinglong_app/main.dart';
+ import 'package:qinglong_app/module/config/config_page.dart';
+ import 'package:qinglong_app/module/env/env_page.dart';
+@@ -241,8 +242,39 @@ class HomePageState extends ConsumerState<HomePage> {
+   GlobalKey<EnvPageState> envKey = GlobalKey();
+   GlobalKey<OtherPageState> meKey = GlobalKey();
+ 
++  Future<void> _onNavTap(int index) async {
++    final provider = SingleAccountPageState.ofHomeIndexProvider(context)(
++      getProviderName(context),
++    );
++    if (ref.read<int>(provider) == index) {
++      if (index == 0) {
++        await taskKey.currentState?.move2Top();
++      } else if (index == 1) {
++        await envKey.currentState?.move2Top();
++      } else if (index == 3) {
++        await meKey.currentState?.move2Top();
++      }
++      return;
++    }
++    ref.read(provider.notifier).state = index;
++  }
++
++  void _onNavLongTap(int index) {
++    if (index == 3) {
++      HapticFeedback.mediumImpact();
++      setState(() {
++        showMask = true;
++      });
++    }
++  }
++
+   @override
+   Widget build(BuildContext context) {
++    final int homeIndex = ref.watch<int>(
++      SingleAccountPageState.ofHomeIndexProvider(context)(
++        getProviderName(context),
++      ),
++    );
+     return PopScope(
+       canPop: false,
+       onPopInvokedWithResult: (bool didPop, Object? result) async {
+@@ -257,11 +289,7 @@ class HomePageState extends ConsumerState<HomePage> {
+               child: Scaffold(
+                 extendBody: true,
+                 body: IndexedStack(
+-                  index: ref.watch<int>(
+-                    SingleAccountPageState.ofHomeIndexProvider(context)(
+-                      getProviderName(context),
+-                    ),
+-                  ),
++                  index: homeIndex,
+                   children: [
+                     Positioned.fill(
+                       child: TaskPage(
+@@ -274,7 +302,38 @@ class HomePageState extends ConsumerState<HomePage> {
+                     Positioned.fill(child: OtherPage(key: meKey)),
+                   ],
+                 ),
+-                bottomNavigationBar: ClipRect(
++                bottomNavigationBar: LiquidGlassTabBar.isSupported
++                    ? Padding(
++                        padding: EdgeInsets.fromLTRB(
++                          16,
++                          0,
++                          16,
++                          MediaQuery.of(context).padding.bottom > 0 ? 8 : 12,
++                        ),
++                        child: SizedBox(
++                          height: 60,
++                          child: LiquidGlassTabBar(
++                            titles: titles.map((e) => e.title).toList(),
++                            symbols: const [
++                              'timer',
++                              'key.fill',
++                              'doc.text',
++                              'person.crop.circle',
++                            ],
++                            selectedIndex: homeIndex,
++                            accentColor: ref.watch(themeProvider).primaryColor,
++                            dark:
++                                ref
++                                    .watch(themeProvider)
++                                    .currentTheme
++                                    .brightness ==
++                                Brightness.dark,
++                            onTap: _onNavTap,
++                            onLongTap: _onNavLongTap,
++                          ),
++                        ),
++                      )
++                    : ClipRect(
+                   child: BackdropFilter(
+                     filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
+                     child: Container(
+@@ -308,66 +367,15 @@ class HomePageState extends ConsumerState<HomePage> {
+                               ),
+                             )
+                             .toList(),
+-                        currentIndex: ref.watch<int>(
+-                          SingleAccountPageState.ofHomeIndexProvider(context)(
+-                            getProviderName(context),
+-                          ),
+-                        ),
+-                        onTap: (index) async {
+-                          if (ref.read<int>(
+-                                (SingleAccountPageState.ofHomeIndexProvider(
+-                                  context,
+-                                )(getProviderName(context))),
+-                              ) ==
+-                              index) {
+-                            if (ref.read<int>(
+-                                  (SingleAccountPageState.ofHomeIndexProvider(
+-                                    context,
+-                                  )(getProviderName(context))),
+-                                ) ==
+-                                0) {
+-                              await taskKey.currentState?.move2Top();
+-                            } else if (ref.read<int>(
+-                                  (SingleAccountPageState.ofHomeIndexProvider(
+-                                    context,
+-                                  )(getProviderName(context))),
+-                                ) ==
+-                                1) {
+-                              await envKey.currentState?.move2Top();
+-                            } else if (ref.read<int>(
+-                                  (SingleAccountPageState.ofHomeIndexProvider(
+-                                    context,
+-                                  )(getProviderName(context))),
+-                                ) ==
+-                                3) {
+-                              await meKey.currentState?.move2Top();
+-                            }
+-                            return;
+-                          } else {
+-                            ref
+-                                    .read(
+-                                      SingleAccountPageState.ofHomeIndexProvider(
+-                                        context,
+-                                      )(getProviderName(context)).notifier,
+-                                    )
+-                                    .state =
+-                                index;
+-                          }
+-                        },
++                        currentIndex: homeIndex,
++                        onTap: _onNavTap,
+                         elevation: 0,
+                         selectedFontSize: 12,
+                         unselectedFontSize: 12,
+                         type: BottomNavigationBarType.fixed,
+                         showSelectedLabels: true,
+                         showUnselectedLabels: true,
+-                        onLongTap: (index) async {
+-                          if (index == 3) {
+-                            HapticFeedback.mediumImpact();
+-                            setState(() {
+-                              showMask = true;
+-                            });
+-                          }
+-                        },
++                        onLongTap: _onNavLongTap,
+                       ),
+                     ),
+                   ),
+-- 
+2.43.0
+
