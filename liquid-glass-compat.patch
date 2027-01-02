@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..3b9da28 100644
+index 767b641..78b7cc5 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..3b9da28 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 170;
++				CURRENT_PROJECT_VERSION = 171;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..3b9da28 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.70;
++				MARKETING_VERSION = 1.0.71;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..3b9da28 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 170;
++				CURRENT_PROJECT_VERSION = 171;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..3b9da28 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.70;
++				MARKETING_VERSION = 1.0.71;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..3b9da28 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 170;
++				CURRENT_PROJECT_VERSION = 171;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,12 +144,12 @@ index 767b641..3b9da28 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.70;
++				MARKETING_VERSION = 1.0.71;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
 diff --git a/ios/Runner/AppDelegate.swift b/ios/Runner/AppDelegate.swift
-index 9413c69..2a8d8af 100644
+index 9413c69..e5d653e 100644
 --- a/ios/Runner/AppDelegate.swift
 +++ b/ios/Runner/AppDelegate.swift
 @@ -1,16 +1,93 @@
@@ -196,8 +196,8 @@ index 9413c69..2a8d8af 100644
 +        withId: "qinglong/glass_background"
 +      )
 +      registrar.register(
-+        NativeSegmentedFactory(messenger: registrar.messenger()),
-+        withId: "qinglong/native_segmented"
++        NativeFilterTabBarFactory(messenger: registrar.messenger()),
++        withId: "qinglong/native_filter_tab_bar"
 +      )
 +      let menuChannel = FlutterMethodChannel(
 +        name: "qinglong/native_menu",
@@ -17623,10 +17623,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..da0828f
+index 0000000..d598c53
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,374 @@
+@@ -0,0 +1,430 @@
 +import Flutter
 +import UIKit
 +
@@ -17891,11 +17891,13 @@ index 0000000..da0828f
 +  func view() -> UIView { container }
 +}
 +
-+/// 系统原生分段控件（UISegmentedControl）：iOS 26/27 上系统自动渲染
-+/// 液体玻璃底 + 滑动药丸，与底部系统 TabBar 同一套材质；
-+/// 旧系统为系统默认分段样式。筛选标签（任务 4 段/环境 3 段）共用，
-+/// 选中变化经 MethodChannel 回传 Dart。
-+final class NativeSegmentedFactory: NSObject, FlutterPlatformViewFactory {
++/// 筛选标签嵌整个 UITabBarController（与底部导航同一做法）：
++/// placeholder VC + 只有标题的 tabBarItem，iOS 26+ 系统渲染液体
++/// 玻璃悬浮栏 + 可拖动透镜；旧系统毛玻璃底。任务 4/环境 3 共用，
++/// 选中经 delegate 回传 Dart。上次单独 UITabBar 变大点不动，
++/// 这次控制器嵌入 + tabBar 置顶 + Dart 侧 EagerGestureRecognizer，
++/// 防 header sliver 滚动手势吞掉点按。
++final class NativeFilterTabBarFactory: NSObject, FlutterPlatformViewFactory {
 +  private let messenger: FlutterBinaryMessenger
 +
 +  init(messenger: FlutterBinaryMessenger) {
@@ -17908,7 +17910,7 @@ index 0000000..da0828f
 +    viewIdentifier viewId: Int64,
 +    arguments args: Any?
 +  ) -> FlutterPlatformView {
-+    return NativeSegmentedView(
++    return NativeFilterTabBarView(
 +      frame: frame,
 +      viewId: viewId,
 +      args: args as? [String: Any] ?? [:],
@@ -17921,10 +17923,14 @@ index 0000000..da0828f
 +  }
 +}
 +
-+final class NativeSegmentedView: NSObject, FlutterPlatformView {
++final class NativeFilterTabBarView: NSObject, FlutterPlatformView,
++  UITabBarControllerDelegate
++{
 +  private let container = UIView()
 +  private let channel: FlutterMethodChannel
-+  private let segmented: UISegmentedControl
++  private let tabBarController = UITabBarController()
++  private var selectedIndex: Int
++  private var enabled: Bool
 +
 +  init(
 +    frame: CGRect,
@@ -17933,32 +17939,55 @@ index 0000000..da0828f
 +    messenger: FlutterBinaryMessenger
 +  ) {
 +    channel = FlutterMethodChannel(
-+      name: "qinglong/native_segmented_\(viewId)",
++      name: "qinglong/native_filter_tab_bar_\(viewId)",
 +      binaryMessenger: messenger
 +    )
-+    let titles = args["titles"] as? [String] ?? []
-+    segmented = UISegmentedControl(items: titles)
++    selectedIndex = args["selectedIndex"] as? Int ?? 0
++    enabled = args["enabled"] as? Bool ?? true
 +    super.init()
 +
 +    if let dark = args["dark"] as? Bool {
 +      container.overrideUserInterfaceStyle = dark ? .dark : .light
 +    }
 +    container.backgroundColor = .clear
-+    // 不设 selectedSegmentTintColor/背景图，保留系统玻璃外观
-+    segmented.selectedSegmentIndex = min(
-+      max(args["selectedIndex"] as? Int ?? 0, 0),
-+      max(titles.count - 1, 0))
-+    segmented.isEnabled = args["enabled"] as? Bool ?? true
-+    segmented.setTitleTextAttributes(
-+      [.font: UIFont.systemFont(ofSize: 14)], for: .normal)
-+    segmented.setTitleTextAttributes(
-+      [.font: UIFont.systemFont(ofSize: 14, weight: .semibold)],
-+      for: .selected)
-+    segmented.frame = container.bounds
-+    segmented.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-+    segmented.addTarget(
-+      self, action: #selector(onChanged), for: .valueChanged)
-+    container.addSubview(segmented)
++    container.isUserInteractionEnabled = true
++
++    let titles = args["titles"] as? [String] ?? []
++    tabBarController.viewControllers = Self.makeControllers(titles)
++    tabBarController.delegate = self
++    tabBarController.selectedIndex = min(
++      max(selectedIndex, 0), max(titles.count - 1, 0))
++    tabBarController.view.backgroundColor = .clear
++    let bar = tabBarController.tabBar
++    bar.tintColor = UIColor(
++      red: 0x20 / 255.0, green: 0xB5 / 255.0, blue: 0x4F / 255.0, alpha: 1)
++    bar.unselectedItemTintColor = .secondaryLabel
++    bar.isTranslucent = true
++    bar.isUserInteractionEnabled = enabled
++    if #unavailable(iOS 26.0) {
++      // 旧系统: 毛玻璃底, 与底部旧系统处理一致
++      let appearance = UITabBarAppearance()
++      appearance.configureWithDefaultBackground()
++      appearance.backgroundEffect = UIBlurEffect(style: .systemMaterial)
++      appearance.backgroundColor =
++        UIColor.systemBackground.withAlphaComponent(0.72)
++      appearance.shadowColor = UIColor.separator
++      bar.standardAppearance = appearance
++      bar.scrollEdgeAppearance = appearance
++    }
++
++    let host = tabBarController.view!
++    host.backgroundColor = .clear
++    host.translatesAutoresizingMaskIntoConstraints = false
++    container.addSubview(host)
++    NSLayoutConstraint.activate([
++      host.leadingAnchor.constraint(equalTo: container.leadingAnchor),
++      host.trailingAnchor.constraint(equalTo: container.trailingAnchor),
++      host.topAnchor.constraint(equalTo: container.topAnchor),
++      host.bottomAnchor.constraint(equalTo: container.bottomAnchor),
++    ])
++    // tabBar 置顶, placeholder 内容视图不挡点按
++    host.bringSubviewToFront(bar)
 +
 +    channel.setMethodCallHandler { [weak self] call, result in
 +      guard let self else { result(nil); return }
@@ -17966,23 +17995,26 @@ index 0000000..da0828f
 +      switch call.method {
 +      case "setSelectedIndex":
 +        if let index = dict["selectedIndex"] as? Int,
-+          index >= 0, index < self.segmented.numberOfSegments
++          index >= 0,
++          index < (self.tabBarController.viewControllers?.count ?? 0)
 +        {
-+          // 程序设置不触发 valueChanged，无回声
-+          self.segmented.selectedSegmentIndex = index
++          // 程序设置不触发 delegate，无回声
++          self.selectedIndex = index
++          self.tabBarController.selectedIndex = index
 +        }
 +      case "setItems":
 +        if let titles = dict["titles"] as? [String] {
-+          self.segmented.removeAllSegments()
-+          for (i, title) in titles.enumerated() {
-+            self.segmented.insertSegment(withTitle: title, at: i, animated: false)
-+          }
-+          let sel = dict["selectedIndex"] as? Int ?? 0
-+          self.segmented.selectedSegmentIndex = min(
-+            max(sel, 0), max(titles.count - 1, 0))
++          self.tabBarController.viewControllers =
++            Self.makeControllers(titles)
++          let sel = dict["selectedIndex"] as? Int ?? self.selectedIndex
++          self.selectedIndex = min(max(sel, 0), max(titles.count - 1, 0))
++          self.tabBarController.selectedIndex = self.selectedIndex
++          self.tabBarController.view.bringSubviewToFront(
++            self.tabBarController.tabBar)
 +        }
 +      case "setEnabled":
-+        self.segmented.isEnabled = dict["enabled"] as? Bool ?? true
++        self.enabled = dict["enabled"] as? Bool ?? true
++        self.tabBarController.tabBar.isUserInteractionEnabled = self.enabled
 +      case "setDark":
 +        if let dark = dict["dark"] as? Bool {
 +          self.container.overrideUserInterfaceStyle = dark ? .dark : .light
@@ -17994,11 +18026,35 @@ index 0000000..da0828f
 +    }
 +  }
 +
++  private static func makeControllers(_ titles: [String]) -> [UIViewController] {
++    // 占位子控制器：内容透明不接收触摸，只借系统 TabBar 玻璃透镜
++    return titles.map { title in
++      let vc = UIViewController()
++      vc.view.backgroundColor = .clear
++      vc.view.isUserInteractionEnabled = false
++      let item = UITabBarItem(title: title, image: nil, selectedImage: nil)
++      // 无图标: 标题上移补图标占位, 垂直居中; 字号 14 选中 semibold
++      item.titlePositionAdjustment = UIOffset(horizontal: 0, vertical: -6)
++      item.setTitleTextAttributes(
++        [.font: UIFont.systemFont(ofSize: 14)], for: .normal)
++      item.setTitleTextAttributes(
++        [.font: UIFont.systemFont(ofSize: 14, weight: .semibold)],
++        for: .selected)
++      vc.tabBarItem = item
++      return vc
++    }
++  }
++
 +  func view() -> UIView { container }
 +
-+  @objc private func onChanged() {
-+    channel.invokeMethod(
-+      "onChanged", arguments: segmented.selectedSegmentIndex)
++  // MARK: - UITabBarControllerDelegate
++
++  func tabBarController(
++    _ tabBarController: UITabBarController,
++    didSelect viewController: UIViewController
++  ) {
++    selectedIndex = tabBarController.selectedIndex
++    channel.invokeMethod("onChanged", arguments: selectedIndex)
 +  }
 +}
 diff --git a/ios/Runner/SceneDelegate.swift b/ios/Runner/SceneDelegate.swift
@@ -18600,21 +18656,22 @@ index 0000000..03c20bd
 +}
 diff --git a/lib/base/ui/glass_segmented.dart b/lib/base/ui/glass_segmented.dart
 new file mode 100644
-index 0000000..e45db12
+index 0000000..a11775a
 --- /dev/null
 +++ b/lib/base/ui/glass_segmented.dart
-@@ -0,0 +1,197 @@
+@@ -0,0 +1,203 @@
 +import 'dart:io';
 +
 +import 'package:flutter/foundation.dart';
++import 'package:flutter/gestures.dart';
 +import 'package:flutter/services.dart';
 +import 'package:material_ui/material_ui.dart';
 +
 +import 'glass_card.dart';
 +
-+/// 筛选分段标签：iOS 用系统原生 UISegmentedControl（iOS 26+ 系统自动
-+/// 液体玻璃底 + 滑动药丸，与底部系统 TabBar 同一套材质，旧系统为系统
-+/// 默认分段样式）；非 iOS 保留玻璃胶囊 + 滑动药丸。任务/环境共用。
++/// 筛选标签：iOS 嵌整个 UITabBarController（与底部导航同一做法，
++/// placeholder VC + 只有标题的 tabBarItem，系统给液体玻璃透镜；
++/// 旧系统毛玻璃底）；非 iOS 保留玻璃胶囊分段。任务/环境共用。
 +class GlassSegmented extends StatefulWidget {
 +  final TabController tabController;
 +  final List<String> labels;
@@ -18691,24 +18748,25 @@ index 0000000..e45db12
 +  @override
 +  Widget build(BuildContext context) {
 +    final bool dark = Theme.of(context).brightness == Brightness.dark;
-+    // 总高 55，上下各 5.5 对称，控件高 44
++    // iOS 与底部导航同高 88，系统悬浮栏自己内缩；非 iOS 分段居中
 +    return SizedBox(
-+      height: 55,
++      height: 88,
 +      child: IgnorePointer(
 +        ignoring: widget.editMode,
-+        child: Padding(
-+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5.5),
-+          child: GlassSegmented._isIOS
-+              ? _buildNative(dark)
-+              : _buildFallback(dark),
-+        ),
++        child: GlassSegmented._isIOS
++            ? _buildNative(dark)
++            : Padding(
++                padding: const EdgeInsets.symmetric(
++                    horizontal: 15, vertical: 22),
++                child: _buildFallback(dark),
++              ),
 +      ),
 +    );
 +  }
 +
 +  Widget _buildNative(bool dark) {
 +    return UiKitView(
-+      viewType: 'qinglong/native_segmented',
++      viewType: 'qinglong/native_filter_tab_bar',
 +      creationParams: <String, dynamic>{
 +        'titles': widget.labels,
 +        'selectedIndex': widget.tabController.index,
@@ -18716,8 +18774,12 @@ index 0000000..e45db12
 +        'enabled': !widget.editMode,
 +      },
 +      creationParamsCodec: const StandardMessageCodec(),
++      gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
++        Factory<OneSequenceGestureRecognizer>(
++            () => EagerGestureRecognizer()),
++      },
 +      onPlatformViewCreated: (int viewId) {
-+        _channel = MethodChannel('qinglong/native_segmented_$viewId')
++        _channel = MethodChannel('qinglong/native_filter_tab_bar_$viewId')
 +          ..setMethodCallHandler((call) async {
 +            if (call.method == 'onChanged') {
 +              final int index = (call.arguments as num?)?.toInt() ?? 0;
@@ -20285,7 +20347,7 @@ index d3d623b..3f6980d 100644
 +      old.percent != percent || old.trackColor != trackColor;
  }
 diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
-index 98443ee..693c6d0 100644
+index 98443ee..e756e7f 100644
 --- a/lib/module/env/env_page.dart
 +++ b/lib/module/env/env_page.dart
 @@ -1,6 +1,5 @@
@@ -20618,11 +20680,11 @@ index 98443ee..693c6d0 100644
  
    @override
 -  double get maxExtent => 55;
-+  double get maxExtent => visible ? 55 : 0;
++  double get maxExtent => visible ? 88 : 0;
  
    @override
 -  double get minExtent => 55;
-+  double get minExtent => visible ? 55 : 0;
++  double get minExtent => visible ? 88 : 0;
  }
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
 index 8a343c9..45ca136 100644
@@ -22450,7 +22512,7 @@ index 6b69090..a1d0d28 100644
      Navigator.of(context).push(
        CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..50e0bb4 100644
+index 7cae916..c8bbb91 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -1,6 +1,5 @@
@@ -23060,11 +23122,11 @@ index 7cae916..50e0bb4 100644
  
    @override
 -  double get maxExtent => 55;
-+  double get maxExtent => visible ? 55 : 0;
++  double get maxExtent => visible ? 88 : 0;
  
    @override
 -  double get minExtent => 55;
-+  double get minExtent => visible ? 55 : 0;
++  double get minExtent => visible ? 88 : 0;
  }
  
  class EditModeButton extends ConsumerWidget {
@@ -23095,7 +23157,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..d554f7e 100644
+index 358100b..92f97d3 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -23103,13 +23165,13 @@ index 358100b..d554f7e 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.70+170
++version: 1.0.71+171
  
  environment:
    sdk: ^3.14.0
 diff --git a/test/search_header_geometry_test.dart b/test/search_header_geometry_test.dart
 new file mode 100644
-index 0000000..93320fa
+index 0000000..f6579b5
 --- /dev/null
 +++ b/test/search_header_geometry_test.dart
 @@ -0,0 +1,100 @@
@@ -23117,14 +23179,14 @@ index 0000000..93320fa
 +import 'package:flutter_test/flutter_test.dart';
 +
 +/// 复刻任务/环境页简化后结构验证几何：
-+/// NestedScrollView header = 顶栏 spacer + 搜索55 + 标签55/0（正常占位，
++/// NestedScrollView header = 顶栏 spacer + 搜索55 + 标签88/0（正常占位，
 +/// 无 overlay），body TabBarView 内层列表 padding top 8。
-+/// 期望第一条 top = 顶栏 + 搜索55 + 标签55/0 + 8（显示/隐藏都成立），
++/// 期望第一条 top = 顶栏 + 搜索55 + 标签88/0 + 8（显示/隐藏都成立），
 +/// 且任务 CustomScrollView / 环境 ReorderableListView / ListView 三种内层一致。
 +void main() {
 +  const double topInset = 100; // 状态栏+顶栏
 +  const double searchH = 55;
-+  const double tabH = 55;
++  const double tabH = 88;
 +
 +  Widget firstItem(int i) => SizedBox(
 +    key: i == 0 ? const Key('first') : null,
