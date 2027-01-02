@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..e9a9325 100644
+index 767b641..999f7fd 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..e9a9325 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 146;
++				CURRENT_PROJECT_VERSION = 147;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..e9a9325 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.46;
++				MARKETING_VERSION = 1.0.47;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..e9a9325 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 146;
++				CURRENT_PROJECT_VERSION = 147;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..e9a9325 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.46;
++				MARKETING_VERSION = 1.0.47;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..e9a9325 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 146;
++				CURRENT_PROJECT_VERSION = 147;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..e9a9325 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.46;
++				MARKETING_VERSION = 1.0.47;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -17619,10 +17619,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..349ac12
+index 0000000..0a45b2a
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,263 @@
 +import Flutter
 +import UIKit
 +
@@ -17855,6 +17855,10 @@ index 0000000..349ac12
 +      let glass = UIGlassEffect()
 +      // 胶囊按钮可交互形变; 大卡片背景不交互, 免得整卡发光抢手势
 +      glass.isInteractive = radius == nil
++      if radius != nil {
++        // 卡片: 白色低alpha tint 提亮, 深色底上透亮有边缘光
++        glass.tintColor = UIColor.white.withAlphaComponent(0.10)
++      }
 +      effectView = UIVisualEffectView(effect: glass)
 +    } else {
 +      effectView = UIVisualEffectView(
@@ -18751,7 +18755,7 @@ index a0dbe05..d9a8dfe 100644
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
 diff --git a/lib/module/dashboard/dashboard_page.dart b/lib/module/dashboard/dashboard_page.dart
-index d3d623b..bff6dbd 100644
+index d3d623b..60e32d7 100644
 --- a/lib/module/dashboard/dashboard_page.dart
 +++ b/lib/module/dashboard/dashboard_page.dart
 @@ -1,4 +1,6 @@
@@ -18837,7 +18841,7 @@ index d3d623b..bff6dbd 100644
                      style: const TextStyle(color: Colors.white70, fontSize: 12),
                    ),
                  ],
-@@ -835,4 +845,697 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -835,4 +845,716 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
        ),
      );
    }
@@ -18862,7 +18866,7 @@ index d3d623b..bff6dbd 100644
 +  Widget _officialCard(String title, Widget child, {Widget? trailing}) {
 +    // 原生液态玻璃背景(UIGlassEffect), 内容叠上层
 +    return GlassCard(
-+      radius: 6,
++      radius: 14,
 +      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
 +      child: Column(
 +        crossAxisAlignment: CrossAxisAlignment.start,
@@ -18936,39 +18940,37 @@ index d3d623b..bff6dbd 100644
 +
 +  void _showResultSheet(bool isSuccess) {
 +    final List<Map<String, dynamic>> data = isSuccess ? successes : failures;
-+    showModalBottomSheet<void>(
++    showDialog<void>(
 +      context: context,
-+      isScrollControlled: true,
-+      backgroundColor: Colors.transparent,
-+      barrierColor: Colors.black.withValues(alpha: 0.25),
-+      shape: const RoundedRectangleBorder(
-+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-+      ),
++      barrierColor: Colors.black.withValues(alpha: 0.35),
 +      builder: (sheetContext) {
 +        final bool dark =
 +            Theme.of(sheetContext).brightness == Brightness.dark;
-+        return ClipRRect(
-+          borderRadius:
-+              const BorderRadius.vertical(top: Radius.circular(28)),
-+          child: BackdropFilter(
-+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-+            child: Container(
-+              decoration: BoxDecoration(
-+                color: dark
-+                    ? Colors.white.withValues(alpha: 0.10)
-+                    : Colors.white.withValues(alpha: 0.55),
-+                border: Border(
-+                  top: BorderSide(
++        return Dialog(
++          backgroundColor: Colors.transparent,
++          insetPadding:
++              const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
++          child: ClipRRect(
++            borderRadius: BorderRadius.circular(28),
++            child: BackdropFilter(
++              filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
++              child: Container(
++                decoration: BoxDecoration(
++                  // 玻璃底加深, 文字对比度优先
++                  color: dark
++                      ? const Color(0xff1c1c1e).withValues(alpha: 0.82)
++                      : Colors.white.withValues(alpha: 0.82),
++                  borderRadius: BorderRadius.circular(28),
++                  border: Border.all(
 +                    color: dark
 +                        ? Colors.white.withValues(alpha: 0.18)
 +                        : Colors.white.withValues(alpha: 0.6),
 +                  ),
 +                ),
-+              ),
-+              child: SafeArea(
++                child: SafeArea(
 +          child: ConstrainedBox(
 +            constraints: BoxConstraints(
-+                maxHeight: MediaQuery.of(sheetContext).size.height * 0.75),
++                maxHeight: MediaQuery.of(sheetContext).size.height * 0.7),
 +            child: Column(
 +              mainAxisSize: MainAxisSize.min,
 +              crossAxisAlignment: CrossAxisAlignment.start,
@@ -19052,6 +19054,7 @@ index d3d623b..bff6dbd 100644
 +              ),
 +            ),
 +          ),
++          ),
 +        );
 +      },
 +    );
@@ -19079,57 +19082,77 @@ index d3d623b..bff6dbd 100644
 +    return ListView(
 +      padding: const EdgeInsets.fromLTRB(12, 12, 12, 40),
 +      children: [
-+        GridView.count(
-+          crossAxisCount: 4,
-+          shrinkWrap: true,
-+          physics: const NeverScrollableScrollPhysics(),
-+          mainAxisSpacing: 8,
-+          crossAxisSpacing: 8,
-+          childAspectRatio: 0.92,
-+          children: metrics.map((m) {
-+            final Widget card = GlassCard(
-+              radius: 6,
-+              padding: const EdgeInsets.all(8),
-+              child: Column(
-+                crossAxisAlignment: CrossAxisAlignment.start,
-+                mainAxisAlignment: MainAxisAlignment.center,
-+                children: [
-+                  Text("${m[0]}",
-+                      style: TextStyle(fontSize: 11, color: _descColor)),
-+                  const SizedBox(height: 6),
-+                  Row(
-+                    children: [
-+                      if (m[2] != null) ...[
-+                        Icon(m[2] as IconData, size: 14, color: m[3] as Color),
-+                        const SizedBox(width: 3),
-+                      ],
-+                      Expanded(
-+                        child: Text(
-+                          "${m[1]}",
-+                          maxLines: 1,
-+                          overflow: TextOverflow.ellipsis,
-+                          style: TextStyle(
-+                            fontSize: 15,
-+                            fontWeight: FontWeight.w600,
-+                            color: m[3] as Color,
++        GlassCard(
++          radius: 14,
++          padding: const EdgeInsets.symmetric(vertical: 4),
++          child: GridView.count(
++            crossAxisCount: 4,
++            shrinkWrap: true,
++            physics: const NeverScrollableScrollPhysics(),
++            mainAxisSpacing: 0,
++            crossAxisSpacing: 0,
++            childAspectRatio: 0.92,
++            children: metrics.asMap().entries.map((entry) {
++              final m = entry.value;
++              final int idx = entry.key;
++              final Widget cell = Container(
++                padding: const EdgeInsets.all(8),
++                decoration: BoxDecoration(
++                  border: Border(
++                    right: idx % 4 != 3
++                        ? BorderSide(
++                            color: _descColor.withValues(alpha: 0.15),
++                            width: 0.5)
++                        : BorderSide.none,
++                    bottom: idx < 4
++                        ? BorderSide(
++                            color: _descColor.withValues(alpha: 0.15),
++                            width: 0.5)
++                        : BorderSide.none,
++                  ),
++                ),
++                child: Column(
++                  crossAxisAlignment: CrossAxisAlignment.start,
++                  mainAxisAlignment: MainAxisAlignment.center,
++                  children: [
++                    Text("${m[0]}",
++                        style: TextStyle(fontSize: 11, color: _descColor)),
++                    const SizedBox(height: 6),
++                    Row(
++                      children: [
++                        if (m[2] != null) ...[
++                          Icon(m[2] as IconData,
++                              size: 14, color: m[3] as Color),
++                          const SizedBox(width: 3),
++                        ],
++                        Expanded(
++                          child: Text(
++                            "${m[1]}",
++                            maxLines: 1,
++                            overflow: TextOverflow.ellipsis,
++                            style: TextStyle(
++                              fontSize: 15,
++                              fontWeight: FontWeight.w600,
++                              color: m[3] as Color,
++                            ),
 +                          ),
 +                        ),
-+                      ),
-+                    ],
-+                  ),
-+                ],
-+              ),
-+            );
-+            if (m[0] == "今日成功" || m[0] == "今日失败") {
-+              final bool isSuccess = m[0] == "今日成功";
-+              return GestureDetector(
-+                behavior: HitTestBehavior.opaque,
-+                onTap: () => _showResultSheet(isSuccess),
-+                child: card,
++                      ],
++                    ),
++                  ],
++                ),
 +              );
-+            }
-+            return card;
-+          }).toList(),
++              if (m[0] == "今日成功" || m[0] == "今日失败") {
++                final bool isSuccess = m[0] == "今日成功";
++                return GestureDetector(
++                  behavior: HitTestBehavior.opaque,
++                  onTap: () => _showResultSheet(isSuccess),
++                  child: cell,
++                );
++              }
++              return cell;
++            }).toList(),
++          ),
 +        ),
 +        const SizedBox(height: 10),
 +        _officialCard(
@@ -21807,7 +21830,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..e1b0aa1 100644
+index 358100b..b10f060 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -21815,7 +21838,7 @@ index 358100b..e1b0aa1 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.46+146
++version: 1.0.47+147
  
  environment:
    sdk: ^3.14.0
