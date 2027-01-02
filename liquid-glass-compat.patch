@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..186e771 100644
+index 767b641..f63e202 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..186e771 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 152;
++				CURRENT_PROJECT_VERSION = 153;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..186e771 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.52;
++				MARKETING_VERSION = 1.0.53;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..186e771 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 152;
++				CURRENT_PROJECT_VERSION = 153;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..186e771 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.52;
++				MARKETING_VERSION = 1.0.53;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..186e771 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 152;
++				CURRENT_PROJECT_VERSION = 153;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..186e771 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.52;
++				MARKETING_VERSION = 1.0.53;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -18607,18 +18607,17 @@ index 5b0526b..97e7097 100644
        suffix: GestureDetector(
 diff --git a/lib/base/ui/whole_page_glass.dart b/lib/base/ui/whole_page_glass.dart
 new file mode 100644
-index 0000000..5900292
+index 0000000..dc24f8d
 --- /dev/null
 +++ b/lib/base/ui/whole_page_glass.dart
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,48 @@
 +import 'package:material_ui/material_ui.dart';
 +import 'package:qinglong_app/base/sp_const.dart';
-+import 'package:qinglong_app/base/ui/glass_card.dart';
 +import 'package:qinglong_app/utils/sp_utils.dart';
 +
 +/// 整页玻璃开关（我的-系统设置，默认关）。
-+/// 打开后五个底部 tab 页整页一块原生玻璃打底（每页 1 个 platform view），
-+/// 卡片/列表行改半透明底色；关掉恢复原样。
++/// 打开后五个底部 tab 页背景纯黑/纯白（照 LCSign，顶栏透明、内容从
++/// 玻璃按钮下穿过），卡片/列表行改半透明底色+细描边；关掉恢复原样。
 +bool wholePageGlassOn() =>
 +    SpUtil.getBool(spWholePageGlass, defValue: false);
 +
@@ -18638,10 +18637,10 @@ index 0000000..5900292
 +        ? Colors.white.withValues(alpha: 0.10)
 +        : Colors.black.withValues(alpha: 0.06);
 +
-+/// 整页玻璃 body：玻璃铺满全屏（含状态栏/顶栏区，配合 Scaffold
-+/// extendBodyBehindAppBar + 透明顶栏），内容在上层。
-+/// [topBar] 为 true 时内容下移一个顶栏高度，布局与原来一致；
-+/// 无顶栏的页面（我的）传 false。enabled 为 false 时原样返回 child。
++/// 整页玻璃 body：纯黑/纯白底铺满全屏（含状态栏/顶栏区，配合 Scaffold
++/// extendBodyBehindAppBar + 透明顶栏），内容在上层全屏滚动，
++/// 滑动时从顶栏玻璃按钮下穿过。各页滚动内容自带顶部留白
++/// （glassTopInset），初始位置与原来一致。enabled 为 false 时原样返回。
 +Widget wholePageGlassBody({
 +  required BuildContext context,
 +  required bool enabled,
@@ -18650,68 +18649,16 @@ index 0000000..5900292
 +}) {
 +  if (!enabled) return child;
 +  final bool dark = Theme.of(context).brightness == Brightness.dark;
-+  return Stack(
-+    children: [
-+      // 玻璃下垫深色渐变(深绿->深蓝低饱和), 原生玻璃才有折射层次,
-+      // 纯黑底上玻璃只会灰蒙蒙像毛玻璃
-+      Positioned.fill(
-+        child: DecoratedBox(
-+          decoration: BoxDecoration(
-+            gradient: LinearGradient(
-+              begin: Alignment.topLeft,
-+              end: Alignment.bottomRight,
-+              colors: dark
-+                  ? const [
-+                      Color(0xFF0C3327),
-+                      Color(0xFF0A2438),
-+                      Color(0xFF0E1626),
-+                    ]
-+                  : const [
-+                      Color(0xFFD9EEE3),
-+                      Color(0xFFD8E7F4),
-+                      Color(0xFFE6E4F2),
-+                    ],
-+            ),
-+          ),
-+        ),
-+      ),
-+      const Positioned.fill(
-+        child: GlassCard(radius: 0, child: SizedBox.expand()),
-+      ),
-+      Padding(
-+        padding: EdgeInsets.only(
-+          top: topBar
-+              ? kToolbarHeight + MediaQuery.of(context).padding.top
-+              : 0,
-+        ),
-+        // 去掉 MediaQuery 顶部 padding, 否则 ListView 等滚动视图会自动
-+        // 再加一遍顶栏高度, 内容被重复下移(指标卡只露半截)
-+        child: MediaQuery.removePadding(
-+          context: context,
-+          removeTop: topBar,
-+          child: child,
-+        ),
-+      ),
-+    ],
-+  );
-+}
-+
-+/// 整页玻璃同款渐变背景(无 platform view 版, 二级页用, 避免转场重影)
-+Widget glassGradientBackground(BuildContext context, Widget child) {
-+  final bool dark = Theme.of(context).brightness == Brightness.dark;
-+  return DecoratedBox(
-+    decoration: BoxDecoration(
-+      gradient: LinearGradient(
-+        begin: Alignment.topLeft,
-+        end: Alignment.bottomRight,
-+        colors: dark
-+            ? const [Color(0xFF0C3327), Color(0xFF0A2438), Color(0xFF0E1626)]
-+            : const [Color(0xFFD9EEE3), Color(0xFFD8E7F4), Color(0xFFE6E4F2)],
-+      ),
-+    ),
++  return ColoredBox(
++    color: dark ? Colors.black : Colors.white,
 +    child: child,
 +  );
 +}
++
++/// 玻璃页滚动内容顶部留白：状态栏 + 顶栏高度，
++/// 让内容初始在顶栏下方、滑动时能穿到顶栏下面。
++double glassTopInset(BuildContext context) =>
++    MediaQuery.of(context).padding.top + kToolbarHeight;
 diff --git a/lib/module/code_editor/codemirror/io.dart b/lib/module/code_editor/codemirror/io.dart
 index a0dbe05..d9a8dfe 100644
 --- a/lib/module/code_editor/codemirror/io.dart
@@ -18923,7 +18870,7 @@ index a0dbe05..d9a8dfe 100644
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
 diff --git a/lib/module/config/config_page.dart b/lib/module/config/config_page.dart
-index b654529..5e4dc93 100644
+index b654529..27b1337 100644
 --- a/lib/module/config/config_page.dart
 +++ b/lib/module/config/config_page.dart
 @@ -8,6 +8,7 @@ import 'package:qinglong_app/base/routes.dart';
@@ -18955,7 +18902,28 @@ index b654529..5e4dc93 100644
          builder: (ref, model, child) {
            List<Widget> list = [];
            for (int i = 0; i < model.list.length; i++) {
-@@ -199,6 +205,7 @@ class ConfigPageState extends ConsumerState<ConfigPage>
+@@ -171,6 +177,7 @@ class ConfigPageState extends ConsumerState<ConfigPage>
+           return model.list.isEmpty
+               ? const EmptyWidget()
+               : RefreshIndicator(
++                  edgeOffset: wholePageGlassOn() ? glassTopInset(context) : 0,
+                   color: Theme.of(context).primaryColor,
+                   onRefresh: () async {
+                     if (!mounted) {
+@@ -183,8 +190,10 @@ class ConfigPageState extends ConsumerState<ConfigPage>
+                   },
+                   child: ListView(
+                     primary: true,
+-                    padding: const EdgeInsets.only(
+-                      top: 8,
++                    padding: EdgeInsets.only(
++                      top: wholePageGlassOn()
++                          ? 8 + glassTopInset(context)
++                          : 8,
+                       bottom: kBottomNavigationBarHeight + 50,
+                     ),
+                     keyboardDismissBehavior:
+@@ -199,6 +208,7 @@ class ConfigPageState extends ConsumerState<ConfigPage>
          onReady: (viewModel) {
            viewModel.loadData(context);
          },
@@ -18964,7 +18932,7 @@ index b654529..5e4dc93 100644
      );
    }
 diff --git a/lib/module/dashboard/dashboard_page.dart b/lib/module/dashboard/dashboard_page.dart
-index d3d623b..126b738 100644
+index d3d623b..e1c8ca1 100644
 --- a/lib/module/dashboard/dashboard_page.dart
 +++ b/lib/module/dashboard/dashboard_page.dart
 @@ -1,4 +1,6 @@
@@ -19027,7 +18995,7 @@ index d3d623b..126b738 100644
          backCall: () => Navigator.of(context).pop(),
          actions: [
            GestureDetector(
-@@ -162,14 +176,19 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -162,14 +176,20 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
            ),
          ],
        ),
@@ -19038,6 +19006,7 @@ index d3d623b..126b738 100644
 +        child: loading
            ? const Center(child: CupertinoActivityIndicator())
            : RefreshIndicator(
++              edgeOffset: glass ? glassTopInset(context) : 0,
                color: ref.watch(themeProvider).primaryColor,
                onRefresh: loadData,
 -              child: ListView(
@@ -19046,12 +19015,12 @@ index d3d623b..126b738 100644
 +              child: SpUtil.getBool(spOfficialDashboard, defValue: false)
 +                  ? _buildOfficial()
 +                  : ListView(
-+                      padding: const EdgeInsets.fromLTRB(15, 15, 15, 40),
++                      padding: EdgeInsets.fromLTRB(15, glass ? 15 + glassTopInset(context) : 15, 15, 40),
 +                      children: [
                    _buildTodayCard(),
                    const SizedBox(height: 15),
                    _buildMetricRow(),
-@@ -180,7 +199,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -180,7 +200,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                      title: "耗时排行",
                      empty: "今日暂无执行记录",
                      data: topTime,
@@ -19060,7 +19029,7 @@ index d3d623b..126b738 100644
                    ),
                    const SizedBox(height: 15),
                    _buildRankCard(
-@@ -222,6 +241,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -222,6 +242,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                  ],
                ),
              ),
@@ -19068,7 +19037,7 @@ index d3d623b..126b738 100644
      );
    }
  
-@@ -285,7 +305,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -285,7 +306,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                    ),
                    const SizedBox(height: 4),
                    Text(
@@ -19077,7 +19046,7 @@ index d3d623b..126b738 100644
                      style: const TextStyle(color: Colors.white70, fontSize: 12),
                    ),
                  ],
-@@ -394,7 +414,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -394,7 +415,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
      return Container(
        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
        decoration: BoxDecoration(
@@ -19088,7 +19057,7 @@ index d3d623b..126b738 100644
          borderRadius: BorderRadius.circular(12),
        ),
        child: Column(
-@@ -435,7 +457,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -435,7 +458,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
      return Container(
        padding: const EdgeInsets.fromLTRB(15, 15, 15, 12),
        decoration: BoxDecoration(
@@ -19099,7 +19068,7 @@ index d3d623b..126b738 100644
          borderRadius: BorderRadius.circular(12),
        ),
        child: Column(
-@@ -618,7 +642,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -618,7 +643,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
      return Container(
        padding: const EdgeInsets.fromLTRB(15, 15, 15, 8),
        decoration: BoxDecoration(
@@ -19110,7 +19079,7 @@ index d3d623b..126b738 100644
          borderRadius: BorderRadius.circular(12),
        ),
        child: Column(
-@@ -739,7 +765,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -739,7 +766,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
      return Container(
        padding: const EdgeInsets.fromLTRB(15, 15, 15, 6),
        decoration: BoxDecoration(
@@ -19121,7 +19090,7 @@ index d3d623b..126b738 100644
          borderRadius: BorderRadius.circular(12),
        ),
        child: Column(
-@@ -835,4 +863,722 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -835,4 +864,722 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
        ),
      );
    }
@@ -19384,7 +19353,7 @@ index d3d623b..126b738 100644
 +      ["已禁用", "${total - enabled}", CupertinoIcons.nosign, _titleColor],
 +    ];
 +    return ListView(
-+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 40),
++      padding: EdgeInsets.fromLTRB(12, 12 + glassTopInset(context), 12, 40),
 +      children: [
 +        SizedBox(
 +          height: 152, // 72*2+8, 收紧网格高度无空白
@@ -19845,7 +19814,7 @@ index d3d623b..126b738 100644
 +      old.percent != percent || old.trackColor != trackColor;
  }
 diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
-index 98443ee..0ea93ab 100644
+index 98443ee..e9a6da2 100644
 --- a/lib/module/env/env_page.dart
 +++ b/lib/module/env/env_page.dart
 @@ -12,9 +12,12 @@ import 'package:qinglong_app/base/base_state_widget.dart';
@@ -19871,7 +19840,7 @@ index 98443ee..0ea93ab 100644
          appBar: QlAppBar(
            title: (editMode && checkedIds.isNotEmpty)
                ? "当前选中 ${checkedIds.length} 个变量"
-@@ -313,12 +319,24 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -313,25 +319,42 @@ class EnvPageState extends ConsumerState<EnvPage>
                ),
            ],
          ),
@@ -19895,9 +19864,21 @@ index 98443ee..0ea93ab 100644
 +                      });
 +                    }
                      return [
-                       _buildAppBar(ref, model),
+-                      _buildAppBar(ref, model),
++                      if (wholePageGlassOn())
++                      SliverToBoxAdapter(
++                        child: SizedBox(height: glassTopInset(context)),
++                      ),
++                    _buildAppBar(ref, model),
                        SliverOverlapAbsorber(
-@@ -332,6 +350,7 @@ class EnvPageState extends ConsumerState<EnvPage>
+                         handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                           context,
+                         ),
+                         sliver: SliverPersistentHeader(
+-                          pinned: true,
++                          pinned: !wholePageGlassOn(),
+                           floating: false,
+                           delegate: SliverTabBarDelegate(
                              _tabController!,
                              ref,
                              editMode,
@@ -19905,7 +19886,7 @@ index 98443ee..0ea93ab 100644
                            ),
                          ),
                        ),
-@@ -406,6 +425,7 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -406,6 +429,7 @@ class EnvPageState extends ConsumerState<EnvPage>
            onReady: (viewModel) {
              viewModel.loadData(context);
            },
@@ -19913,7 +19894,7 @@ index 98443ee..0ea93ab 100644
          ),
        ),
      );
-@@ -413,7 +433,9 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -413,7 +437,9 @@ class EnvPageState extends ConsumerState<EnvPage>
  
    Widget searchCell(BuildContext context, WidgetRef ref, EnvViewModel model) {
      return Container(
@@ -19924,7 +19905,7 @@ index 98443ee..0ea93ab 100644
        padding: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 10),
        height: searchCellHeight.toDouble(),
        child: SearchCell(controller: searchText),
-@@ -697,10 +719,10 @@ class EnvItemCell extends StatelessWidget {
+@@ -697,10 +723,10 @@ class EnvItemCell extends StatelessWidget {
          key: ValueKey(bean.sId),
          endActionPane: ActionPane(
            motion: const StretchMotion(),
@@ -19938,7 +19919,7 @@ index 98443ee..0ea93ab 100644
                onPressed: (_) {
                  Navigator.of(context)
                      .push(
-@@ -720,26 +742,47 @@ class EnvItemCell extends StatelessWidget {
+@@ -720,26 +746,47 @@ class EnvItemCell extends StatelessWidget {
                        }
                      });
                },
@@ -19997,7 +19978,7 @@ index 98443ee..0ea93ab 100644
              ),
            ],
          ),
-@@ -751,7 +794,9 @@ class EnvItemCell extends StatelessWidget {
+@@ -751,7 +798,9 @@ class EnvItemCell extends StatelessWidget {
                  final bool sliding = paneType != ActionPaneType.none;
                  return Container(
                    decoration: BoxDecoration(
@@ -20008,7 +19989,7 @@ index 98443ee..0ea93ab 100644
                      borderRadius: BorderRadius.circular(sliding ? 0 : 14),
                      border: sliding
                          ? Border.all(color: Colors.transparent)
-@@ -1336,8 +1381,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1336,8 +1385,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    final WidgetRef ref;
  
    final bool editMode;
@@ -20020,7 +20001,7 @@ index 98443ee..0ea93ab 100644
  
    @override
    Widget build(
-@@ -1345,12 +1392,15 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1345,12 +1396,15 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
      double shrinkOffset,
      bool overlapsContent,
    ) {
@@ -20037,7 +20018,7 @@ index 98443ee..0ea93ab 100644
            child: Padding(
              padding: const EdgeInsets.only(
                left: 15,
-@@ -1386,11 +1436,18 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1386,11 +1440,18 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
                  ),
                },
                decoration: BoxDecoration(
@@ -20058,7 +20039,7 @@ index 98443ee..0ea93ab 100644
                  borderRadius: BorderRadius.circular(6),
                ),
                duration: const Duration(milliseconds: 300),
-@@ -1411,8 +1468,8 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1411,8 +1472,8 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    }
  
    @override
@@ -20386,7 +20367,7 @@ index 988fe73..f95c6b4 100644
            ),
            const SizedBox(width: 12),
 diff --git a/lib/module/others/other_page.dart b/lib/module/others/other_page.dart
-index 7d9207e..f4db385 100644
+index 7d9207e..23ec7a0 100644
 --- a/lib/module/others/other_page.dart
 +++ b/lib/module/others/other_page.dart
 @@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
@@ -20736,15 +20717,15 @@ index 7d9207e..f4db385 100644
 -                        .watch(themeProvider)
 -                        .themeColor
 -                        .settingBordorColor(),
--                  ),
--                  width: MediaQuery.of(context).size.width,
--                  padding: const EdgeInsets.symmetric(
--                    vertical: 10,
--                    horizontal: 15,
 +                        );
 +                      }
 +                    },
                    ),
+-                  width: MediaQuery.of(context).size.width,
+-                  padding: const EdgeInsets.symmetric(
+-                    vertical: 10,
+-                    horizontal: 15,
+-                  ),
 -                  child: Column(
 -                    crossAxisAlignment: CrossAxisAlignment.start,
 -                    children: [
@@ -21349,7 +21330,7 @@ index 7d9207e..f4db385 100644
    }
  
    @override
-@@ -1195,3 +921,64 @@ int getDefaultLogExperiedTime() {
+@@ -1195,3 +921,54 @@ int getDefaultLogExperiedTime() {
    }
    return count;
  }
@@ -21363,32 +21344,22 @@ index 7d9207e..f4db385 100644
 +  @override
 +  Widget build(BuildContext context) {
 +    final bool dark = Theme.of(context).brightness == Brightness.dark;
-+    // 二级页不加原生玻璃 platform view(转场重影/发黑), 只垫同款渐变+半透明卡
++    // 二级页同理纯黑/纯白底+半透明卡, 顶栏透明内容穿过
 +    return Scaffold(
 +      backgroundColor: wholePageGlassOn() ? Colors.transparent : null,
 +      extendBodyBehindAppBar: wholePageGlassOn(),
 +      appBar: QlAppBar(title: title),
-+      body: wholePageGlassOn()
-+          ? glassGradientBackground(
-+              context,
-+              Padding(
-+                padding: EdgeInsets.only(
-+                  top: kToolbarHeight + MediaQuery.of(context).padding.top,
-+                ),
-+                child: MediaQuery.removePadding(
-+                  context: context,
-+                  removeTop: true,
-+                  child: _sectionList(context, dark),
-+                ),
-+              ),
-+            )
-+          : _sectionList(context, dark),
++      body: wholePageGlassBody(
++        context: context,
++        enabled: wholePageGlassOn(),
++        child: _sectionList(context, dark),
++      ),
 +    );
 +  }
 +
 +  Widget _sectionList(BuildContext context, bool dark) {
 +    return ListView(
-+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
++        padding: EdgeInsets.fromLTRB(20, wholePageGlassOn() ? 16 + glassTopInset(context) : 16, 20, 40),
 +        children: [
 +          // 二级: 每项一张小卡片, 不用太大
 +          for (int i = 0; i < rows.length; i++) ...[
@@ -21963,7 +21934,7 @@ index 6b69090..a1d0d28 100644
      Navigator.of(context).push(
        CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..e0725f6 100644
+index 7cae916..96ffd1f 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -16,6 +16,7 @@ import 'package:qinglong_app/base/theme.dart';
@@ -22014,7 +21985,7 @@ index 7cae916..e0725f6 100644
              ? const Center(child: LoadingWidget())
              : BaseStateWidget<TaskViewModel>(
                  builder: (ref, model, child) {
-@@ -576,6 +584,18 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -576,20 +584,37 @@ class TaskPageState extends ConsumerState<TaskPage>
                        controller: _scrollController,
                        headerSliverBuilder:
                            (BuildContext context, bool innerBoxIsScrolled) {
@@ -22031,9 +22002,22 @@ index 7cae916..e0725f6 100644
 +                              });
 +                            }
                              return [
-                               _buildAppBar(ref, model),
+-                              _buildAppBar(ref, model),
++                              if (wholePageGlassOn())
++                              SliverToBoxAdapter(
++                                child: SizedBox(height: glassTopInset(context)),
++                              ),
++                            _buildAppBar(ref, model),
                                SliverOverlapAbsorber(
-@@ -590,6 +610,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+                                 handle:
+                                     NestedScrollView.sliverOverlapAbsorberHandleFor(
+                                       context,
+                                     ),
+                                 sliver: SliverPersistentHeader(
+-                                  pinned: true,
++                                  pinned: !wholePageGlassOn(),
+                                   floating: false,
+                                   delegate: SliverTabBarDelegate(
                                      _tabController!,
                                      ref,
                                      editMode,
@@ -22041,7 +22025,7 @@ index 7cae916..e0725f6 100644
                                    ),
                                  ),
                                ),
-@@ -626,6 +647,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -626,6 +651,7 @@ class TaskPageState extends ConsumerState<TaskPage>
                    viewModel.loadData(context);
                  },
                ),
@@ -22049,7 +22033,7 @@ index 7cae916..e0725f6 100644
        ),
      );
    }
-@@ -693,7 +715,9 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -693,7 +719,9 @@ class TaskPageState extends ConsumerState<TaskPage>
  
    Widget searchCell(WidgetRef context, TaskViewModel model) {
      return Container(
@@ -22060,7 +22044,7 @@ index 7cae916..e0725f6 100644
        padding: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 10),
        height: searchCellHeight.toDouble(),
        child: SearchCell(controller: searchText),
-@@ -1064,15 +1088,21 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+@@ -1064,15 +1092,21 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
    @override
    Widget build(BuildContext context) {
      super.build(context);
@@ -22090,7 +22074,7 @@ index 7cae916..e0725f6 100644
          TaskBean item = widget.list[index];
          if (widget.searchText.isEmpty ||
              (item.name?.toLowerCase().contains(
-@@ -1115,12 +1145,24 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+@@ -1115,12 +1149,24 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
                  false) ||
              (item.schedule?.contains(widget.searchText.toLowerCase()) ??
                  false)) {
@@ -22121,7 +22105,7 @@ index 7cae916..e0725f6 100644
      );
    }
  
-@@ -1149,16 +1191,16 @@ class TaskItemCell extends StatelessWidget {
+@@ -1149,16 +1195,16 @@ class TaskItemCell extends StatelessWidget {
      // 滑动时卡片圆角归零与方形菜单平直对接，关闭后恢复圆角；
      // 边距放 Slidable 外层，保证菜单与卡片同宽、不贴屏幕边缘
      return Padding(
@@ -22142,7 +22126,7 @@ index 7cae916..e0725f6 100644
                onPressed: (_) {
                  Navigator.of(context).push(
                    CupertinoPageRoute(
-@@ -1167,11 +1209,18 @@ class TaskItemCell extends StatelessWidget {
+@@ -1167,11 +1213,18 @@ class TaskItemCell extends StatelessWidget {
                    ),
                  );
                },
@@ -22165,7 +22149,7 @@ index 7cae916..e0725f6 100644
                onPressed: (_) {
                  WidgetsBinding.instance.endOfFrame.then((timeStamp) {
                    if (context.mounted) {
-@@ -1179,13 +1228,20 @@ class TaskItemCell extends StatelessWidget {
+@@ -1179,13 +1232,20 @@ class TaskItemCell extends StatelessWidget {
                    }
                  });
                },
@@ -22191,7 +22175,7 @@ index 7cae916..e0725f6 100644
                onPressed: (_) {
                  WidgetsBinding.instance.endOfFrame.then((timeStamp) {
                    if (context.mounted) {
-@@ -1193,13 +1249,20 @@ class TaskItemCell extends StatelessWidget {
+@@ -1193,13 +1253,20 @@ class TaskItemCell extends StatelessWidget {
                    }
                  });
                },
@@ -22217,7 +22201,7 @@ index 7cae916..e0725f6 100644
                onPressed: (_) {
                  WidgetsBinding.instance.endOfFrame.then((timeStamp) {
                    if (context.mounted) {
-@@ -1207,17 +1270,24 @@ class TaskItemCell extends StatelessWidget {
+@@ -1207,17 +1274,24 @@ class TaskItemCell extends StatelessWidget {
                    }
                  });
                },
@@ -22247,7 +22231,7 @@ index 7cae916..e0725f6 100644
                onPressed: (_) {
                  if (bean.status! == 1) {
                    startCron(
-@@ -1229,18 +1299,32 @@ class TaskItemCell extends StatelessWidget {
+@@ -1229,18 +1303,32 @@ class TaskItemCell extends StatelessWidget {
                    stopCron(context, ref);
                  }
                },
@@ -22287,7 +22271,7 @@ index 7cae916..e0725f6 100644
              ),
            ],
          ),
-@@ -1253,20 +1337,28 @@ class TaskItemCell extends StatelessWidget {
+@@ -1253,20 +1341,28 @@ class TaskItemCell extends StatelessWidget {
                  final bool sliding = paneType != ActionPaneType.none;
                  return Container(
                    decoration: BoxDecoration(
@@ -22328,7 +22312,7 @@ index 7cae916..e0725f6 100644
                  );
                },
                child: Material(
-@@ -1373,11 +1465,11 @@ class TaskItemCell extends StatelessWidget {
+@@ -1373,11 +1469,11 @@ class TaskItemCell extends StatelessWidget {
                                    Material(
                                      color: Colors.transparent,
                                      child: Text(
@@ -22344,7 +22328,7 @@ index 7cae916..e0725f6 100644
                                              ),
                                        maxLines: 1,
                                        style: TextStyle(
-@@ -1393,59 +1485,37 @@ class TaskItemCell extends StatelessWidget {
+@@ -1393,59 +1489,37 @@ class TaskItemCell extends StatelessWidget {
                                  ],
                                ),
                                const SizedBox(height: 8),
@@ -22433,7 +22417,7 @@ index 7cae916..e0725f6 100644
                                ),
                              ],
                            ),
-@@ -1578,8 +1648,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1578,8 +1652,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    final TabController tabController;
    final WidgetRef ref;
    final bool editMode;
@@ -22449,7 +22433,7 @@ index 7cae916..e0725f6 100644
  
    @override
    Widget build(
-@@ -1587,12 +1663,15 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1587,12 +1667,15 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
      double shrinkOffset,
      bool overlapsContent,
    ) {
@@ -22466,7 +22450,7 @@ index 7cae916..e0725f6 100644
            child: Padding(
              padding: const EdgeInsets.only(
                left: 15,
-@@ -1639,11 +1718,18 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1639,11 +1722,18 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
                  ),
                },
                decoration: BoxDecoration(
@@ -22487,7 +22471,7 @@ index 7cae916..e0725f6 100644
                  borderRadius: BorderRadius.circular(6),
                ),
                duration: const Duration(milliseconds: 300),
-@@ -1664,10 +1750,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1664,10 +1754,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    }
  
    @override
@@ -22500,7 +22484,7 @@ index 7cae916..e0725f6 100644
  }
  
  class EditModeButton extends ConsumerWidget {
-@@ -1715,3 +1801,12 @@ class EditModeButton extends ConsumerWidget {
+@@ -1715,3 +1805,12 @@ class EditModeButton extends ConsumerWidget {
      );
    }
  }
@@ -22527,7 +22511,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..4d3131b 100644
+index 358100b..bdde963 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -22535,7 +22519,7 @@ index 358100b..4d3131b 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.52+152
++version: 1.0.53+153
  
  environment:
    sdk: ^3.14.0
