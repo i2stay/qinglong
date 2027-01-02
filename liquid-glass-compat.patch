@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..02ec961 100644
+index 767b641..e9a9325 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..02ec961 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 145;
++				CURRENT_PROJECT_VERSION = 146;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..02ec961 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.45;
++				MARKETING_VERSION = 1.0.46;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..02ec961 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 145;
++				CURRENT_PROJECT_VERSION = 146;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..02ec961 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.45;
++				MARKETING_VERSION = 1.0.46;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..02ec961 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 145;
++				CURRENT_PROJECT_VERSION = 146;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..02ec961 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.45;
++				MARKETING_VERSION = 1.0.46;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -17619,10 +17619,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..c765178
+index 0000000..349ac12
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,240 @@
+@@ -0,0 +1,259 @@
 +import Flutter
 +import UIKit
 +
@@ -17826,21 +17826,35 @@ index 0000000..c765178
 +    viewIdentifier viewId: Int64,
 +    arguments args: Any?
 +  ) -> FlutterPlatformView {
-+    return GlassBackgroundView(frame: frame)
++    // creationParams 可传 radius(Double): 卡片圆角; 不传 = 胶囊(顶栏按钮)
++    var radius: CGFloat? = nil
++    if let dict = args as? [String: Any],
++      let value = dict["radius"] as? NSNumber
++    {
++      radius = CGFloat(value.doubleValue)
++    }
++    return GlassBackgroundView(frame: frame, radius: radius)
++  }
++
++  func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol {
++    return FlutterStandardMessageCodec.sharedInstance()
 +  }
 +}
 +
 +final class GlassBackgroundView: NSObject, FlutterPlatformView {
 +  private let container = UIView()
 +
-+  init(frame: CGRect) {
++  init(frame: CGRect, radius: CGFloat? = nil) {
 +    super.init()
 +    container.frame = frame
 +    container.backgroundColor = .clear
++    // 卡片背景不接收触摸, 点击/拖动交给上层 Flutter 内容
++    container.isUserInteractionEnabled = false
 +    let effectView: UIVisualEffectView
 +    if #available(iOS 26.0, *) {
 +      let glass = UIGlassEffect()
-+      glass.isInteractive = true
++      // 胶囊按钮可交互形变; 大卡片背景不交互, 免得整卡发光抢手势
++      glass.isInteractive = radius == nil
 +      effectView = UIVisualEffectView(effect: glass)
 +    } else {
 +      effectView = UIVisualEffectView(
@@ -17850,10 +17864,15 @@ index 0000000..c765178
 +    effectView.frame = container.bounds
 +    effectView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 +    if #available(iOS 26.0, *) {
-+      effectView.cornerConfiguration = .capsule()
++      // 原生 UIGlassEffect 本身 + 系统圆角配置, 非自绘仿玻璃
++      if let radius {
++        effectView.cornerConfiguration = .corners(radius: .fixed(radius))
++      } else {
++        effectView.cornerConfiguration = .capsule()
++      }
 +    } else {
 +      // 旧系统无液体玻璃: 毛玻璃 + 描边, 浅色下也能看清
-+      effectView.layer.cornerRadius = 24
++      effectView.layer.cornerRadius = radius ?? 24
 +      effectView.clipsToBounds = true
 +      effectView.layer.borderWidth = 0.5
 +      effectView.layer.borderColor = UIColor.separator.cgColor
@@ -18318,6 +18337,74 @@ index e8f97b5..ffbaf26 100644
    }
  
    @override
+diff --git a/lib/base/ui/glass_card.dart b/lib/base/ui/glass_card.dart
+new file mode 100644
+index 0000000..192e435
+--- /dev/null
++++ b/lib/base/ui/glass_card.dart
+@@ -0,0 +1,62 @@
++import 'dart:io';
++import 'dart:ui';
++
++import 'package:flutter/foundation.dart';
++import 'package:material_ui/material_ui.dart';
++import 'package:flutter/services.dart';
++
++/// 原生液态玻璃卡片：iOS 用系统 UIGlassEffect 平台视图作背景
++/// （见 ios/Runner/LiquidGlassTabBar.swift 的 GlassBackgroundView，
++/// iOS 26+ 真液体玻璃，旧系统系统毛玻璃），Flutter 内容叠在上层。
++/// 非 iOS 用 BackdropFilter 兜底。不是 Flutter 自绘仿玻璃。
++class GlassCard extends StatelessWidget {
++  final double radius;
++  final EdgeInsetsGeometry padding;
++  final Widget child;
++
++  const GlassCard({
++    super.key,
++    this.radius = 6,
++    this.padding = EdgeInsets.zero,
++    required this.child,
++  });
++
++  @override
++  Widget build(BuildContext context) {
++    final bool dark = Theme.of(context).brightness == Brightness.dark;
++    return Stack(
++      children: [
++        Positioned.fill(
++          child: IgnorePointer(
++            child: (!kIsWeb && Platform.isIOS)
++                ? UiKitView(
++                    viewType: "qinglong/glass_background",
++                    creationParams: <String, dynamic>{"radius": radius},
++                    creationParamsCodec: const StandardMessageCodec(),
++                  )
++                : ClipRRect(
++                    borderRadius: BorderRadius.circular(radius),
++                    child: BackdropFilter(
++                      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
++                      child: Container(
++                        decoration: BoxDecoration(
++                          color: dark
++                              ? Colors.white.withValues(alpha: 0.08)
++                              : Colors.white.withValues(alpha: 0.45),
++                          borderRadius: BorderRadius.circular(radius),
++                          border: Border.all(
++                            color: dark
++                                ? Colors.white.withValues(alpha: 0.14)
++                                : Colors.black.withValues(alpha: 0.08),
++                          ),
++                        ),
++                      ),
++                    ),
++                  ),
++          ),
++        ),
++        Padding(padding: padding, child: child),
++      ],
++    );
++  }
++}
 diff --git a/lib/base/ui/glass_fab.dart b/lib/base/ui/glass_fab.dart
 new file mode 100644
 index 0000000..03c20bd
@@ -18664,7 +18751,7 @@ index a0dbe05..d9a8dfe 100644
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
 diff --git a/lib/module/dashboard/dashboard_page.dart b/lib/module/dashboard/dashboard_page.dart
-index d3d623b..b61dea1 100644
+index d3d623b..bff6dbd 100644
 --- a/lib/module/dashboard/dashboard_page.dart
 +++ b/lib/module/dashboard/dashboard_page.dart
 @@ -1,4 +1,6 @@
@@ -18674,20 +18761,21 @@ index d3d623b..b61dea1 100644
  
  import 'package:cupertino_ui/cupertino_ui.dart';
  import 'package:flutter_easyloading/flutter_easyloading.dart';
-@@ -7,9 +9,12 @@ import 'package:material_ui/material_ui.dart';
+@@ -7,9 +9,13 @@ import 'package:material_ui/material_ui.dart';
  import 'package:qinglong_app/base/http/api.dart';
  import 'package:qinglong_app/base/http/http.dart';
  import 'package:qinglong_app/base/ql_app_bar.dart';
 +import 'package:qinglong_app/base/sp_const.dart';
  import 'package:qinglong_app/base/single_account_page.dart';
  import 'package:qinglong_app/base/theme.dart';
++import 'package:qinglong_app/base/ui/glass_card.dart';
 +import 'package:qinglong_app/module/task/intime_log/intime_log_page.dart';
  import 'package:qinglong_app/utils/extension.dart';
 +import 'package:qinglong_app/utils/sp_utils.dart';
  
  import '../../main.dart';
  
-@@ -17,7 +22,8 @@ import '../../main.dart';
+@@ -17,7 +23,8 @@ import '../../main.dart';
  ///
  /// 展示今日成功/失败、近 7 天趋势、耗时榜与执行次数榜。
  class DashboardPage extends ConsumerStatefulWidget {
@@ -18697,7 +18785,7 @@ index d3d623b..b61dea1 100644
  
    @override
    ConsumerState<DashboardPage> createState() => _DashboardPageState();
-@@ -36,6 +42,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -36,6 +43,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
    List<Map<String, dynamic>> successes = [];
    List<Map<String, dynamic>> failures = [];
    int trendDays = 7;
@@ -18705,7 +18793,7 @@ index d3d623b..b61dea1 100644
  
    @override
    void initState() {
-@@ -145,8 +152,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -145,8 +153,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
      return Scaffold(
        backgroundColor: ref.watch(themeProvider).themeColor.bg2Color(),
        appBar: QlAppBar(
@@ -18716,7 +18804,7 @@ index d3d623b..b61dea1 100644
          backCall: () => Navigator.of(context).pop(),
          actions: [
            GestureDetector(
-@@ -167,9 +174,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -167,9 +175,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
            : RefreshIndicator(
                color: ref.watch(themeProvider).primaryColor,
                onRefresh: loadData,
@@ -18731,7 +18819,7 @@ index d3d623b..b61dea1 100644
                    _buildTodayCard(),
                    const SizedBox(height: 15),
                    _buildMetricRow(),
-@@ -180,7 +189,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -180,7 +190,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                      title: "耗时排行",
                      empty: "今日暂无执行记录",
                      data: topTime,
@@ -18740,7 +18828,7 @@ index d3d623b..b61dea1 100644
                    ),
                    const SizedBox(height: 15),
                    _buildRankCard(
-@@ -285,7 +294,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -285,7 +295,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                    ),
                    const SizedBox(height: 4),
                    Text(
@@ -18749,7 +18837,7 @@ index d3d623b..b61dea1 100644
                      style: const TextStyle(color: Colors.white70, fontSize: 12),
                    ),
                  ],
-@@ -835,4 +844,707 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -835,4 +845,697 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
        ),
      );
    }
@@ -18768,19 +18856,14 @@ index d3d623b..b61dea1 100644
 +    return "${n.toStringAsFixed(1)}%";
 +  }
 +
-+  Color get _cardColor =>
-+      ref.watch(themeProvider).themeColor.settingBordorColor();
 +  Color get _titleColor => ref.watch(themeProvider).themeColor.titleColor();
 +  Color get _descColor => ref.watch(themeProvider).themeColor.descColor();
 +
 +  Widget _officialCard(String title, Widget child, {Widget? trailing}) {
-+    return Container(
++    // 原生液态玻璃背景(UIGlassEffect), 内容叠上层
++    return GlassCard(
++      radius: 6,
 +      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-+      decoration: BoxDecoration(
-+        color: _cardColor,
-+        borderRadius: BorderRadius.circular(6),
-+        border: Border.all(color: _descColor.withValues(alpha: 0.18)),
-+      ),
 +      child: Column(
 +        crossAxisAlignment: CrossAxisAlignment.start,
 +        children: [
@@ -19004,14 +19087,9 @@ index d3d623b..b61dea1 100644
 +          crossAxisSpacing: 8,
 +          childAspectRatio: 0.92,
 +          children: metrics.map((m) {
-+            final Widget card = Container(
++            final Widget card = GlassCard(
++              radius: 6,
 +              padding: const EdgeInsets.all(8),
-+              decoration: BoxDecoration(
-+                color: _cardColor,
-+                borderRadius: BorderRadius.circular(6),
-+                border: Border.all(
-+                    color: _descColor.withValues(alpha: 0.18)),
-+              ),
 +              child: Column(
 +                crossAxisAlignment: CrossAxisAlignment.start,
 +                mainAxisAlignment: MainAxisAlignment.center,
@@ -21729,7 +21807,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..60ae1a5 100644
+index 358100b..e1b0aa1 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -21737,7 +21815,7 @@ index 358100b..60ae1a5 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.45+145
++version: 1.0.46+146
  
  environment:
    sdk: ^3.14.0
