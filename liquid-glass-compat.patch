@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..2438b8c 100644
+index 767b641..c379063 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..2438b8c 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 140;
++				CURRENT_PROJECT_VERSION = 141;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..2438b8c 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.40;
++				MARKETING_VERSION = 1.0.41;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..2438b8c 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 140;
++				CURRENT_PROJECT_VERSION = 141;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..2438b8c 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.40;
++				MARKETING_VERSION = 1.0.41;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..2438b8c 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 140;
++				CURRENT_PROJECT_VERSION = 141;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..2438b8c 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.40;
++				MARKETING_VERSION = 1.0.41;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -17619,10 +17619,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..68a459e
+index 0000000..4b1a224
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,235 @@
+@@ -0,0 +1,237 @@
 +import Flutter
 +import UIKit
 +
@@ -17731,6 +17731,8 @@ index 0000000..68a459e
 +      let appearance = UITabBarAppearance()
 +      appearance.configureWithDefaultBackground()
 +      appearance.backgroundEffect = UIBlurEffect(style: .systemMaterial)
++      appearance.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.72)
++      appearance.shadowColor = UIColor.separator
 +      tabBarController.tabBar.standardAppearance = appearance
 +      tabBarController.tabBar.scrollEdgeAppearance = appearance
 +    }
@@ -18085,17 +18087,18 @@ index ddf7ed6..49a0180 100644
  
    Future<HttpResponse<List<DependencyBean>>> dependencies(String type) async {
 diff --git a/lib/base/ql_app_bar.dart b/lib/base/ql_app_bar.dart
-index 3dabf26..491768d 100644
+index 3dabf26..18eb630 100644
 --- a/lib/base/ql_app_bar.dart
 +++ b/lib/base/ql_app_bar.dart
-@@ -1,3 +1,6 @@
+@@ -1,3 +1,7 @@
 +import 'dart:io';
 +import 'dart:ui';
++import 'package:flutter/services.dart';
 +
  import 'package:cupertino_ui/cupertino_ui.dart';
  import 'package:material_ui/material_ui.dart';
  import 'package:qinglong_app/base/sp_const.dart';
-@@ -34,6 +37,7 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -34,6 +38,7 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
        back = CupertinoButton(
          color: Colors.transparent,
          padding: EdgeInsets.zero,
@@ -18103,7 +18106,7 @@ index 3dabf26..491768d 100644
          onPressed: () {
            if (backCall != null) {
              backCall!();
-@@ -42,7 +46,7 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -42,7 +47,7 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
            }
          },
          child: Padding(
@@ -18112,7 +18115,7 @@ index 3dabf26..491768d 100644
            child: Center(
              child: Icon(
                CupertinoIcons.left_chevron,
-@@ -54,10 +58,19 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -54,10 +59,22 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
      }
  
      Widget appBar = AppBar(
@@ -18123,6 +18126,9 @@ index 3dabf26..491768d 100644
 +      shadowColor: Colors.transparent,
 +      elevation: 0,
 +      scrolledUnderElevation: 0,
++      systemOverlayStyle: Theme.of(context).brightness == Brightness.dark
++          ? SystemUiOverlayStyle.light
++          : SystemUiOverlayStyle.dark,
 +      leadingWidth: 60,
 +      leading: canBack ? _GlassCapsule(child: back) : null,
        automaticallyImplyLeading: canBack,
@@ -18134,7 +18140,7 @@ index 3dabf26..491768d 100644
            if (!canClick2Vip) return;
  
            if (SpUtil.getBool(spSingleInstance, defValue: false)) {
-@@ -72,25 +85,109 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -72,25 +89,109 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
              ),
            );
          },
@@ -20900,7 +20906,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..a23c95a 100644
+index 358100b..69207bc 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -20908,7 +20914,7 @@ index 358100b..a23c95a 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.40+140
++version: 1.0.41+141
  
  environment:
    sdk: ^3.14.0
