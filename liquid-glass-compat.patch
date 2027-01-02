@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..b8bc4ef 100644
+index 767b641..d20fd30 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..b8bc4ef 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 149;
++				CURRENT_PROJECT_VERSION = 150;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..b8bc4ef 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.49;
++				MARKETING_VERSION = 1.0.50;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..b8bc4ef 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 149;
++				CURRENT_PROJECT_VERSION = 150;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..b8bc4ef 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.49;
++				MARKETING_VERSION = 1.0.50;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..b8bc4ef 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 149;
++				CURRENT_PROJECT_VERSION = 150;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..b8bc4ef 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.49;
++				MARKETING_VERSION = 1.0.50;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -18757,7 +18757,7 @@ index a0dbe05..d9a8dfe 100644
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
 diff --git a/lib/module/dashboard/dashboard_page.dart b/lib/module/dashboard/dashboard_page.dart
-index d3d623b..a7742bb 100644
+index d3d623b..18dad9a 100644
 --- a/lib/module/dashboard/dashboard_page.dart
 +++ b/lib/module/dashboard/dashboard_page.dart
 @@ -1,4 +1,6 @@
@@ -18843,7 +18843,7 @@ index d3d623b..a7742bb 100644
                      style: const TextStyle(color: Colors.white70, fontSize: 12),
                    ),
                  ],
-@@ -835,4 +845,706 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -835,4 +845,735 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
        ),
      );
    }
@@ -18865,10 +18865,29 @@ index d3d623b..a7742bb 100644
 +  Color get _titleColor => ref.watch(themeProvider).themeColor.titleColor();
 +  Color get _descColor => ref.watch(themeProvider).themeColor.descColor();
 +
++  // 整页一块原生玻璃打底, 卡片只用半透明底色区分(减少 platform view, 滚动流畅)
++  Widget _translucentCard({required Widget child, EdgeInsetsGeometry padding = EdgeInsets.zero}) {
++    final bool dark = Theme.of(context).brightness == Brightness.dark;
++    return Container(
++      padding: padding,
++      decoration: BoxDecoration(
++        color: dark
++            ? Colors.white.withValues(alpha: 0.10)
++            : Colors.white.withValues(alpha: 0.45),
++        borderRadius: BorderRadius.circular(14),
++        border: Border.all(
++          color: dark
++              ? Colors.white.withValues(alpha: 0.10)
++              : Colors.black.withValues(alpha: 0.06),
++          width: 0.5,
++        ),
++      ),
++      child: child,
++    );
++  }
++
 +  Widget _officialCard(String title, Widget child, {Widget? trailing}) {
-+    // 原生液态玻璃背景(UIGlassEffect), 内容叠上层
-+    return GlassCard(
-+      radius: 14,
++    return _translucentCard(
 +      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
 +      child: Column(
 +        crossAxisAlignment: CrossAxisAlignment.start,
@@ -19091,10 +19110,18 @@ index d3d623b..a7742bb 100644
 +        _titleColor],
 +      ["已禁用", "${total - enabled}", CupertinoIcons.nosign, _titleColor],
 +    ];
-+    return ListView(
++    return Stack(
++      children: [
++        // 整页一块原生液态玻璃(仅1个 platform view), 内容滚动在其上
++        const Positioned.fill(
++          child: GlassCard(radius: 0, child: SizedBox.expand()),
++        ),
++        ListView(
 +      padding: const EdgeInsets.fromLTRB(12, 12, 12, 40),
 +      children: [
-+        GridView.count(
++        SizedBox(
++          height: 152, // 72*2+8, 收紧网格高度无空白
++          child: GridView.count(
 +          crossAxisCount: 4,
 +          shrinkWrap: true,
 +          physics: const NeverScrollableScrollPhysics(),
@@ -19102,8 +19129,7 @@ index d3d623b..a7742bb 100644
 +          crossAxisSpacing: 8,
 +          mainAxisExtent: 72,
 +          children: metrics.map((m) {
-+            final Widget cell = GlassCard(
-+              radius: 14,
++            final Widget cell = _translucentCard(
 +              padding: const EdgeInsets.all(8),
 +              child: Column(
 +                crossAxisAlignment: CrossAxisAlignment.start,
@@ -19145,6 +19171,7 @@ index d3d623b..a7742bb 100644
 +            }
 +            return cell;
 +          }).toList(),
++          ),
 +        ),
 +        const SizedBox(height: 10),
 +        _officialCard(
@@ -19300,6 +19327,8 @@ index d3d623b..a7742bb 100644
 +        _buildOfficialRuntime(),
 +        const SizedBox(height: 10),
 +        _buildOfficialSystem(),
++      ],
++        ),
 +      ],
 +    );
 +  }
@@ -21822,7 +21851,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..a153eb6 100644
+index 358100b..f3f73bf 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -21830,7 +21859,7 @@ index 358100b..a153eb6 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.49+149
++version: 1.0.50+150
  
  environment:
    sdk: ^3.14.0
