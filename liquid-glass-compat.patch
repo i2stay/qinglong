@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..f63e202 100644
+index 767b641..cc3784d 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..f63e202 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 153;
++				CURRENT_PROJECT_VERSION = 154;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..f63e202 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.53;
++				MARKETING_VERSION = 1.0.54;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..f63e202 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 153;
++				CURRENT_PROJECT_VERSION = 154;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..f63e202 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.53;
++				MARKETING_VERSION = 1.0.54;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..f63e202 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 153;
++				CURRENT_PROJECT_VERSION = 154;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..f63e202 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.53;
++				MARKETING_VERSION = 1.0.54;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -18607,19 +18607,15 @@ index 5b0526b..97e7097 100644
        suffix: GestureDetector(
 diff --git a/lib/base/ui/whole_page_glass.dart b/lib/base/ui/whole_page_glass.dart
 new file mode 100644
-index 0000000..dc24f8d
+index 0000000..f2990d5
 --- /dev/null
 +++ b/lib/base/ui/whole_page_glass.dart
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,44 @@
 +import 'package:material_ui/material_ui.dart';
-+import 'package:qinglong_app/base/sp_const.dart';
-+import 'package:qinglong_app/utils/sp_utils.dart';
 +
-+/// 整页玻璃开关（我的-系统设置，默认关）。
-+/// 打开后五个底部 tab 页背景纯黑/纯白（照 LCSign，顶栏透明、内容从
-+/// 玻璃按钮下穿过），卡片/列表行改半透明底色+细描边；关掉恢复原样。
-+bool wholePageGlassOn() =>
-+    SpUtil.getBool(spWholePageGlass, defValue: false);
++/// 整页玻璃已去掉（用户指令）：五页恢复原样黑/白底。
++/// 仅仪表盘官方布局保留黑底+半透明卡+顶栏透明，不走此开关。
++bool wholePageGlassOn() => false;
 +
 +/// 开关变化通知：Home 监听后重建 IndexedStack，五页即时生效不用重启。
 +final ValueNotifier<bool> wholePageGlassNotifier =
@@ -18658,7 +18654,7 @@ index 0000000..dc24f8d
 +/// 玻璃页滚动内容顶部留白：状态栏 + 顶栏高度，
 +/// 让内容初始在顶栏下方、滑动时能穿到顶栏下面。
 +double glassTopInset(BuildContext context) =>
-+    MediaQuery.of(context).padding.top + kToolbarHeight;
++    MediaQuery.of(context).viewPadding.top + kToolbarHeight;
 diff --git a/lib/module/code_editor/codemirror/io.dart b/lib/module/code_editor/codemirror/io.dart
 index a0dbe05..d9a8dfe 100644
 --- a/lib/module/code_editor/codemirror/io.dart
@@ -18932,7 +18928,7 @@ index b654529..27b1337 100644
      );
    }
 diff --git a/lib/module/dashboard/dashboard_page.dart b/lib/module/dashboard/dashboard_page.dart
-index d3d623b..e1c8ca1 100644
+index d3d623b..f9f70f2 100644
 --- a/lib/module/dashboard/dashboard_page.dart
 +++ b/lib/module/dashboard/dashboard_page.dart
 @@ -1,4 +1,6 @@
@@ -18978,8 +18974,8 @@ index d3d623b..e1c8ca1 100644
  
    @override
    Widget build(BuildContext context) {
-+    // 官方仪表盘自带整页玻璃; 整页玻璃开关开时五页统一。玻璃铺满全屏含顶栏区
-+    final bool glass = wholePageGlassOn() ||
++    // 仅官方仪表盘: 黑底+半透明卡+顶栏透明, 内容从玻璃按钮下穿过
++    final bool glass =
 +        SpUtil.getBool(spOfficialDashboard, defValue: false);
      return Scaffold(
 -      backgroundColor: ref.watch(themeProvider).themeColor.bg2Color(),
@@ -19353,7 +19349,7 @@ index d3d623b..e1c8ca1 100644
 +      ["已禁用", "${total - enabled}", CupertinoIcons.nosign, _titleColor],
 +    ];
 +    return ListView(
-+      padding: EdgeInsets.fromLTRB(12, 12 + glassTopInset(context), 12, 40),
++      padding: EdgeInsets.fromLTRB(12, 12 + glassTopInset(context), 12, 120),
 +      children: [
 +        SizedBox(
 +          height: 152, // 72*2+8, 收紧网格高度无空白
@@ -21386,18 +21382,10 @@ index 7d9207e..23ec7a0 100644
 +  }
 +}
 diff --git a/lib/module/setting_page.dart b/lib/module/setting_page.dart
-index 5eb89d8..1dd2878 100644
+index 5eb89d8..11373a1 100644
 --- a/lib/module/setting_page.dart
 +++ b/lib/module/setting_page.dart
-@@ -9,6 +9,7 @@ import 'package:qinglong_app/base/single_account_page.dart';
- import 'package:qinglong_app/base/sp_const.dart';
- import 'package:qinglong_app/base/theme.dart';
- import 'package:qinglong_app/base/ui/button.dart';
-+import 'package:qinglong_app/base/ui/whole_page_glass.dart';
- import 'package:qinglong_app/main.dart';
- import 'package:qinglong_app/module/home/home_page.dart';
- import 'package:qinglong_app/module/home/system_bean.dart';
-@@ -211,6 +212,313 @@ class _SettingPageState extends ConsumerState<SettingPage> {
+@@ -211,6 +211,263 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                            ),
                          ),
                          const Divider(indent: 55, height: 1),
@@ -21540,56 +21528,6 @@ index 5eb89d8..1dd2878 100644
 +                                      spOfficialDashboard,
 +                                      open,
 +                                    );
-+                                    setState(() {});
-+                                  },
-+                                ),
-+                              ),
-+                            ],
-+                          ),
-+                        ),
-+                        const Divider(indent: 55, height: 1),
-+                        Padding(
-+                          padding: const EdgeInsets.symmetric(
-+                            vertical: 3,
-+                            horizontal: 15,
-+                          ),
-+                          child: Row(
-+                            crossAxisAlignment: CrossAxisAlignment.center,
-+                            mainAxisAlignment: MainAxisAlignment.center,
-+                            children: [
-+                              Icon(
-+                                CupertinoIcons.sparkles,
-+                                color: ref.watch(themeProvider).primaryColor,
-+                                size: 20,
-+                              ),
-+                              const SizedBox(width: 15),
-+                              Text(
-+                                "整页玻璃",
-+                                style: TextStyle(
-+                                  color: ref
-+                                      .watch(themeProvider)
-+                                      .themeColor
-+                                      .titleColor(),
-+                                  fontSize: 16,
-+                                ),
-+                              ),
-+                              const Spacer(),
-+                              Transform.scale(
-+                                scale: 0.9,
-+                                child: CupertinoSwitch(
-+                                  activeTrackColor: ref
-+                                      .watch(themeProvider)
-+                                      .primaryColor,
-+                                  value: SpUtil.getBool(
-+                                    spWholePageGlass,
-+                                    defValue: false,
-+                                  ),
-+                                  onChanged: (open) async {
-+                                    await SpUtil.putBool(
-+                                      spWholePageGlass,
-+                                      open,
-+                                    );
-+                                    wholePageGlassNotifier.value = open;
 +                                    setState(() {});
 +                                  },
 +                                ),
@@ -22511,7 +22449,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..bdde963 100644
+index 358100b..981a22f 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -22519,7 +22457,7 @@ index 358100b..bdde963 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.53+153
++version: 1.0.54+154
  
  environment:
    sdk: ^3.14.0
