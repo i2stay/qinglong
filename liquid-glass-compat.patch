@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..b9d784a 100644
+index 767b641..3c53d2b 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..b9d784a 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 161;
++				CURRENT_PROJECT_VERSION = 162;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..b9d784a 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.61;
++				MARKETING_VERSION = 1.0.62;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..b9d784a 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 161;
++				CURRENT_PROJECT_VERSION = 162;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..b9d784a 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.61;
++				MARKETING_VERSION = 1.0.62;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..b9d784a 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 161;
++				CURRENT_PROJECT_VERSION = 162;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..b9d784a 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.61;
++				MARKETING_VERSION = 1.0.62;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -19976,7 +19976,7 @@ index d3d623b..f9f70f2 100644
 +      old.percent != percent || old.trackColor != trackColor;
  }
 diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
-index 98443ee..a8c36c1 100644
+index 98443ee..d26018e 100644
 --- a/lib/module/env/env_page.dart
 +++ b/lib/module/env/env_page.dart
 @@ -12,9 +12,12 @@ import 'package:qinglong_app/base/base_state_widget.dart';
@@ -20237,7 +20237,7 @@ index 98443ee..a8c36c1 100644
 -        top: kToolbarHeight,
 +        // header spacer（顶栏+搜索框55）+筛选标签头已把 body
 +        // 推到搜索框/标签下方（标签隐藏时头高0），内层只留间距8
-+        top: 8,
++        top: searchCellHeight + 8,
        ),
        shrinkWrap: true,
        physics: const NeverScrollableScrollPhysics(),
@@ -20251,7 +20251,7 @@ index 98443ee..a8c36c1 100644
 -        top: kToolbarHeight,
 +        // header spacer（顶栏+搜索框55）+筛选标签头已把 body
 +        // 推到搜索框/标签下方（标签隐藏时头高0），内层只留间距8
-+        top: 8,
++        top: searchCellHeight + 8,
        ),
        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
        onReorderItem: (int oldIndex, int newIndex) {
@@ -22142,7 +22142,7 @@ index 6b69090..a1d0d28 100644
      Navigator.of(context).push(
        CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..8a1c324 100644
+index 7cae916..cb4b105 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -16,6 +16,7 @@ import 'package:qinglong_app/base/theme.dart';
@@ -22338,7 +22338,7 @@ index 7cae916..8a1c324 100644
 +            // header spacer（顶栏+搜索框55）+筛选标签头已把 body
 +            // 推到搜索框/标签下方（标签隐藏时头高0），内层只留间距8，
 +            // 再加顶栏+55 会与 spacer 重复出一截空白
-+            top: widget.onlyShowPullRepo ? 0 : 8,
++            top: widget.onlyShowPullRepo ? 0 : 63,
 +            bottom: kBottomNavigationBarHeight + 50,
 +          ),
 +          sliver: SliverList.separated(
@@ -22783,7 +22783,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..7d3a087 100644
+index 358100b..471eab8 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -22791,7 +22791,7 @@ index 358100b..7d3a087 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.61+161
++version: 1.0.62+162
  
  environment:
    sdk: ^3.14.0
