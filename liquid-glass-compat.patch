@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..78b7cc5 100644
+index 767b641..eafa468 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..78b7cc5 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 171;
++				CURRENT_PROJECT_VERSION = 172;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..78b7cc5 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.71;
++				MARKETING_VERSION = 1.0.72;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..78b7cc5 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 171;
++				CURRENT_PROJECT_VERSION = 172;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..78b7cc5 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.71;
++				MARKETING_VERSION = 1.0.72;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..78b7cc5 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 171;
++				CURRENT_PROJECT_VERSION = 172;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..78b7cc5 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.71;
++				MARKETING_VERSION = 1.0.72;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -17623,10 +17623,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..d598c53
+index 0000000..7eedc13
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,430 @@
+@@ -0,0 +1,440 @@
 +import Flutter
 +import UIKit
 +
@@ -17748,12 +17748,17 @@ index 0000000..d598c53
 +    host.backgroundColor = .clear
 +    host.translatesAutoresizingMaskIntoConstraints = false
 +    container.addSubview(host)
++    // 缩小到搜索框大小: host 按原始尺寸布局后整体缩放 0.72 居中,
++    // 视觉高约 62, 点按区域随 transform 同步缩放, 透镜不裁
++    let scale: CGFloat = 0.72
 +    NSLayoutConstraint.activate([
-+      host.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-+      host.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-+      host.topAnchor.constraint(equalTo: container.topAnchor),
-+      host.bottomAnchor.constraint(equalTo: container.bottomAnchor),
++      host.centerXAnchor.constraint(equalTo: container.centerXAnchor),
++      host.centerYAnchor.constraint(equalTo: container.centerYAnchor),
++      host.widthAnchor.constraint(
++        equalTo: container.widthAnchor, multiplier: 1 / scale),
++      host.heightAnchor.constraint(equalToConstant: 62 / scale),
 +    ])
++    host.transform = CGAffineTransform(scaleX: scale, y: scale)
 +
 +    // 长按「我的」切换账号（原有行为）
 +    let longPress = UILongPressGestureRecognizer(
@@ -17980,12 +17985,17 @@ index 0000000..d598c53
 +    host.backgroundColor = .clear
 +    host.translatesAutoresizingMaskIntoConstraints = false
 +    container.addSubview(host)
++    // 缩小到搜索框大小: host 按原始尺寸布局后整体缩放 0.72 居中,
++    // 视觉高约 62, 点按区域随 transform 同步缩放, 透镜不裁
++    let scale: CGFloat = 0.72
 +    NSLayoutConstraint.activate([
-+      host.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-+      host.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-+      host.topAnchor.constraint(equalTo: container.topAnchor),
-+      host.bottomAnchor.constraint(equalTo: container.bottomAnchor),
++      host.centerXAnchor.constraint(equalTo: container.centerXAnchor),
++      host.centerYAnchor.constraint(equalTo: container.centerYAnchor),
++      host.widthAnchor.constraint(
++        equalTo: container.widthAnchor, multiplier: 1 / scale),
++      host.heightAnchor.constraint(equalToConstant: 62 / scale),
 +    ])
++    host.transform = CGAffineTransform(scaleX: scale, y: scale)
 +    // tabBar 置顶, placeholder 内容视图不挡点按
 +    host.bringSubviewToFront(bar)
 +
@@ -18656,7 +18666,7 @@ index 0000000..03c20bd
 +}
 diff --git a/lib/base/ui/glass_segmented.dart b/lib/base/ui/glass_segmented.dart
 new file mode 100644
-index 0000000..a11775a
+index 0000000..6b9f57f
 --- /dev/null
 +++ b/lib/base/ui/glass_segmented.dart
 @@ -0,0 +1,203 @@
@@ -18748,9 +18758,9 @@ index 0000000..a11775a
 +  @override
 +  Widget build(BuildContext context) {
 +    final bool dark = Theme.of(context).brightness == Brightness.dark;
-+    // iOS 与底部导航同高 88，系统悬浮栏自己内缩；非 iOS 分段居中
++    // iOS 与底部导航缩放后高 62，系统悬浮栏自己内缩；非 iOS 分段居中
 +    return SizedBox(
-+      height: 88,
++      height: 62,
 +      child: IgnorePointer(
 +        ignoring: widget.editMode,
 +        child: GlassSegmented._isIOS
@@ -20347,7 +20357,7 @@ index d3d623b..3f6980d 100644
 +      old.percent != percent || old.trackColor != trackColor;
  }
 diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
-index 98443ee..e756e7f 100644
+index 98443ee..6f0c41f 100644
 --- a/lib/module/env/env_page.dart
 +++ b/lib/module/env/env_page.dart
 @@ -1,6 +1,5 @@
@@ -20680,11 +20690,11 @@ index 98443ee..e756e7f 100644
  
    @override
 -  double get maxExtent => 55;
-+  double get maxExtent => visible ? 88 : 0;
++  double get maxExtent => visible ? 62 : 0;
  
    @override
 -  double get minExtent => 55;
-+  double get minExtent => visible ? 88 : 0;
++  double get minExtent => visible ? 62 : 0;
  }
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
 index 8a343c9..45ca136 100644
@@ -22512,7 +22522,7 @@ index 6b69090..a1d0d28 100644
      Navigator.of(context).push(
        CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..c8bbb91 100644
+index 7cae916..42eef47 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -1,6 +1,5 @@
@@ -23122,11 +23132,11 @@ index 7cae916..c8bbb91 100644
  
    @override
 -  double get maxExtent => 55;
-+  double get maxExtent => visible ? 88 : 0;
++  double get maxExtent => visible ? 62 : 0;
  
    @override
 -  double get minExtent => 55;
-+  double get minExtent => visible ? 88 : 0;
++  double get minExtent => visible ? 62 : 0;
  }
  
  class EditModeButton extends ConsumerWidget {
@@ -23157,7 +23167,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..92f97d3 100644
+index 358100b..c01da74 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -23165,13 +23175,13 @@ index 358100b..92f97d3 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.71+171
++version: 1.0.72+172
  
  environment:
    sdk: ^3.14.0
 diff --git a/test/search_header_geometry_test.dart b/test/search_header_geometry_test.dart
 new file mode 100644
-index 0000000..f6579b5
+index 0000000..af1e177
 --- /dev/null
 +++ b/test/search_header_geometry_test.dart
 @@ -0,0 +1,100 @@
@@ -23179,14 +23189,14 @@ index 0000000..f6579b5
 +import 'package:flutter_test/flutter_test.dart';
 +
 +/// 复刻任务/环境页简化后结构验证几何：
-+/// NestedScrollView header = 顶栏 spacer + 搜索55 + 标签88/0（正常占位，
++/// NestedScrollView header = 顶栏 spacer + 搜索55 + 标签62/0（正常占位，
 +/// 无 overlay），body TabBarView 内层列表 padding top 8。
-+/// 期望第一条 top = 顶栏 + 搜索55 + 标签88/0 + 8（显示/隐藏都成立），
++/// 期望第一条 top = 顶栏 + 搜索55 + 标签62/0 + 8（显示/隐藏都成立），
 +/// 且任务 CustomScrollView / 环境 ReorderableListView / ListView 三种内层一致。
 +void main() {
 +  const double topInset = 100; // 状态栏+顶栏
 +  const double searchH = 55;
-+  const double tabH = 88;
++  const double tabH = 62;
 +
 +  Widget firstItem(int i) => SizedBox(
 +    key: i == 0 ? const Key('first') : null,
