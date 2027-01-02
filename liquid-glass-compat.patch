@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..a2ad837 100644
+index 767b641..921997e 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..a2ad837 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 137;
++				CURRENT_PROJECT_VERSION = 138;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..a2ad837 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.37;
++				MARKETING_VERSION = 1.0.38;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..a2ad837 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 137;
++				CURRENT_PROJECT_VERSION = 138;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..a2ad837 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.37;
++				MARKETING_VERSION = 1.0.38;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..a2ad837 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 137;
++				CURRENT_PROJECT_VERSION = 138;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..a2ad837 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.37;
++				MARKETING_VERSION = 1.0.38;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -294,10 +294,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..b197637
+index 0000000..731aadf
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,211 @@
+@@ -0,0 +1,224 @@
 +import Flutter
 +import UIKit
 +
@@ -329,6 +329,19 @@ index 0000000..b197637
 +  func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol {
 +    return FlutterStandardMessageCodec.sharedInstance()
 +  }
++}
++
++
++// 官方网页端环境变量图标 ql-icon-env (whyour/qinglong iconfont), 非自绘
++private let qlEnvIconBase64 = "iVBORw0KGgoAAAANSUhEUgAAAEsAAABLCAYAAAA4TnrqAAAABmJLR0QA/wD/AP+gvaeTAAAFMElEQVR4nO2cWahVVRjHf+ukkWaDktpEOKDkQCJRpIQJCVYQFUUU+BINGBmFPVRCLz2IkYEZETRgvWVFE0llUFCJpWZhUpENimRZNGjmrL8e9rl2uHfve84+Z929j7F/cB/uXt/+1vf9WfNe90JFRUVFRUVFRcVAEBp/UQcBNwPXAhOAk8sIqmQOANuBt4FnQwh7egqOiaWOBV4HLig8vO5lB3BDCGEt1MVShwPrgfElBtat7AIuCiFsqdUfPEglVBanAYsBglojaW6jGwwOAHcB24qPrXQCcDdwdcOzfcDpqOfYl9XlxNkdqNNTNBlZA05PsT9YdIBdRlr+tRq9lg8VmVhrblPRw6DYDtXJwDxgHPAT8HII4ZPY9ZSCOjVlMHurTV8L1MMp/h6LHfdAok5JyWFUtG6oXgYsB05IKV6o3hKrrrKIOWbdS/+TxcKIdZVCTLGmNimfrKa1uuOGmGLtaVK+N4RwJGJ9hRNTrHc6LO96Yoq1FNiaUbYLWBSxrlKIJlYI4XdgFvAuYEPROmBWCGFLrLrKIuqiNISwHbhCPRsYA/wcQvgxZh1lEn0FDxBC2EFy7NMWdbHHkxwbjQD+AHaSiP9dlCDzEwZErHZQJwJ3AnOBSf3Y/QK8X/95vd79iyHmdqfN+seqr6pHUuJoxl71WXVa5JjStjujSz11UOcDm4HraG+yGQLcCnyhfqBeHDO+3gxIN1RnAlcB55McUa8CVvYsStVAso9cELHa2cBadQWwKITwa0TfCTG7oTpH3ZDRZV5RB9ftHm3SvQ6pG9X31FXqG+pX6oEm7/Xwp3q3tndeZ0Y3jCKWOkJd2UISC9V7Msr2qM+ps9WhGfWcoE5S71fXqUeb1LdaHdU1Yqkz1O3NVKqzS93f69lh9QmTb5d5kzpPXWoidBY/qbNKF0u9Ud3XolBZiczIK1JKHCPVxerujHoOqYtMxspW/KUe/rUtlvqA6d3gqPqmepNJl5mprkix22yy+IyGOkp9MUMw1dfUIS34iSOWGtSnMoL5XL0w471HGuy+V8/sRJgmyV6r7siI8UM17fNf4/udi9WPUEfqYpzYTwAnqdtMxqxUQWOiDldfyBBsk/206o7Fqgv1ZIrtn+qcFhN4WL23ExHyos5XD6bE/YM6IeOdjsValmK3VZ2SI/BzLeFoWZ2l7kyJf6c6PcW+fbFM1jW92aieVVzKnWGyzNiYksdv6qRetu2Jpc6z76y33jbWRWWjDjXZDfRmuzqmwS6/WOrl9u3vn9pkNulm1MHqSyk5b7E+Q+cWy+To5LdezzeoI8pOuFNMtk0rUvL+0mTrlkusj0w2ro2sUU8tO9FYqDX1mZTc16qX5hGrNx+rp5SdYGxMlkPLU/LdlSZWq+dZ04BtalPD/wmpPahVsYZFDOS4pbrMloNKrBxUYuWgEisHlVg5qMTKQSVWDmrAcX0br0AO1khup1T0z98hhL9qIYQ/gE1lR9PlrIb/xqxlJQbS7RwBlsB/Yj0PvFJWNF2MwH0hhA1QFyuEIMkfki8hufVSAd8C14QQHu950Odztjqa5LrQWCDzO2CbTCS5ixWLz4CnI/oD2A18DWyqN6JyUO9o4aAxD2uKjL/oReklkf1NtMXLHjEoTCyTf7AxN7LbM0huFxZCkS3rNiDqrZk6Dw2Az/JQx6n/RB6vGrm9iDyKallXAqlXHyNx/QD6PkZRYjX787pO2T3A/otDHWbfj7ax2K9eWkQehU27JtcTryZZ7MZiL/BeCOGbiD4rKiq6l38BmNf/TSlUy/UAAAAASUVORK5CYII="
++private func tabImage(_ symbol: String) -> UIImage? {
++  if symbol == "ql-env",
++    let data = Data(base64Encoded: qlEnvIconBase64),
++    let img = UIImage(data: data, scale: 3)
++  {
++    return img.withRenderingMode(.alwaysTemplate)
++  }
++  return UIImage(systemName: symbol)
 +}
 +
 +final class LiquidGlassTabBarView: NSObject, FlutterPlatformView,
@@ -375,8 +388,8 @@ index 0000000..b197637
 +      let symbol = index < symbols.count ? symbols[index] : "circle"
 +      vc.tabBarItem = UITabBarItem(
 +        title: title,
-+        image: UIImage(systemName: symbol),
-+        selectedImage: UIImage(systemName: symbol)
++        image: tabImage(symbol),
++        selectedImage: tabImage(symbol)
 +      )
 +      return vc
 +    }
@@ -421,8 +434,8 @@ index 0000000..b197637
 +          let symbol = index < symbols.count ? symbols[index] : "circle"
 +          vc.tabBarItem = UITabBarItem(
 +            title: title,
-+            image: UIImage(systemName: symbol),
-+            selectedImage: UIImage(systemName: symbol)
++            image: tabImage(symbol),
++            selectedImage: tabImage(symbol)
 +          )
 +          return vc
 +        }
@@ -1405,7 +1418,7 @@ index 98443ee..2e51d88 100644
            ],
          ),
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
-index 8a343c9..ae8bf1c 100644
+index 8a343c9..28c1880 100644
 --- a/lib/module/home/home_page.dart
 +++ b/lib/module/home/home_page.dart
 @@ -11,8 +11,11 @@ import 'package:qinglong_app/base/single_account_page.dart';
@@ -1553,7 +1566,7 @@ index 8a343c9..ae8bf1c 100644
 +                            symbols: [
 +                              if (_showDashboard) 'chart.bar.fill',
 +                              'timer',
-+                              'key.fill',
++                              'ql-env',
 +                              'doc.text',
 +                              'person.crop.circle',
 +                            ],
@@ -3551,7 +3564,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..939a862 100644
+index 358100b..92b2ed9 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -3559,7 +3572,7 @@ index 358100b..939a862 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.37+137
++version: 1.0.38+138
  
  environment:
    sdk: ^3.14.0
