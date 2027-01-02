@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..da5e82d 100644
+index 767b641..7bfd3f5 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..da5e82d 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 142;
++				CURRENT_PROJECT_VERSION = 143;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..da5e82d 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.42;
++				MARKETING_VERSION = 1.0.43;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..da5e82d 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 142;
++				CURRENT_PROJECT_VERSION = 143;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..da5e82d 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.42;
++				MARKETING_VERSION = 1.0.43;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..da5e82d 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 142;
++				CURRENT_PROJECT_VERSION = 143;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..da5e82d 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.42;
++				MARKETING_VERSION = 1.0.43;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -18661,7 +18661,7 @@ index a0dbe05..d9a8dfe 100644
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
 diff --git a/lib/module/dashboard/dashboard_page.dart b/lib/module/dashboard/dashboard_page.dart
-index d3d623b..99be346 100644
+index d3d623b..7bc61df 100644
 --- a/lib/module/dashboard/dashboard_page.dart
 +++ b/lib/module/dashboard/dashboard_page.dart
 @@ -1,4 +1,5 @@
@@ -18670,19 +18670,20 @@ index d3d623b..99be346 100644
  
  import 'package:cupertino_ui/cupertino_ui.dart';
  import 'package:flutter_easyloading/flutter_easyloading.dart';
-@@ -7,9 +8,11 @@ import 'package:material_ui/material_ui.dart';
+@@ -7,9 +8,12 @@ import 'package:material_ui/material_ui.dart';
  import 'package:qinglong_app/base/http/api.dart';
  import 'package:qinglong_app/base/http/http.dart';
  import 'package:qinglong_app/base/ql_app_bar.dart';
 +import 'package:qinglong_app/base/sp_const.dart';
  import 'package:qinglong_app/base/single_account_page.dart';
  import 'package:qinglong_app/base/theme.dart';
++import 'package:qinglong_app/module/task/intime_log/intime_log_page.dart';
  import 'package:qinglong_app/utils/extension.dart';
 +import 'package:qinglong_app/utils/sp_utils.dart';
  
  import '../../main.dart';
  
-@@ -17,7 +20,8 @@ import '../../main.dart';
+@@ -17,7 +21,8 @@ import '../../main.dart';
  ///
  /// 展示今日成功/失败、近 7 天趋势、耗时榜与执行次数榜。
  class DashboardPage extends ConsumerStatefulWidget {
@@ -18692,7 +18693,15 @@ index d3d623b..99be346 100644
  
    @override
    ConsumerState<DashboardPage> createState() => _DashboardPageState();
-@@ -145,8 +149,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -36,6 +41,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+   List<Map<String, dynamic>> successes = [];
+   List<Map<String, dynamic>> failures = [];
+   int trendDays = 7;
++  int? _trendSel;
+ 
+   @override
+   void initState() {
+@@ -145,8 +151,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
      return Scaffold(
        backgroundColor: ref.watch(themeProvider).themeColor.bg2Color(),
        appBar: QlAppBar(
@@ -18703,7 +18712,7 @@ index d3d623b..99be346 100644
          backCall: () => Navigator.of(context).pop(),
          actions: [
            GestureDetector(
-@@ -167,9 +171,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -167,9 +173,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
            : RefreshIndicator(
                color: ref.watch(themeProvider).primaryColor,
                onRefresh: loadData,
@@ -18718,7 +18727,7 @@ index d3d623b..99be346 100644
                    _buildTodayCard(),
                    const SizedBox(height: 15),
                    _buildMetricRow(),
-@@ -180,7 +186,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -180,7 +188,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                      title: "耗时排行",
                      empty: "今日暂无执行记录",
                      data: topTime,
@@ -18727,7 +18736,7 @@ index d3d623b..99be346 100644
                    ),
                    const SizedBox(height: 15),
                    _buildRankCard(
-@@ -285,7 +291,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -285,7 +293,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                    ),
                    const SizedBox(height: 4),
                    Text(
@@ -18736,7 +18745,7 @@ index d3d623b..99be346 100644
                      style: const TextStyle(color: Colors.white70, fontSize: 12),
                    ),
                  ],
-@@ -835,4 +841,481 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -835,4 +843,683 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
        ),
      );
    }
@@ -18837,6 +18846,106 @@ index d3d623b..99be346 100644
 +    );
 +  }
 +
++
++  void _showResultSheet(bool isSuccess) {
++    final List<Map<String, dynamic>> data = isSuccess ? successes : failures;
++    showModalBottomSheet<void>(
++      context: context,
++      isScrollControlled: true,
++      backgroundColor: _cardColor,
++      shape: const RoundedRectangleBorder(
++        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
++      ),
++      builder: (sheetContext) {
++        return SafeArea(
++          child: ConstrainedBox(
++            constraints: BoxConstraints(
++                maxHeight: MediaQuery.of(sheetContext).size.height * 0.75),
++            child: Column(
++              mainAxisSize: MainAxisSize.min,
++              crossAxisAlignment: CrossAxisAlignment.start,
++              children: [
++                Padding(
++                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
++                  child: Text(isSuccess ? "今日成功" : "今日失败",
++                      style: TextStyle(
++                          fontSize: 16,
++                          fontWeight: FontWeight.w600,
++                          color: _titleColor)),
++                ),
++                Padding(
++                  padding: const EdgeInsets.symmetric(horizontal: 16),
++                  child: Row(children: [
++                    Expanded(flex: 3, child: Text("定时任务", style: TextStyle(fontSize: 11, color: _descColor))),
++                    Expanded(flex: 4, child: Text("命令", style: TextStyle(fontSize: 11, color: _descColor))),
++                    Expanded(child: Text(isSuccess ? "成功次数" : "失败次数", style: TextStyle(fontSize: 11, color: _descColor))),
++                    const SizedBox(width: 56, child: Text("日志", style: TextStyle(fontSize: 11, color: Colors.grey))),
++                  ]),
++                ),
++                const Divider(height: 16),
++                if (data.isEmpty)
++                  Padding(
++                    padding: const EdgeInsets.all(24),
++                    child: Text("暂无记录", style: TextStyle(color: _descColor)),
++                  )
++                else
++                  Flexible(
++                    child: ListView.separated(
++                      shrinkWrap: true,
++                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
++                      itemCount: data.length,
++                      separatorBuilder: (_, __) => const Divider(height: 1),
++                      itemBuilder: (_, i) {
++                        final e = data[i];
++                        final dynamic rawId =
++                            e["id"] ?? e["cronId"] ?? e["taskId"] ?? e["_id"];
++                        final int? id = rawId is num
++                            ? rawId.toInt()
++                            : int.tryParse("${rawId ?? ""}");
++                        return Padding(
++                          padding: const EdgeInsets.symmetric(vertical: 10),
++                          child: Row(children: [
++                            Expanded(flex: 3, child: Text("${e["name"] ?? "-"}", maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: _titleColor))),
++                            Expanded(flex: 4, child: Text("${e["command"] ?? "-"}", maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: _descColor))),
++                            Expanded(child: Text("${isSuccess ? (e["successCount"] ?? "-") : (e["failCount"] ?? "-")}", style: TextStyle(fontSize: 13, color: _titleColor))),
++                            SizedBox(
++                              width: 56,
++                              child: id == null
++                                  ? Text("-", style: TextStyle(color: _descColor))
++                                  : GestureDetector(
++                                      behavior: HitTestBehavior.opaque,
++                                      onTap: () {
++                                        Navigator.of(sheetContext).pop();
++                                        Navigator.of(context).push(
++                                          CupertinoPageRoute(
++                                            builder: (_) => InTimeLogPage(
++                                              "$id",
++                                              true,
++                                              "${e["name"] ?? ""}",
++                                              command: e["command"]?.toString(),
++                                            ),
++                                          ),
++                                        );
++                                      },
++                                      child: const Text("最新日志",
++                                          style: TextStyle(
++                                              fontSize: 12,
++                                              color: Color(0xff1677ff))),
++                                    ),
++                            ),
++                          ]),
++                        );
++                      },
++                    ),
++                  ),
++              ],
++            ),
++          ),
++        );
++      },
++    );
++  }
++
 +  Widget _buildOfficial() {
 +    final int total = _num("total").toInt();
 +    final int enabled = _num("enabled").toInt();
@@ -18867,7 +18976,7 @@ index d3d623b..99be346 100644
 +          crossAxisSpacing: 8,
 +          childAspectRatio: 0.92,
 +          children: metrics.map((m) {
-+            return Container(
++            final Widget card = Container(
 +              padding: const EdgeInsets.all(8),
 +              decoration: BoxDecoration(
 +                color: _cardColor,
@@ -18905,6 +19014,15 @@ index d3d623b..99be346 100644
 +                ],
 +              ),
 +            );
++            if (m[0] == "今日成功" || m[0] == "今日失败") {
++              final bool isSuccess = m[0] == "今日成功";
++              return GestureDetector(
++                behavior: HitTestBehavior.opaque,
++                onTap: () => _showResultSheet(isSuccess),
++                child: card,
++              );
++            }
++            return card;
 +          }).toList(),
 +        ),
 +        const SizedBox(height: 10),
@@ -18914,11 +19032,85 @@ index d3d623b..99be346 100644
 +              ? _emptyText()
 +              : Column(
 +                  children: [
-+                    SizedBox(
-+                      height: 150,
-+                      width: double.infinity,
-+                      child: CustomPaint(painter: _TrendPainter(trend)),
-+                    ),
++                    LayoutBuilder(builder: (context, constraints) {
++                      final double w = constraints.maxWidth;
++                      void pick(double dx) {
++                        if (trend.isEmpty) return;
++                        final int i = trend.length == 1
++                            ? 0
++                            : (dx / w * (trend.length - 1))
++                                .round()
++                                .clamp(0, trend.length - 1);
++                        setState(() => _trendSel = i);
++                      }
++                      final int? sel =
++                          (_trendSel != null && _trendSel! < trend.length)
++                              ? _trendSel
++                              : null;
++                      return GestureDetector(
++                        behavior: HitTestBehavior.opaque,
++                        onTapDown: (d) => pick(d.localPosition.dx),
++                        onHorizontalDragUpdate: (d) =>
++                            pick(d.localPosition.dx),
++                        child: SizedBox(
++                          height: 150,
++                          width: double.infinity,
++                          child: Stack(
++                            clipBehavior: Clip.none,
++                            children: [
++                              Positioned.fill(
++                                child: CustomPaint(
++                                    painter: _TrendPainter(trend, sel)),
++                              ),
++                              if (sel != null)
++                                Positioned(
++                                  left: (trend.length == 1
++                                          ? w / 2
++                                          : sel / (trend.length - 1) * w)
++                                      .clamp(0.0, w - 118),
++                                  top: 4,
++                                  child: Container(
++                                    width: 118,
++                                    padding: const EdgeInsets.all(8),
++                                    decoration: BoxDecoration(
++                                      color: const Color(0xff1f1f1f)
++                                          .withValues(alpha: 0.92),
++                                      borderRadius: BorderRadius.circular(6),
++                                    ),
++                                    child: Column(
++                                      crossAxisAlignment:
++                                          CrossAxisAlignment.start,
++                                      mainAxisSize: MainAxisSize.min,
++                                      children: [
++                                        Text("${trend[sel]["date"] ?? "-"}",
++                                            style: const TextStyle(
++                                                fontSize: 11,
++                                                color: Colors.white)),
++                                        const SizedBox(height: 4),
++                                        Text(
++                                            "总执行  ${trend[sel]["total"] ?? "-"}",
++                                            style: const TextStyle(
++                                                fontSize: 11,
++                                                color: Colors.white70)),
++                                        Text(
++                                            "成功  ${trend[sel]["success"] ?? "-"}",
++                                            style: const TextStyle(
++                                                fontSize: 11,
++                                                color: Colors.white70)),
++                                        Text(
++                                            "失败  ${trend[sel]["fail"] ?? "-"}",
++                                            style: const TextStyle(
++                                                fontSize: 11,
++                                                color: Colors.white70)),
++                                      ],
++                                    ),
++                                  ),
++                                ),
++                            ],
++                          ),
++                        ),
++                      );
++                    }),
 +                    const SizedBox(height: 6),
 +                    Row(
 +                      children: trend
@@ -19115,8 +19307,9 @@ index d3d623b..99be346 100644
 +}
 +
 +class _TrendPainter extends CustomPainter {
-+  _TrendPainter(this.data);
++  _TrendPainter(this.data, [this.selected]);
 +  final List<Map<String, dynamic>> data;
++  final int? selected;
 +
 +  @override
 +  void paint(Canvas canvas, Size size) {
@@ -19160,10 +19353,28 @@ index d3d623b..99be346 100644
 +        ..style = PaintingStyle.stroke
 +        ..strokeWidth = 2,
 +    );
++    if (selected != null && selected! >= 0 && selected! < pts.length) {
++      final Offset pt = pts[selected!];
++      canvas.drawLine(
++        Offset(pt.dx, 0),
++        Offset(pt.dx, size.height),
++        Paint()
++          ..color = Colors.white.withValues(alpha: 0.65)
++          ..strokeWidth = 1,
++      );
++      canvas.drawCircle(pt, 4, Paint()..color = Colors.white);
++      canvas.drawCircle(
++          pt,
++          4,
++          Paint()
++            ..color = blue
++            ..style = PaintingStyle.stroke
++            ..strokeWidth = 2);
++    }
 +  }
 +
 +  @override
-+  bool shouldRepaint(_TrendPainter old) => old.data != data;
++  bool shouldRepaint(_TrendPainter old) => old.data != data || old.selected != selected;
 +}
 +
 +class _GaugePainter extends CustomPainter {
@@ -21490,7 +21701,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..09aa5f2 100644
+index 358100b..3b699dc 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -21498,7 +21709,7 @@ index 358100b..09aa5f2 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.42+142
++version: 1.0.43+143
  
  environment:
    sdk: ^3.14.0
