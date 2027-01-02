@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..c379063 100644
+index 767b641..da5e82d 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..c379063 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 141;
++				CURRENT_PROJECT_VERSION = 142;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..c379063 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.41;
++				MARKETING_VERSION = 1.0.42;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..c379063 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 141;
++				CURRENT_PROJECT_VERSION = 142;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..c379063 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.41;
++				MARKETING_VERSION = 1.0.42;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..c379063 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 141;
++				CURRENT_PROJECT_VERSION = 142;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..c379063 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.41;
++				MARKETING_VERSION = 1.0.42;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -18288,15 +18288,16 @@ index 6019e6a..177e5fb 100644
                ? Routes.routeHomePage
                : Routes.routeLogin,
 diff --git a/lib/base/sp_const.dart b/lib/base/sp_const.dart
-index 46bd6f1..f7dbd04 100644
+index 46bd6f1..aa611a7 100644
 --- a/lib/base/sp_const.dart
 +++ b/lib/base/sp_const.dart
-@@ -26,3 +26,7 @@ String spTextScaleFactor = "spTextScaleFactor"; //字体缩放大小
+@@ -26,3 +26,8 @@ String spTextScaleFactor = "spTextScaleFactor"; //字体缩放大小
  String spLogAutoJump2Bottom = "spLogAutoJump2Bottom"; //任务日志自动滚动到底部
  String spAndroidKeyboardError = "spAndroidKeyboardError"; //android 键盘的bug
  String spSingleInstance = "spSingleInstance"; //启用单实体模式
 +String spShowTaskFilterTabs = "spShowTaskFilterTabs"; //定时任务页显示筛选标签
 +String spShowTaskMoreButton = "spShowTaskMoreButton"; //定时任务页显示更多操作按钮
++String spOfficialDashboard = "spOfficialDashboard"; //官方仪表盘布局
 +
 +String spCodeColorStyle = "spCodeColorStyle"; //代码颜色: original/web/native
 diff --git a/lib/base/ui/app_logo.dart b/lib/base/ui/app_logo.dart
@@ -18660,10 +18661,28 @@ index a0dbe05..d9a8dfe 100644
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
 diff --git a/lib/module/dashboard/dashboard_page.dart b/lib/module/dashboard/dashboard_page.dart
-index d3d623b..dc38c25 100644
+index d3d623b..99be346 100644
 --- a/lib/module/dashboard/dashboard_page.dart
 +++ b/lib/module/dashboard/dashboard_page.dart
-@@ -17,7 +17,8 @@ import '../../main.dart';
+@@ -1,4 +1,5 @@
+ import 'dart:convert';
++import 'dart:math' as math;
+ 
+ import 'package:cupertino_ui/cupertino_ui.dart';
+ import 'package:flutter_easyloading/flutter_easyloading.dart';
+@@ -7,9 +8,11 @@ import 'package:material_ui/material_ui.dart';
+ import 'package:qinglong_app/base/http/api.dart';
+ import 'package:qinglong_app/base/http/http.dart';
+ import 'package:qinglong_app/base/ql_app_bar.dart';
++import 'package:qinglong_app/base/sp_const.dart';
+ import 'package:qinglong_app/base/single_account_page.dart';
+ import 'package:qinglong_app/base/theme.dart';
+ import 'package:qinglong_app/utils/extension.dart';
++import 'package:qinglong_app/utils/sp_utils.dart';
+ 
+ import '../../main.dart';
+ 
+@@ -17,7 +20,8 @@ import '../../main.dart';
  ///
  /// 展示今日成功/失败、近 7 天趋势、耗时榜与执行次数榜。
  class DashboardPage extends ConsumerStatefulWidget {
@@ -18673,15 +18692,532 @@ index d3d623b..dc38c25 100644
  
    @override
    ConsumerState<DashboardPage> createState() => _DashboardPageState();
-@@ -146,7 +147,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -145,8 +149,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+     return Scaffold(
        backgroundColor: ref.watch(themeProvider).themeColor.bg2Color(),
        appBar: QlAppBar(
-         title: "运行概览",
+-        title: "运行概览",
 -        canBack: true,
++        title: "仪表盘",
 +        canBack: !widget.isTab,
          backCall: () => Navigator.of(context).pop(),
          actions: [
            GestureDetector(
+@@ -167,9 +171,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+           : RefreshIndicator(
+               color: ref.watch(themeProvider).primaryColor,
+               onRefresh: loadData,
+-              child: ListView(
+-                padding: const EdgeInsets.fromLTRB(15, 15, 15, 40),
+-                children: [
++              child: SpUtil.getBool(spOfficialDashboard, defValue: false)
++                  ? _buildOfficial()
++                  : ListView(
++                      padding: const EdgeInsets.fromLTRB(15, 15, 15, 40),
++                      children: [
+                   _buildTodayCard(),
+                   const SizedBox(height: 15),
+                   _buildMetricRow(),
+@@ -180,7 +186,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+                     title: "耗时排行",
+                     empty: "今日暂无执行记录",
+                     data: topTime,
+-                    trailingBuilder: (item) => "${item["avgTime"] ?? 0} 秒",
++                    trailingBuilder: (item) => _secText(item["avgTime"]),
+                   ),
+                   const SizedBox(height: 15),
+                   _buildRankCard(
+@@ -285,7 +291,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+                   ),
+                   const SizedBox(height: 4),
+                   Text(
+-                    "平均耗时 ${overview["avgTime"] ?? 0}s",
++                    "平均耗时 ${_secText(overview["avgTime"])}",
+                     style: const TextStyle(color: Colors.white70, fontSize: 12),
+                   ),
+                 ],
+@@ -835,4 +841,481 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+       ),
+     );
+   }
++
++  // ---------- 官方仪表盘（一比一仿制网页端，数据走已有接口） ----------
++
++  String _secText(dynamic ms) {
++    final num? v = ms is num ? ms : num.tryParse("${ms ?? ""}");
++    if (v == null) return "-";
++    return "${(v / 1000).toStringAsFixed(1)}s";
++  }
++
++  String _pctText(dynamic v) {
++    final num? n = v is num ? v : num.tryParse("${v ?? ""}");
++    if (n == null) return "-";
++    return "${n.toStringAsFixed(1)}%";
++  }
++
++  Color get _cardColor =>
++      ref.watch(themeProvider).themeColor.settingBordorColor();
++  Color get _titleColor => ref.watch(themeProvider).themeColor.titleColor();
++  Color get _descColor => ref.watch(themeProvider).themeColor.descColor();
++
++  Widget _officialCard(String title, Widget child, {Widget? trailing}) {
++    return Container(
++      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
++      decoration: BoxDecoration(
++        color: _cardColor,
++        borderRadius: BorderRadius.circular(6),
++        border: Border.all(color: _descColor.withValues(alpha: 0.18)),
++      ),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.start,
++        children: [
++          Row(
++            children: [
++              Text(
++                title,
++                style: TextStyle(
++                  fontSize: 13,
++                  fontWeight: FontWeight.w600,
++                  color: _titleColor,
++                ),
++              ),
++              const Spacer(),
++              ?trailing,
++            ],
++          ),
++          const SizedBox(height: 10),
++          child,
++        ],
++      ),
++    );
++  }
++
++  Widget _emptyText() => Padding(
++    padding: const EdgeInsets.symmetric(vertical: 18),
++    child: Center(
++      child: Text("暂无数据", style: TextStyle(fontSize: 12, color: _descColor)),
++    ),
++  );
++
++  Widget _table(List<String> head, List<List<String>> rows,
++      {List<int>? flex}) {
++    if (rows.isEmpty) return _emptyText();
++    final List<int> f = flex ?? List.filled(head.length, 1);
++    Widget line(List<String> cells, bool isHead) => Padding(
++      padding: const EdgeInsets.symmetric(vertical: 7),
++      child: Row(
++        children: [
++          for (int i = 0; i < cells.length; i++)
++            Expanded(
++              flex: f[i],
++              child: Text(
++                cells[i],
++                maxLines: 1,
++                overflow: TextOverflow.ellipsis,
++                textAlign: i == 0 ? TextAlign.left : TextAlign.right,
++                style: TextStyle(
++                  fontSize: 12,
++                  fontWeight: isHead ? FontWeight.w600 : FontWeight.normal,
++                  color: isHead ? _descColor : _titleColor,
++                ),
++              ),
++            ),
++        ],
++      ),
++    );
++    return Column(
++      children: [
++        line(head, true),
++        Divider(height: 1, color: _descColor.withValues(alpha: 0.18)),
++        for (final r in rows) ...[
++          line(r, false),
++          Divider(height: 1, color: _descColor.withValues(alpha: 0.1)),
++        ],
++      ],
++    );
++  }
++
++  Widget _buildOfficial() {
++    final int total = _num("total").toInt();
++    final int enabled = _num("enabled").toInt();
++    final List<List<dynamic>> metrics = [
++      ["总任务", "$total", CupertinoIcons.chart_bar, _titleColor],
++      ["已启用", "$enabled", CupertinoIcons.checkmark_circle,
++        const Color(0xff1677ff)],
++      ["今日执行", "${_num("todayRuns").toInt()}", CupertinoIcons.bolt,
++        const Color(0xff1677ff)],
++      ["成功率", _pctText(overview["successRate"]), null,
++        const Color(0xff52c41a)],
++      ["今日成功", "${_num("todaySuccess").toInt()}",
++        CupertinoIcons.checkmark_circle, const Color(0xff52c41a)],
++      ["今日失败", "${_num("todayFail").toInt()}",
++        CupertinoIcons.xmark_circle, const Color(0xffff4d4f)],
++      ["平均耗时", _secText(overview["avgTime"]), CupertinoIcons.clock,
++        _titleColor],
++      ["已禁用", "${total - enabled}", CupertinoIcons.nosign, _titleColor],
++    ];
++    return ListView(
++      padding: const EdgeInsets.fromLTRB(12, 12, 12, 40),
++      children: [
++        GridView.count(
++          crossAxisCount: 4,
++          shrinkWrap: true,
++          physics: const NeverScrollableScrollPhysics(),
++          mainAxisSpacing: 8,
++          crossAxisSpacing: 8,
++          childAspectRatio: 0.92,
++          children: metrics.map((m) {
++            return Container(
++              padding: const EdgeInsets.all(8),
++              decoration: BoxDecoration(
++                color: _cardColor,
++                borderRadius: BorderRadius.circular(6),
++                border: Border.all(
++                    color: _descColor.withValues(alpha: 0.18)),
++              ),
++              child: Column(
++                crossAxisAlignment: CrossAxisAlignment.start,
++                mainAxisAlignment: MainAxisAlignment.center,
++                children: [
++                  Text("${m[0]}",
++                      style: TextStyle(fontSize: 11, color: _descColor)),
++                  const SizedBox(height: 6),
++                  Row(
++                    children: [
++                      if (m[2] != null) ...[
++                        Icon(m[2] as IconData, size: 14, color: m[3] as Color),
++                        const SizedBox(width: 3),
++                      ],
++                      Expanded(
++                        child: Text(
++                          "${m[1]}",
++                          maxLines: 1,
++                          overflow: TextOverflow.ellipsis,
++                          style: TextStyle(
++                            fontSize: 15,
++                            fontWeight: FontWeight.w600,
++                            color: m[3] as Color,
++                          ),
++                        ),
++                      ),
++                    ],
++                  ),
++                ],
++              ),
++            );
++          }).toList(),
++        ),
++        const SizedBox(height: 10),
++        _officialCard(
++          "近 7 日趋势",
++          trend.isEmpty
++              ? _emptyText()
++              : Column(
++                  children: [
++                    SizedBox(
++                      height: 150,
++                      width: double.infinity,
++                      child: CustomPaint(painter: _TrendPainter(trend)),
++                    ),
++                    const SizedBox(height: 6),
++                    Row(
++                      children: trend
++                          .map((e) => Expanded(
++                                child: Text(
++                                  "${e["date"] ?? ""}",
++                                  textAlign: TextAlign.center,
++                                  style: TextStyle(
++                                      fontSize: 9, color: _descColor),
++                                ),
++                              ))
++                          .toList(),
++                    ),
++                  ],
++                ),
++        ),
++        const SizedBox(height: 10),
++        _officialCard(
++          "今日耗时 Top 5",
++          _table(
++            ["#  定时任务", "平均耗时", "最长单次"],
++            topTime
++                .map((e) => [
++                      "${e["rank"] ?? "-"}  ${e["name"] ?? "-"}",
++                      _secText(e["avgTime"]),
++                      _secText(e["maxTime"]),
++                    ])
++                .toList(),
++            flex: [3, 2, 2],
++          ),
++        ),
++        const SizedBox(height: 10),
++        _officialCard(
++          "今日执行次数 Top 5",
++          _table(
++            ["#  定时任务", "次数", "平均耗时", "成功率"],
++            topCount
++                .map((e) => [
++                      "${e["rank"] ?? "-"}  ${e["name"] ?? "-"}",
++                      "${e["runCount"] ?? "-"}",
++                      _secText(e["avgTime"]),
++                      _pctText(e["successRate"]),
++                    ])
++                .toList(),
++            flex: [3, 1, 2, 2],
++          ),
++        ),
++        const SizedBox(height: 10),
++        _officialCard(
++          "标签统计",
++          _table(
++            ["标签", "任务数", "今日执行", "成功率", "平均耗时"],
++            labels
++                .map((e) => [
++                      "${e["label"] ?? "未分类"}",
++                      "${e["taskCount"] ?? e["count"] ?? "-"}",
++                      "${e["todayRuns"] ?? "-"}",
++                      _pctText(e["successRate"]),
++                      _secText(e["avgTime"]),
++                    ])
++                .toList(),
++            flex: [2, 1, 1, 1, 2],
++          ),
++        ),
++        const SizedBox(height: 10),
++        _buildOfficialRuntime(),
++        const SizedBox(height: 10),
++        _buildOfficialSystem(),
++      ],
++    );
++  }
++
++  String _elapsedText(dynamic v) {
++    final num? n = v is num ? v : num.tryParse("${v ?? ""}");
++    if (n == null) return "-";
++    final int s = n.toInt();
++    if (s >= 3600) return "${s ~/ 3600}h ${(s % 3600) ~/ 60}m";
++    if (s >= 60) return "${s ~/ 60}m ${s % 60}s";
++    return "${s}s";
++  }
++
++  Widget _badge(String text, Color color) => Container(
++    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
++    decoration: BoxDecoration(
++      color: color.withValues(alpha: 0.15),
++      borderRadius: BorderRadius.circular(4),
++      border: Border.all(color: color.withValues(alpha: 0.6)),
++    ),
++    child: Text(text, style: TextStyle(fontSize: 11, color: color)),
++  );
++
++  Widget _buildOfficialRuntime() {
++    final List running =
++        runtime["running"] is List ? runtime["running"] as List : [];
++    return _officialCard(
++      "实时运行态",
++      _table(
++        ["定时任务", "PID", "已运行", "日志"],
++        running
++            .whereType<Map>()
++            .map((e) => [
++                  "${e["name"] ?? "-"}",
++                  "${e["pid"] ?? "-"}",
++                  _elapsedText(e["elapsed"]),
++                  e["logPath"] == null ? "-" : "查看",
++                ])
++            .toList(),
++        flex: [3, 2, 2, 1],
++      ),
++      trailing: Row(
++        mainAxisSize: MainAxisSize.min,
++        children: [
++          _badge("运行中 ${_intOf(runtime, "runningCount")}",
++              const Color(0xff1677ff)),
++          const SizedBox(width: 6),
++          _badge("排队中 ${_intOf(runtime, "queuedCount")}",
++              const Color(0xfffaad14)),
++        ],
++      ),
++    );
++  }
++
++  Widget _buildOfficialSystem() {
++    final num? mem = systemInfo["memUsagePercent"] is num
++        ? systemInfo["memUsagePercent"] as num
++        : num.tryParse("${systemInfo["memUsagePercent"] ?? ""}");
++    final num? heap = systemInfo["heapUsed"] is num
++        ? systemInfo["heapUsed"] as num
++        : num.tryParse("${systemInfo["heapUsed"] ?? ""}");
++    final List loadAvg =
++        systemInfo["loadAvg"] is List ? systemInfo["loadAvg"] as List : [];
++    final int up = systemInfo["uptime"] is num
++        ? (systemInfo["uptime"] as num).toInt()
++        : int.tryParse("${systemInfo["uptime"] ?? ""}") ?? 0;
++    final String upText =
++        up <= 0 ? "-" : "${up ~/ 3600}h ${(up % 3600) ~/ 60}m";
++    Widget info(String k, String v) => Padding(
++      padding: const EdgeInsets.only(bottom: 10),
++      child: Column(
++        crossAxisAlignment: CrossAxisAlignment.start,
++        children: [
++          Text(k, style: TextStyle(fontSize: 11, color: _descColor)),
++          const SizedBox(height: 2),
++          Text(v,
++              style: TextStyle(
++                  fontSize: 15,
++                  fontWeight: FontWeight.w600,
++                  color: _titleColor)),
++        ],
++      ),
++    );
++    return _officialCard(
++      "系统资源",
++      Row(
++        children: [
++          SizedBox(
++            width: 140,
++            height: 110,
++            child: CustomPaint(
++              painter: _GaugePainter(mem?.toDouble() ?? 0, _descColor),
++              child: Align(
++                alignment: Alignment.bottomCenter,
++                child: Text(
++                  mem == null ? "内存: -" : "内存: ${mem.toStringAsFixed(1)}%",
++                  style: TextStyle(
++                      fontSize: 12,
++                      fontWeight: FontWeight.w600,
++                      color: _titleColor),
++                ),
++              ),
++            ),
++          ),
++          const SizedBox(width: 16),
++          Expanded(
++            child: Column(
++              crossAxisAlignment: CrossAxisAlignment.start,
++              children: [
++                info("系统运行", upText),
++                info("堆内存",
++                    heap == null ? "-" : "${(heap / 1048576).round()} MB"),
++                Text(
++                  "负载 1m: ${loadAvg.isEmpty ? "-" : loadAvg.first} | "
++                  "CPU: ${systemInfo["cpus"] ?? "-"} 核心 | "
++                  "${systemInfo["platform"] ?? "-"}",
++                  style: TextStyle(fontSize: 11, color: _descColor),
++                ),
++              ],
++            ),
++          ),
++        ],
++      ),
++    );
++  }
++}
++
++class _TrendPainter extends CustomPainter {
++  _TrendPainter(this.data);
++  final List<Map<String, dynamic>> data;
++
++  @override
++  void paint(Canvas canvas, Size size) {
++    if (data.isEmpty) return;
++    double maxV = 1;
++    for (final e in data) {
++      final num v = e["total"] is num ? e["total"] as num : 0;
++      if (v > maxV) maxV = v.toDouble();
++    }
++    final double stepX =
++        data.length == 1 ? 0 : size.width / (data.length - 1);
++    final List<Offset> pts = [
++      for (int i = 0; i < data.length; i++)
++        Offset(
++          i * stepX,
++          size.height -
++              ((data[i]["total"] is num ? data[i]["total"] as num : 0) /
++                      maxV) *
++                  (size.height - 12) -
++              2,
++        ),
++    ];
++    const Color blue = Color(0xff1677ff);
++    final Path area = Path()..moveTo(pts.first.dx, size.height);
++    for (final p in pts) {
++      area.lineTo(p.dx, p.dy);
++    }
++    area
++      ..lineTo(pts.last.dx, size.height)
++      ..close();
++    canvas.drawPath(
++        area, Paint()..color = blue.withValues(alpha: 0.85));
++    final Path line = Path()..moveTo(pts.first.dx, pts.first.dy);
++    for (final p in pts.skip(1)) {
++      line.lineTo(p.dx, p.dy);
++    }
++    canvas.drawPath(
++      line,
++      Paint()
++        ..color = blue
++        ..style = PaintingStyle.stroke
++        ..strokeWidth = 2,
++    );
++  }
++
++  @override
++  bool shouldRepaint(_TrendPainter old) => old.data != data;
++}
++
++class _GaugePainter extends CustomPainter {
++  _GaugePainter(this.percent, this.trackColor);
++  final double percent;
++  final Color trackColor;
++
++  @override
++  void paint(Canvas canvas, Size size) {
++    final Offset center = Offset(size.width / 2, size.height - 28);
++    final double radius = math.min(size.width / 2, size.height - 28) - 8;
++    final Rect rect = Rect.fromCircle(center: center, radius: radius);
++    const double start = math.pi;
++    const double sweep = math.pi;
++    final Paint track = Paint()
++      ..style = PaintingStyle.stroke
++      ..strokeWidth = 9
++      ..strokeCap = StrokeCap.round
++      ..color = trackColor.withValues(alpha: 0.3);
++    canvas.drawArc(rect, start, sweep, false, track);
++    final double frac = (percent / 100).clamp(0.0, 1.0);
++    final Paint value = Paint()
++      ..style = PaintingStyle.stroke
++      ..strokeWidth = 9
++      ..strokeCap = StrokeCap.round
++      ..color = const Color(0xff52c41a);
++    canvas.drawArc(rect, start, sweep * frac, false, value);
++    final double angle = start + sweep * frac;
++    final Offset tip = Offset(
++      center.dx + math.cos(angle) * (radius - 16),
++      center.dy + math.sin(angle) * (radius - 16),
++    );
++    canvas.drawLine(
++      center,
++      tip,
++      Paint()
++        ..color = const Color(0xff52c41a)
++        ..strokeWidth = 2.5
++        ..strokeCap = StrokeCap.round,
++    );
++    canvas.drawCircle(
++      center,
++      5,
++      Paint()
++        ..style = PaintingStyle.stroke
++        ..strokeWidth = 2.5
++        ..color = const Color(0xff52c41a),
++    );
++  }
++
++  @override
++  bool shouldRepaint(_GaugePainter old) =>
++      old.percent != percent || old.trackColor != trackColor;
+ }
 diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
 index 98443ee..2e51d88 100644
 --- a/lib/module/env/env_page.dart
@@ -18760,7 +19296,7 @@ index 98443ee..2e51d88 100644
            ],
          ),
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
-index 8a343c9..28c1880 100644
+index 8a343c9..6e262e5 100644
 --- a/lib/module/home/home_page.dart
 +++ b/lib/module/home/home_page.dart
 @@ -11,8 +11,11 @@ import 'package:qinglong_app/base/single_account_page.dart';
@@ -19008,7 +19544,7 @@ index 8a343c9..28c1880 100644
 +        IndexBean(
 +          "assets/images/icon_cron.png",
 +          "assets/images/icon_cron_checked.png",
-+          "运行概览",
++          "仪表盘",
 +        ),
 +      );
 +    }
@@ -19068,7 +19604,7 @@ index 988fe73..f95c6b4 100644
            ),
            const SizedBox(width: 12),
 diff --git a/lib/module/others/other_page.dart b/lib/module/others/other_page.dart
-index 7d9207e..5548ea7 100644
+index 7d9207e..915370a 100644
 --- a/lib/module/others/other_page.dart
 +++ b/lib/module/others/other_page.dart
 @@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
@@ -19536,7 +20072,7 @@ index 7d9207e..5548ea7 100644
 +                  ],
 +                ]),
 +                _settingsSection("面板运维", [
-+                  _settingsRow(CupertinoIcons.chart_bar_alt_fill, "运行概览", () {
++                  _settingsRow(CupertinoIcons.chart_bar_alt_fill, "仪表盘", () {
 +                    checkVersion("/dashboard", 22200);
 +                  }),
 +                  _settingsRow(CupertinoIcons.bell, "通知日志", () {
@@ -19905,7 +20441,7 @@ index 7d9207e..5548ea7 100644
 +      "面板升级": "检查并升级青龙面板",
 +      "系统配置": "面板系统级配置项",
 +      "两步验证": "账号登录二次验证",
-+      "运行概览": "面板运行状态总览",
++      "仪表盘": "面板运行状态总览",
 +      "通知日志": "查看通知发送记录",
 +      "数据清理": "清理过期日志与数据",
 +      "IP黑名单": "管理被封禁的 IP",
@@ -20033,10 +20569,10 @@ index 7d9207e..5548ea7 100644
 +  }
 +}
 diff --git a/lib/module/setting_page.dart b/lib/module/setting_page.dart
-index 5eb89d8..2e5c11d 100644
+index 5eb89d8..4e33071 100644
 --- a/lib/module/setting_page.dart
 +++ b/lib/module/setting_page.dart
-@@ -211,6 +211,166 @@ class _SettingPageState extends ConsumerState<SettingPage> {
+@@ -211,6 +211,214 @@ class _SettingPageState extends ConsumerState<SettingPage> {
                            ),
                          ),
                          const Divider(indent: 55, height: 1),
@@ -20089,7 +20625,55 @@ index 5eb89d8..2e5c11d 100644
 +                          ),
 +                        ),
 +                        const Divider(indent: 55, height: 1),
-+                                                const Divider(indent: 55, height: 1),
++                        Padding(
++                          padding: const EdgeInsets.symmetric(
++                            vertical: 3,
++                            horizontal: 15,
++                          ),
++                          child: Row(
++                            crossAxisAlignment: CrossAxisAlignment.center,
++                            mainAxisAlignment: MainAxisAlignment.center,
++                            children: [
++                              Icon(
++                                CupertinoIcons.chart_bar_alt_fill,
++                                color: ref.watch(themeProvider).primaryColor,
++                                size: 20,
++                              ),
++                              const SizedBox(width: 15),
++                              Text(
++                                "官方仪表盘",
++                                style: TextStyle(
++                                  color: ref
++                                      .watch(themeProvider)
++                                      .themeColor
++                                      .titleColor(),
++                                  fontSize: 16,
++                                ),
++                              ),
++                              const Spacer(),
++                              Transform.scale(
++                                scale: 0.9,
++                                child: CupertinoSwitch(
++                                  activeTrackColor: ref
++                                      .watch(themeProvider)
++                                      .primaryColor,
++                                  value: SpUtil.getBool(
++                                    spOfficialDashboard,
++                                    defValue: false,
++                                  ),
++                                  onChanged: (open) async {
++                                    await SpUtil.putBool(
++                                      spOfficialDashboard,
++                                      open,
++                                    );
++                                    setState(() {});
++                                  },
++                                ),
++                              ),
++                            ],
++                          ),
++                        ),
++                        const Divider(indent: 55, height: 1),
 +                        Padding(
 +                          padding: const EdgeInsets.symmetric(
 +                            vertical: 8,
@@ -20906,7 +21490,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..69207bc 100644
+index 358100b..09aa5f2 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -20914,7 +21498,7 @@ index 358100b..69207bc 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.41+141
++version: 1.0.42+142
  
  environment:
    sdk: ^3.14.0
