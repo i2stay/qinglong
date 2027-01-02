@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..b95d776 100644
+index 767b641..adb7139 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..b95d776 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 181;
++				CURRENT_PROJECT_VERSION = 182;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..b95d776 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.81;
++				MARKETING_VERSION = 1.0.82;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..b95d776 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 181;
++				CURRENT_PROJECT_VERSION = 182;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..b95d776 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.81;
++				MARKETING_VERSION = 1.0.82;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..b95d776 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 181;
++				CURRENT_PROJECT_VERSION = 182;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..b95d776 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.81;
++				MARKETING_VERSION = 1.0.82;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -17623,10 +17623,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..0ca3bab
+index 0000000..59b7f5e
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,498 @@
+@@ -0,0 +1,501 @@
 +import Flutter
 +import UIKit
 +
@@ -18084,10 +18084,13 @@ index 0000000..0ca3bab
 +    // 3 段(环境)标题两侧加空格撑宽内在宽度, 三等分满长不变形、无占位;
 +    // iOS26 悬浮栏按内容定宽且忽略 itemWidth, 空格使每段变宽
 +    return titles.enumerated().map { index, rawTitle in
-+      let title = titles.count == 3
-+        ? String(repeating: " ", count: 9) + rawTitle
-+          + String(repeating: " ", count: 9)
-+        : rawTitle
++      // 每段总宽约 21 字: 环境 3 字标题 pad 9, 依赖 nodeJs/python3/linux
++      // 标题更长则少 pad, 三等分满长不溢出、字居中
++      let pad = titles.count == 3
++        ? max(0, (21 - rawTitle.count) / 2)
++        : 0
++      let title = String(repeating: " ", count: pad) + rawTitle
++        + String(repeating: " ", count: pad)
 +      let vc = UIViewController()
 +      vc.view.backgroundColor = .clear
 +      vc.view.isUserInteractionEnabled = false
@@ -19766,7 +19769,7 @@ index 0e14466..1639238 100644
                    title: getFileName(),
                    content: content,
 diff --git a/lib/module/appkey/appkey_page.dart b/lib/module/appkey/appkey_page.dart
-index 9f680b5..1bccea4 100644
+index 9f680b5..a57898c 100644
 --- a/lib/module/appkey/appkey_page.dart
 +++ b/lib/module/appkey/appkey_page.dart
 @@ -12,6 +12,7 @@ import 'package:qinglong_app/module/appkey/appkey_viewmodel.dart';
@@ -19795,7 +19798,23 @@ index 9f680b5..1bccea4 100644
        onRefresh: () async {
          return model.loadData(context, false);
        },
-@@ -215,7 +216,7 @@ class AppKeyItemCell extends StatelessWidget {
+@@ -179,12 +180,9 @@ class AppKeyPageState extends ConsumerState<AppKeyPage> {
+ 
+   Widget searchCell(WidgetRef context) {
+     return Container(
+-      color: ref.watch(themeProvider).themeColor.searchBgColor(),
+-      padding: const EdgeInsets.only(left: 15, right: 15),
+-      child: Padding(
+-        padding: const EdgeInsets.symmetric(vertical: 10),
+-        child: SearchCell(controller: searchText),
+-      ),
++      color: Colors.transparent,
++      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
++      child: SearchCell(controller: searchText, glass: true),
+     );
+   }
+ 
+@@ -215,7 +213,7 @@ class AppKeyItemCell extends StatelessWidget {
                onPressed: (_) {
                  Navigator.of(context)
                      .push(
@@ -19804,7 +19823,7 @@ index 9f680b5..1bccea4 100644
                          builder: (context) => AddAppKeyPage(bean: bean),
                        ),
                      )
-@@ -289,7 +290,7 @@ class AppKeyItemCell extends StatelessWidget {
+@@ -289,7 +287,7 @@ class AppKeyItemCell extends StatelessWidget {
                  child: InkWell(
                    onTap: () {
                      Navigator.of(context).push(
@@ -21787,9 +21806,22 @@ index 988fe73..f95c6b4 100644
            ),
            const SizedBox(width: 12),
 diff --git a/lib/module/others/dependencies/dependency_page.dart b/lib/module/others/dependencies/dependency_page.dart
-index 853a89b..b2eefe4 100644
+index 853a89b..da8c478 100644
 --- a/lib/module/others/dependencies/dependency_page.dart
 +++ b/lib/module/others/dependencies/dependency_page.dart
+@@ -1,4 +1,3 @@
+-import 'package:custom_sliding_segmented_control/custom_sliding_segmented_control.dart';
+ import 'package:cupertino_ui/cupertino_ui.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:flutter/services.dart';
+@@ -10,6 +9,7 @@ import 'package:qinglong_app/base/single_account_page.dart';
+ import 'package:qinglong_app/base/theme.dart';
+ import 'package:qinglong_app/base/ui/enable_widget.dart';
+ import 'package:qinglong_app/base/ui/running_widget.dart';
++import 'package:qinglong_app/base/ui/glass_segmented.dart';
+ import 'package:qinglong_app/base/ui/search_cell.dart';
+ import 'package:qinglong_app/module/others/dependencies/add_dependency_page.dart';
+ import 'package:qinglong_app/module/others/dependencies/dependency_bean.dart';
 @@ -18,6 +18,7 @@ import 'package:qinglong_app/module/task/intime_log/intime_dep_log_page.dart';
  import 'package:qinglong_app/module/task/task_page.dart';
  import 'package:qinglong_app/utils/extension.dart';
@@ -21825,6 +21857,38 @@ index 853a89b..b2eefe4 100644
              builder: (context) => InTimeDepLogPage(v, true, title),
            ),
          )
+@@ -393,7 +394,7 @@ class DependcyPageState extends ConsumerState<DependencyPage>
+         });
+   }
+ 
+-  double searchCellHeight = 55;
++  double searchCellHeight = 52;
+ 
+   SliverAppBar _buildAppBar(
+     BuildContext context,
+@@ -418,10 +419,10 @@ class DependcyPageState extends ConsumerState<DependencyPage>
+     DependencyViewModel model,
+   ) {
+     return Container(
+-      color: ref.watch(themeProvider).themeColor.searchBgColor(),
+-      padding: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 10),
++      color: Colors.transparent,
++      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
+       height: searchCellHeight.toDouble(),
+-      child: SearchCell(controller: searchText),
++      child: SearchCell(controller: searchText, glass: true),
+     );
+   }
+ 
+@@ -678,7 +679,7 @@ class _DepListViewState extends State<DepListView>
+       shrinkWrap: true,
+       physics: const NeverScrollableScrollPhysics(),
+       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+-      padding: const EdgeInsets.only(bottom: 80, top: kToolbarHeight),
++      padding: const EdgeInsets.only(bottom: 80, top: 41),
+       itemBuilder: (context, index) {
+         DependencyBean item = widget.list[index];
+         if (widget.searchText.isEmpty ||
 @@ -973,7 +974,7 @@ class DependencyCell extends ConsumerWidget {
  
      Navigator.of(context)
@@ -21834,6 +21898,88 @@ index 853a89b..b2eefe4 100644
              builder: (context) => InTimeDepLogPage(v, true, title),
            ),
          )
+@@ -1065,63 +1066,13 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+     double shrinkOffset,
+     bool overlapsContent,
+   ) {
+-    return SizedBox(
+-      height: 55,
+-      child: ColoredBox(
+-        color: ref.watch(themeProvider).currentTheme.scaffoldBackgroundColor,
+-        child: Padding(
+-          padding: const EdgeInsets.only(
+-            left: 15,
+-            right: 15,
+-            bottom: 10,
+-            top: 10,
+-          ),
+-          child: IgnorePointer(
+-            ignoring: editMode,
+-            child: CustomSlidingSegmentedControl<int>(
+-              initialValue: 1,
+-              height: 35,
+-              isStretch: true,
+-              children: {
+-                1: Text(
+-                  DependcyPageState.types[0].name,
+-                  style: TextStyle(
+-                    fontSize: 14,
+-                    color: ref.watch(themeProvider).themeColor.title2Color(),
+-                  ),
+-                ),
+-                2: Text(
+-                  DependcyPageState.types[1].name,
+-                  style: TextStyle(
+-                    fontSize: 14,
+-                    color: ref.watch(themeProvider).themeColor.title2Color(),
+-                  ),
+-                ),
+-                3: Text(
+-                  DependcyPageState.types[2].name,
+-                  style: TextStyle(
+-                    fontSize: 14,
+-                    color: ref.watch(themeProvider).themeColor.title2Color(),
+-                  ),
+-                ),
+-              },
+-              decoration: BoxDecoration(
+-                color: ref.watch(themeProvider).themeColor.segmentedUnCheckBg(),
+-                borderRadius: BorderRadius.circular(8),
+-              ),
+-              thumbDecoration: BoxDecoration(
+-                color: ref.watch(themeProvider).themeColor.blackAndWhite(),
+-                borderRadius: BorderRadius.circular(6),
+-              ),
+-              duration: const Duration(milliseconds: 300),
+-              curve: Curves.easeInToLinear,
+-              onValueChanged: (v) {
+-                if (editMode) return;
+-                tabController.index = v - 1;
+-              },
+-            ),
+-          ),
+-        ),
++    // 与定时任务/环境变量同款: 原生 TabBar 透镜标签, 三等分满长字居中
++    return ColoredBox(
++      color: ref.watch(themeProvider).currentTheme.scaffoldBackgroundColor,
++      child: GlassSegmented(
++        tabController: tabController,
++        editMode: editMode,
++        labels: DependcyPageState.types.map((e) => e.name).toList(),
+       ),
+     );
+   }
+@@ -1132,8 +1083,8 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+   }
+ 
+   @override
+-  double get maxExtent => 55;
++  double get maxExtent => 40;
+ 
+   @override
+-  double get minExtent => 55;
++  double get minExtent => 40;
+ }
 diff --git a/lib/module/others/file_directory_page.dart b/lib/module/others/file_directory_page.dart
 index 8bcb5c3..b3e3bca 100644
 --- a/lib/module/others/file_directory_page.dart
@@ -23011,7 +23157,7 @@ index ba04b64..4abf4d4 100644
                        filename: widget.filename,
                        path: widget.path,
 diff --git a/lib/module/others/scripts/script_page.dart b/lib/module/others/scripts/script_page.dart
-index f96f48f..357e496 100644
+index f96f48f..463f553 100644
 --- a/lib/module/others/scripts/script_page.dart
 +++ b/lib/module/others/scripts/script_page.dart
 @@ -20,6 +20,7 @@ import '../../../base/ui/tree/tree_view.dart';
@@ -23031,6 +23177,19 @@ index f96f48f..357e496 100644
                        onRefresh: () async {
                          await loadData();
                          return Future.value();
+@@ -269,9 +270,9 @@ class ScriptPageState extends ConsumerState<ScriptPage>
+ 
+   Widget searchCell(WidgetRef context) {
+     return Container(
+-      color: ref.watch(themeProvider).themeColor.searchBgColor(),
+-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+-      child: SearchCell(controller: searchText),
++      color: Colors.transparent,
++      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
++      child: SearchCell(controller: searchText, glass: true),
+     );
+   }
+ 
 @@ -303,7 +304,7 @@ class ScriptPageState extends ConsumerState<ScriptPage>
    void addScript() {
      Navigator.of(context)
@@ -23076,7 +23235,7 @@ index cab3db7..3ff1019 100644
                        taskBean: TaskBean(
                          name: _nameController.text,
 diff --git a/lib/module/others/task_log/task_log_page.dart b/lib/module/others/task_log/task_log_page.dart
-index f8a3ced..38feba9 100644
+index f8a3ced..4fd64fa 100644
 --- a/lib/module/others/task_log/task_log_page.dart
 +++ b/lib/module/others/task_log/task_log_page.dart
 @@ -17,6 +17,7 @@ import 'package:qinglong_app/utils/extension.dart';
@@ -23087,6 +23246,19 @@ index f8a3ced..38feba9 100644
  
  class TaskLogPage extends ConsumerStatefulWidget {
    final String? searchText;
+@@ -72,9 +73,9 @@ class TaskLogPageState extends ConsumerState<TaskLogPage>
+ 
+   Widget searchCell(WidgetRef context) {
+     return Container(
+-      color: ref.watch(themeProvider).themeColor.searchBgColor(),
+-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+-      child: SearchCell(controller: searchText),
++      color: Colors.transparent,
++      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
++      child: SearchCell(controller: searchText, glass: true),
+     );
+   }
+ 
 @@ -256,7 +257,7 @@ class TaskLogPageState extends ConsumerState<TaskLogPage>
                                                        Navigator.of(
                                                          context,
@@ -23435,7 +23607,7 @@ index 0ba02f8..0efe974 100644
            widget.taskBean["id"],
            true,
 diff --git a/lib/module/subscribe/subscribe_page.dart b/lib/module/subscribe/subscribe_page.dart
-index 08fbb78..104fdac 100644
+index 08fbb78..009980e 100644
 --- a/lib/module/subscribe/subscribe_page.dart
 +++ b/lib/module/subscribe/subscribe_page.dart
 @@ -18,6 +18,7 @@ import 'package:qinglong_app/module/task/task_viewmodel.dart';
@@ -23464,7 +23636,23 @@ index 08fbb78..104fdac 100644
        onRefresh: () async {
          return model.loadData(context, false);
        },
-@@ -266,7 +267,7 @@ class TaskItemCell extends StatelessWidget {
+@@ -218,12 +219,9 @@ class SubscribePageState extends ConsumerState<SubscribePage> {
+ 
+   Widget searchCell(WidgetRef context) {
+     return Container(
+-      color: ref.watch(themeProvider).themeColor.searchBgColor(),
+-      padding: const EdgeInsets.only(left: 15, right: 15),
+-      child: Padding(
+-        padding: const EdgeInsets.symmetric(vertical: 10),
+-        child: SearchCell(controller: searchText),
+-      ),
++      color: Colors.transparent,
++      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
++      child: SearchCell(controller: searchText, glass: true),
+     );
+   }
+ 
+@@ -266,7 +264,7 @@ class TaskItemCell extends StatelessWidget {
                onPressed: (_) {
                  Navigator.of(context)
                      .push(
@@ -23473,7 +23661,7 @@ index 08fbb78..104fdac 100644
                          builder: (context) => AddSubscribePage(taskBean: bean),
                        ),
                      )
-@@ -529,7 +530,7 @@ class TaskItemCell extends StatelessWidget {
+@@ -529,7 +527,7 @@ class TaskItemCell extends StatelessWidget {
  
    void logCron(BuildContext context, WidgetRef ref) {
      Navigator.of(context).push(
@@ -24460,7 +24648,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..240f47f 100644
+index 358100b..146ee6e 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -24468,7 +24656,7 @@ index 358100b..240f47f 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.81+181
++version: 1.0.82+182
  
  environment:
    sdk: ^3.14.0
