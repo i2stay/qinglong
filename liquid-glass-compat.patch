@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..6d63f28 100644
+index 767b641..2731516 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..6d63f28 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 177;
++				CURRENT_PROJECT_VERSION = 178;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..6d63f28 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.77;
++				MARKETING_VERSION = 1.0.78;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..6d63f28 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 177;
++				CURRENT_PROJECT_VERSION = 178;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..6d63f28 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.77;
++				MARKETING_VERSION = 1.0.78;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..6d63f28 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 177;
++				CURRENT_PROJECT_VERSION = 178;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..6d63f28 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.77;
++				MARKETING_VERSION = 1.0.78;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -18118,6 +18118,27 @@ index 0000000..5754d31
 +/// 继承 FlutterSceneDelegate，场景回调由 Flutter 转发给插件。
 +class SceneDelegate: FlutterSceneDelegate {
 +}
+diff --git a/lib/base/commit_button.dart b/lib/base/commit_button.dart
+index 055eab0..63e5cdc 100644
+--- a/lib/base/commit_button.dart
++++ b/lib/base/commit_button.dart
+@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
+ import 'package:material_ui/material_ui.dart';
+ 
+ import '../module/in_app_purchase_page.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class CommitButton extends StatefulWidget {
+   final GestureTapCallback onTap;
+@@ -38,7 +39,7 @@ class _CommitButtonState extends State<CommitButton> {
+ 
+ void gotoInAppPurchase(BuildContext context) {
+   Navigator.of(context).push(
+-    CupertinoPageRoute(
++    QlPageRoute(
+       builder: (context) => const InAppPurchasePage(fromDirectly: true),
+     ),
+   );
 diff --git a/lib/base/cupertino_sheet.dart b/lib/base/cupertino_sheet.dart
 index eac5689..7fba0f7 100644
 --- a/lib/base/cupertino_sheet.dart
@@ -18332,7 +18353,7 @@ index ddf7ed6..49a0180 100644
  
    Future<HttpResponse<List<DependencyBean>>> dependencies(String type) async {
 diff --git a/lib/base/ql_app_bar.dart b/lib/base/ql_app_bar.dart
-index 3dabf26..9735a7a 100644
+index 3dabf26..c305fc8 100644
 --- a/lib/base/ql_app_bar.dart
 +++ b/lib/base/ql_app_bar.dart
 @@ -1,3 +1,7 @@
@@ -18343,7 +18364,15 @@ index 3dabf26..9735a7a 100644
  import 'package:cupertino_ui/cupertino_ui.dart';
  import 'package:material_ui/material_ui.dart';
  import 'package:qinglong_app/base/sp_const.dart';
-@@ -13,6 +17,9 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -5,6 +9,7 @@ import 'package:qinglong_app/base/theme.dart';
+ import 'package:qinglong_app/module/others/change_account_page.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+ import 'package:qinglong_app/utils/sp_utils.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+   final String title;
+@@ -13,6 +18,9 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
    final bool canBack;
    final Widget? backWidget;
    final bool canClick2Vip;
@@ -18353,7 +18382,7 @@ index 3dabf26..9735a7a 100644
  
    const QlAppBar({
      super.key,
-@@ -22,6 +29,7 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -22,6 +30,7 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
      this.canBack = true,
      this.backWidget,
      this.canClick2Vip = true,
@@ -18361,7 +18390,7 @@ index 3dabf26..9735a7a 100644
    });
  
    @override
-@@ -34,6 +42,7 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -34,6 +43,7 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
        back = CupertinoButton(
          color: Colors.transparent,
          padding: EdgeInsets.zero,
@@ -18369,7 +18398,7 @@ index 3dabf26..9735a7a 100644
          onPressed: () {
            if (backCall != null) {
              backCall!();
-@@ -42,7 +51,7 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -42,7 +52,7 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
            }
          },
          child: Padding(
@@ -18378,7 +18407,7 @@ index 3dabf26..9735a7a 100644
            child: Center(
              child: Icon(
                CupertinoIcons.left_chevron,
-@@ -54,10 +63,24 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
+@@ -54,43 +64,140 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
      }
  
      Widget appBar = AppBar(
@@ -18405,8 +18434,16 @@ index 3dabf26..9735a7a 100644
            if (!canClick2Vip) return;
  
            if (SpUtil.getBool(spSingleInstance, defValue: false)) {
-@@ -72,25 +95,109 @@ class QlAppBar extends ConsumerWidget implements PreferredSizeWidget {
-             ),
+             return;
+           }
+           Navigator.of(context).push(
+-            PageRouteBuilder(
+-              pageBuilder: (context, animation1, animation2) =>
+-                  const ChangeAccountPage(),
+-              transitionDuration: Duration.zero,
+-              reverseTransitionDuration: Duration.zero,
+-            ),
++            QlPageRoute(builder: (_) => const ChangeAccountPage()),
            );
          },
 -        child: Text(title),
@@ -18495,17 +18532,21 @@ index 3dabf26..9735a7a 100644
 +            alignment: Alignment.center,
 +            children: [
 +              Positioned.fill(
-+                child: Platform.isIOS
-+                    ? const UiKitView(viewType: "qinglong/glass_background")
-+                    : ClipRRect(
-+                        borderRadius: BorderRadius.circular(22),
-+                        child: BackdropFilter(
-+                          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-+                          child: Container(
-+                            color: Colors.white.withValues(alpha: 0.10),
++                // 平台视图不吃触摸：左上角胶囊压在边缘返回区上，
++                // 不忽略会吞掉左滑返回的起手
++                child: IgnorePointer(
++                  child: Platform.isIOS
++                      ? const UiKitView(viewType: "qinglong/glass_background")
++                      : ClipRRect(
++                          borderRadius: BorderRadius.circular(22),
++                          child: BackdropFilter(
++                            filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
++                            child: Container(
++                              color: Colors.white.withValues(alpha: 0.10),
++                            ),
 +                          ),
 +                        ),
-+                      ),
++                ),
 +              ),
 +              Container(
 +                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -18528,6 +18569,159 @@ index 3dabf26..9735a7a 100644
 +  }
 +}
 \ No newline at end of file
+diff --git a/lib/base/routes.dart b/lib/base/routes.dart
+index d2627db..b27cc1a 100644
+--- a/lib/base/routes.dart
++++ b/lib/base/routes.dart
+@@ -28,6 +28,7 @@ import 'package:qinglong_app/module/subscribe/subscribe_detail_page.dart';
+ import 'package:qinglong_app/module/subscribe/subscribe_page.dart';
+ import 'package:qinglong_app/module/task/task_bean.dart';
+ import 'package:qinglong_app/module/task/task_detail/task_detail_page.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class Routes {
+   static const String routeHomePage = "/home/homepage";
+@@ -62,104 +63,104 @@ class Routes {
+   static Route<dynamic>? generateRoute(RouteSettings settings) {
+     switch (settings.name) {
+       case routeHomePage:
+-        return CupertinoPageRoute(builder: (context) => const HomePage());
++        return QlPageRoute(builder: (context) => const HomePage());
+       case routeLogin:
+-        return MaterialPageRoute(
++        return QlPageRoute(
+           builder: (context) => LoginPage(
+             fromAddNewAccount: (settings.arguments as bool?) ?? false,
+           ),
+         );
+       case routeDashboard:
+-        return CupertinoPageRoute(builder: (context) => const DashboardPage());
++        return QlPageRoute(builder: (context) => const DashboardPage());
+       case routeNotifyLog:
+-        return CupertinoPageRoute(builder: (context) => const NotifyLogPage());
++        return QlPageRoute(builder: (context) => const NotifyLogPage());
+       case routeStorageRetention:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => const StorageRetentionPage(),
+         );
+       case routeIpBlacklist:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => const IpBlacklistPage(),
+         );
+       case routeICloud:
+-        return CupertinoPageRoute(builder: (context) => const IcloudPage());
++        return QlPageRoute(builder: (context) => const IcloudPage());
+       case routeSubscribeList:
+-        return CupertinoPageRoute(builder: (context) => const SubscribePage());
++        return QlPageRoute(builder: (context) => const SubscribePage());
+       case routeSetting:
+-        return CupertinoPageRoute(builder: (context) => const SettingPage());
++        return QlPageRoute(builder: (context) => const SettingPage());
+       case routeIcloudFile:
+-        return CupertinoPageRoute(builder: (context) => const IcloudFilePage());
++        return QlPageRoute(builder: (context) => const IcloudFilePage());
+ 
+       case routeAddDependency:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => const AddDependencyPage(),
+         );
+       case routeAddEnv:
+         if (settings.arguments != null) {
+-          return CupertinoPageRoute(
++          return QlPageRoute(
+             builder: (context) =>
+                 AddEnvPage(envBean: settings.arguments as EnvBean),
+           );
+         } else {
+-          return CupertinoPageRoute(builder: (context) => const AddEnvPage());
++          return QlPageRoute(builder: (context) => const AddEnvPage());
+         }
+       case routeConfigEdit:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => ConfigEditPage(
+             (settings.arguments as Map)["title"] ?? "",
+             (settings.arguments as Map)["content"] ?? "",
+           ),
+         );
+       case routeConfigDetail:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => ConfigDetailPage(
+             bean: (settings.arguments as Map)["bean"],
+             content: (settings.arguments as Map)["content"],
+           ),
+         );
+       case routeLoginLog:
+-        return CupertinoPageRoute(builder: (context) => const LoginLogPage());
++        return QlPageRoute(builder: (context) => const LoginLogPage());
+       case routeTaskLog:
+         if (settings.arguments != null) {
+-          return CupertinoPageRoute(
++          return QlPageRoute(
+             builder: (context) =>
+                 TaskLogPage(searchText: (settings.arguments as Map)["search"]),
+           );
+         } else {
+-          return CupertinoPageRoute(builder: (context) => TaskLogPage());
++          return QlPageRoute(builder: (context) => TaskLogPage());
+         }
+       case routeScript:
+-        return CupertinoPageRoute(builder: (context) => const ScriptPage());
++        return QlPageRoute(builder: (context) => const ScriptPage());
+       case routeDependency:
+-        return CupertinoPageRoute(builder: (context) => const DependencyPage());
++        return QlPageRoute(builder: (context) => const DependencyPage());
+       case routeScriptDetail:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => ScriptDetailPage(
+             title: (settings.arguments as Map)["title"],
+             path: (settings.arguments as Map)["path"],
+           ),
+         );
+       case routeTaskDetail:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => TaskDetailPage(settings.arguments as TaskBean),
+         );
+       case routeSubscribeDetail:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) =>
+               SubscribeDetailPage(settings.arguments as Map<String, dynamic>),
+         );
+       case routeEnvDetail:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => EnvDetailPage(settings.arguments as EnvBean),
+         );
+       case routeUpdatePassword:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => const UpdatePasswordPage(),
+         );
+       case routeAbout:
+-        return CupertinoPageRoute(builder: (context) => const AboutPage());
++        return QlPageRoute(builder: (context) => const AboutPage());
+       case routeScriptUpdate:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => ScriptEditPage(
+             (settings.arguments as Map)["title"],
+             (settings.arguments as Map)["path"],
+@@ -167,7 +168,7 @@ class Routes {
+           ),
+         );
+       case routeScriptAdd:
+-        return CupertinoPageRoute(
++        return QlPageRoute(
+           builder: (context) => ScriptAddPage(
+             (settings.arguments as Map)["title"],
+             (settings.arguments as Map)["path"],
 diff --git a/lib/base/single_account_page.dart b/lib/base/single_account_page.dart
 index 6019e6a..177e5fb 100644
 --- a/lib/base/single_account_page.dart
@@ -18567,6 +18761,51 @@ index 46bd6f1..6d8c2c4 100644
 +String spWholePageGlass = "spWholePageGlass"; //整页玻璃(五页)
 +
 +String spCodeColorStyle = "spCodeColorStyle"; //代码颜色: original/web/native
+diff --git a/lib/base/theme.dart b/lib/base/theme.dart
+index abfa9eb..fa42e13 100644
+--- a/lib/base/theme.dart
++++ b/lib/base/theme.dart
+@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/legacy.dart';
+ import 'package:qinglong_app/base/sp_const.dart';
+ import 'package:qinglong_app/utils/codeeditor_theme.dart';
+ import 'package:qinglong_app/utils/sp_utils.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ var themeProvider = ChangeNotifierProvider((ref) => ThemeViewModel());
+ 
+@@ -103,8 +104,8 @@ class ThemeViewModel extends ChangeNotifier {
+     return ThemeData.light().copyWith(
+       pageTransitionsTheme: const PageTransitionsTheme(
+         builders: {
+-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
++          TargetPlatform.android: WideBackGestureTransitionsBuilder(),
++          TargetPlatform.iOS: WideBackGestureTransitionsBuilder(),
+         },
+       ),
+       brightness: Brightness.light,
+@@ -194,8 +195,8 @@ class ThemeViewModel extends ChangeNotifier {
+     return ThemeData.light().copyWith(
+       pageTransitionsTheme: const PageTransitionsTheme(
+         builders: {
+-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
++          TargetPlatform.android: WideBackGestureTransitionsBuilder(),
++          TargetPlatform.iOS: WideBackGestureTransitionsBuilder(),
+         },
+       ),
+       brightness: Brightness.light,
+@@ -290,8 +291,8 @@ class ThemeViewModel extends ChangeNotifier {
+     return ThemeData.dark().copyWith(
+       pageTransitionsTheme: const PageTransitionsTheme(
+         builders: {
+-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+-          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
++          TargetPlatform.android: WideBackGestureTransitionsBuilder(),
++          TargetPlatform.iOS: WideBackGestureTransitionsBuilder(),
+         },
+       ),
+       splashColor: Colors.transparent,
 diff --git a/lib/base/ui/app_logo.dart b/lib/base/ui/app_logo.dart
 index e8f97b5..ffbaf26 100644
 --- a/lib/base/ui/app_logo.dart
@@ -18582,6 +18821,243 @@ index e8f97b5..ffbaf26 100644
    }
  
    @override
+diff --git a/lib/base/ui/back_gesture_route.dart b/lib/base/ui/back_gesture_route.dart
+new file mode 100644
+index 0000000..9c63e4f
+--- /dev/null
++++ b/lib/base/ui/back_gesture_route.dart
+@@ -0,0 +1,231 @@
++import 'dart:math' as math;
++
++import 'package:cupertino_ui/cupertino_ui.dart';
++import 'package:flutter/gestures.dart';
++
++/// 左滑返回：系统 CupertinoPageRoute 的边缘手势区只有 20px，
++/// 稍微靠里起手就滑不动（落在 Slidable 行上还会被横滑操作抢走），
++/// 表现为「有时可以有时不行」。这里把边缘区加宽到 40px，
++/// 转场动画仍是系统 CupertinoPageTransition，跟手拖动/松手判定
++/// 与系统一致；40px 以外起手不受影响，列表横滑操作照常。
++const double kBackGestureWidth = 40.0;
++
++Widget buildWideBackGestureTransitions<T>(
++  PageRoute<T> route,
++  BuildContext context,
++  Animation<double> animation,
++  Animation<double> secondaryAnimation,
++  Widget child,
++) {
++  if (route.fullscreenDialog) {
++    return CupertinoFullscreenDialogTransition(
++      primaryRouteAnimation: animation,
++      secondaryRouteAnimation: secondaryAnimation,
++      linearTransition: route.popGestureInProgress,
++      child: child,
++    );
++  }
++  return CupertinoPageTransition(
++    primaryRouteAnimation: animation,
++    secondaryRouteAnimation: secondaryAnimation,
++    linearTransition: route.popGestureInProgress,
++    child: _WideBackGestureDetector<T>(route: route, child: child),
++  );
++}
++
++/// 带宽边缘返回手势的 Cupertino 路由，全 App 页面跳转统一用它。
++class QlPageRoute<T> extends CupertinoPageRoute<T> {
++  QlPageRoute({
++    required super.builder,
++    super.title,
++    super.settings,
++    super.maintainState,
++    super.fullscreenDialog,
++  });
++
++  @override
++  Widget buildTransitions(
++    BuildContext context,
++    Animation<double> animation,
++    Animation<double> secondaryAnimation,
++    Widget child,
++  ) {
++    return buildWideBackGestureTransitions<T>(
++      this,
++      context,
++      animation,
++      secondaryAnimation,
++      child,
++    );
++  }
++}
++
++/// 给 MaterialPageRoute / PageRouteBuilder 用的同款转场（主题里注册），
++/// 保证没走 QlPageRoute 的页面边缘返回也一样宽。
++class WideBackGestureTransitionsBuilder extends PageTransitionsBuilder {
++  const WideBackGestureTransitionsBuilder();
++
++  @override
++  Duration get transitionDuration =>
++      CupertinoRouteTransitionMixin.kTransitionDuration;
++
++  @override
++  DelegatedTransitionBuilder? get delegatedTransition =>
++      CupertinoPageTransition.delegatedTransition;
++
++  @override
++  Widget buildTransitions<T>(
++    PageRoute<T> route,
++    BuildContext context,
++    Animation<double> animation,
++    Animation<double> secondaryAnimation,
++    Widget child,
++  ) {
++    return buildWideBackGestureTransitions<T>(
++      route,
++      context,
++      animation,
++      secondaryAnimation,
++      child,
++    );
++  }
++}
++
++class _WideBackGestureDetector<T> extends StatefulWidget {
++  final PageRoute<T> route;
++  final Widget child;
++
++  const _WideBackGestureDetector({required this.route, required this.child});
++
++  @override
++  State<_WideBackGestureDetector<T>> createState() =>
++      _WideBackGestureDetectorState<T>();
++}
++
++class _WideBackGestureDetectorState<T>
++    extends State<_WideBackGestureDetector<T>> {
++  late final HorizontalDragGestureRecognizer _recognizer;
++  AnimationController? _controller;
++  bool _gestureStarted = false;
++
++  @override
++  void initState() {
++    super.initState();
++    _recognizer = HorizontalDragGestureRecognizer(debugOwner: this)
++      ..onStart = _handleDragStart
++      ..onUpdate = _handleDragUpdate
++      ..onEnd = _handleDragEnd
++      ..onCancel = _handleDragCancel;
++  }
++
++  @override
++  void dispose() {
++    _recognizer.dispose();
++    if (_gestureStarted) {
++      WidgetsBinding.instance.addPostFrameCallback((_) {
++        final navigator = widget.route.navigator;
++        if (navigator != null && navigator.mounted) {
++          navigator.didStopUserGesture();
++        }
++      });
++    }
++    super.dispose();
++  }
++
++  void _handlePointerDown(PointerDownEvent event) {
++    if (widget.route.popGestureEnabled) {
++      _recognizer.addPointer(event);
++    }
++  }
++
++  void _handleDragStart(DragStartDetails details) {
++    final navigator = widget.route.navigator;
++    if (navigator == null) return;
++    navigator.didStartUserGesture();
++    _gestureStarted = true;
++    // 与 cupertino_ui 内部 _startPopGesture 相同：直接驱动路由动画控制器
++    // ignore: invalid_use_of_protected_member
++    _controller = widget.route.controller;
++  }
++
++  void _handleDragUpdate(DragUpdateDetails details) {
++    final controller = _controller;
++    if (controller == null) return;
++    final width = context.size?.width ?? 1;
++    controller.value -= (details.primaryDelta ?? 0) / width;
++  }
++
++  void _handleDragEnd(DragEndDetails details) {
++    final controller = _controller;
++    final navigator = widget.route.navigator;
++    _controller = null;
++    if (controller == null || navigator == null) {
++      _gestureStarted = false;
++      return;
++    }
++    final width = context.size?.width ?? 1;
++    final velocity = details.velocity.pixelsPerSecond.dx / width;
++    final bool animateForward;
++    if (!widget.route.isCurrent) {
++      animateForward = widget.route.isActive;
++    } else if (velocity.abs() >= 1.0) {
++      animateForward = velocity <= 0;
++    } else {
++      animateForward = controller.value > 0.5;
++    }
++
++    const duration = Duration(milliseconds: 350);
++    const curve = Curves.fastEaseInToSlowEaseOut;
++    if (animateForward) {
++      controller.animateTo(1.0, duration: duration, curve: curve);
++    } else {
++      if (widget.route.isCurrent) {
++        navigator.pop();
++      }
++      if (controller.isAnimating) {
++        controller.animateBack(0.0, duration: duration, curve: curve);
++      }
++    }
++
++    if (controller.isAnimating) {
++      late AnimationStatusListener listener;
++      listener = (AnimationStatus status) {
++        navigator.didStopUserGesture();
++        controller.removeStatusListener(listener);
++      };
++      controller.addStatusListener(listener);
++    } else {
++      navigator.didStopUserGesture();
++    }
++    _gestureStarted = false;
++  }
++
++  void _handleDragCancel() {
++    if (_controller == null) return;
++    _handleDragEnd(DragEndDetails(velocity: Velocity.zero, primaryVelocity: 0));
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final double dragAreaWidth = math.max(
++      MediaQuery.paddingOf(context).left,
++      kBackGestureWidth,
++    );
++    return Stack(
++      fit: StackFit.passthrough,
++      children: [
++        widget.child,
++        Positioned(
++          left: 0,
++          width: dragAreaWidth,
++          top: 0,
++          bottom: 0,
++          child: Listener(
++            onPointerDown: _handlePointerDown,
++            behavior: HitTestBehavior.translucent,
++          ),
++        ),
++      ],
++    );
++  }
++}
 diff --git a/lib/base/ui/glass_card.dart b/lib/base/ui/glass_card.dart
 new file mode 100644
 index 0000000..e63d2c2
@@ -19239,11 +19715,58 @@ index 0000000..dde0c9d
 +  // 直接读 view 的原始 viewPadding，保证状态栏高度不丢
 +  return view.viewPadding.top / view.devicePixelRatio + kToolbarHeight;
 +}
+diff --git a/lib/base/upload_script_widget.dart b/lib/base/upload_script_widget.dart
+index 0e14466..1639238 100644
+--- a/lib/base/upload_script_widget.dart
++++ b/lib/base/upload_script_widget.dart
+@@ -18,6 +18,7 @@ import 'package:qinglong_app/utils/extension.dart';
+ import '../module/others/scripts/script_download_page.dart';
+ import '../module/subscribe/add_subscribe_page.dart';
+ import 'single_account_page.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ typedef StringCallBack = void Function(String? name);
+ typedef CronCallBack = void Function(String? name);
+@@ -253,7 +254,7 @@ class UploadScriptWidgetState extends ConsumerState<UploadScriptWidget>
+   void fromRemote(BuildContext context) {
+     Navigator.of(context)
+         .push(
+-          CupertinoPageRoute(builder: (context) => const ScriptDownloadPage()),
++          QlPageRoute(builder: (context) => const ScriptDownloadPage()),
+         )
+         .then((value) {
+           if (value != null) {
+@@ -287,7 +288,7 @@ class UploadScriptWidgetState extends ConsumerState<UploadScriptWidget>
+           String content = await file!.readAsString();
+           if (context.mounted) {
+             Navigator.of(context).push(
+-              CupertinoPageRoute(
++              QlPageRoute(
+                 builder: (context) => ScriptCodeDetailPage(
+                   title: getFileName(),
+                   content: content,
 diff --git a/lib/module/appkey/appkey_page.dart b/lib/module/appkey/appkey_page.dart
-index 9f680b5..b8f4e5b 100644
+index 9f680b5..1bccea4 100644
 --- a/lib/module/appkey/appkey_page.dart
 +++ b/lib/module/appkey/appkey_page.dart
-@@ -130,7 +130,7 @@ class AppKeyPageState extends ConsumerState<AppKeyPage> {
+@@ -12,6 +12,7 @@ import 'package:qinglong_app/module/appkey/appkey_viewmodel.dart';
+ import 'package:qinglong_app/utils/utils.dart';
+ 
+ import 'add_appkey_page.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class AppKeyPage extends ConsumerStatefulWidget {
+   const AppKeyPage({super.key});
+@@ -81,7 +82,7 @@ class AppKeyPageState extends ConsumerState<AppKeyPage> {
+             onTap: () {
+               Navigator.of(context)
+                   .push(
+-                    CupertinoPageRoute(
++                    QlPageRoute(
+                       builder: (context) => const AddAppKeyPage(bean: {}),
+                     ),
+                   )
+@@ -130,7 +131,7 @@ class AppKeyPageState extends ConsumerState<AppKeyPage> {
      WidgetRef ref,
    ) {
      return RefreshIndicator(
@@ -19252,6 +19775,24 @@ index 9f680b5..b8f4e5b 100644
        onRefresh: () async {
          return model.loadData(context, false);
        },
+@@ -215,7 +216,7 @@ class AppKeyItemCell extends StatelessWidget {
+               onPressed: (_) {
+                 Navigator.of(context)
+                     .push(
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) => AddAppKeyPage(bean: bean),
+                       ),
+                     )
+@@ -289,7 +290,7 @@ class AppKeyItemCell extends StatelessWidget {
+                 child: InkWell(
+                   onTap: () {
+                     Navigator.of(context).push(
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) => AppKeyDetailDetailPage(bean),
+                       ),
+                     );
 diff --git a/lib/module/code_editor/codemirror/io.dart b/lib/module/code_editor/codemirror/io.dart
 index a0dbe05..d9a8dfe 100644
 --- a/lib/module/code_editor/codemirror/io.dart
@@ -19462,8 +20003,38 @@ index a0dbe05..d9a8dfe 100644
 +  'emphasis': TextStyle(fontStyle: FontStyle.italic),
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
+diff --git a/lib/module/config/add_config_page.dart b/lib/module/config/add_config_page.dart
+index 4cffbfe..dd0eeaf 100644
+--- a/lib/module/config/add_config_page.dart
++++ b/lib/module/config/add_config_page.dart
+@@ -19,6 +19,7 @@ import 'package:qinglong_app/module/subscribe/add_subscribe_page.dart';
+ import 'package:qinglong_app/utils/extension.dart';
+ 
+ import '../others/scripts/script_code_detail_page.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class AddConfigPage extends ConsumerStatefulWidget {
+   const AddConfigPage({super.key});
+@@ -272,7 +273,7 @@ class _AddConfigPageState extends ConsumerState<AddConfigPage> {
+   void fromRemote(BuildContext context) {
+     Navigator.of(context)
+         .push(
+-          CupertinoPageRoute(builder: (context) => const ScriptDownloadPage()),
++          QlPageRoute(builder: (context) => const ScriptDownloadPage()),
+         )
+         .then((value) {
+           if (value != null) {
+@@ -305,7 +306,7 @@ class _AddConfigPageState extends ConsumerState<AddConfigPage> {
+           String content = await file!.readAsString();
+           if (context.mounted) {
+             Navigator.of(context).push(
+-              CupertinoPageRoute(
++              QlPageRoute(
+                 builder: (context) => ScriptCodeDetailPage(
+                   title: getFileName(),
+                   content: content,
 diff --git a/lib/module/config/config_page.dart b/lib/module/config/config_page.dart
-index b654529..8f33a80 100644
+index b654529..182eb5b 100644
 --- a/lib/module/config/config_page.dart
 +++ b/lib/module/config/config_page.dart
 @@ -8,6 +8,7 @@ import 'package:qinglong_app/base/routes.dart';
@@ -19474,7 +20045,15 @@ index b654529..8f33a80 100644
  import 'package:qinglong_app/main.dart';
  import 'package:qinglong_app/module/config/add_config_page.dart';
  import 'package:qinglong_app/module/config/config_bean.dart';
-@@ -86,6 +87,8 @@ class ConfigPageState extends ConsumerState<ConfigPage>
+@@ -16,6 +17,7 @@ import 'package:qinglong_app/utils/extension.dart';
+ import 'package:qinglong_app/utils/utils.dart';
+ 
+ import 'config_viewmodel.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class ConfigPage extends ConsumerStatefulWidget {
+   const ConfigPage({super.key});
+@@ -86,6 +88,8 @@ class ConfigPageState extends ConsumerState<ConfigPage>
    @override
    Widget build(BuildContext context) {
      return Scaffold(
@@ -19483,7 +20062,16 @@ index b654529..8f33a80 100644
        appBar: QlAppBar(
          canBack: false,
          title: "配置文件",
-@@ -130,7 +133,10 @@ class ConfigPageState extends ConsumerState<ConfigPage>
+@@ -96,7 +100,7 @@ class ConfigPageState extends ConsumerState<ConfigPage>
+             onPressed: () {
+               Navigator.of(context)
+                   .push(
+-                    CupertinoPageRoute(
++                    QlPageRoute(
+                       builder: (context) => const AddConfigPage(),
+                     ),
+                   )
+@@ -130,7 +134,10 @@ class ConfigPageState extends ConsumerState<ConfigPage>
            ),
          ],
        ),
@@ -19495,7 +20083,7 @@ index b654529..8f33a80 100644
          builder: (ref, model, child) {
            List<Widget> list = [];
            for (int i = 0; i < model.list.length; i++) {
-@@ -171,7 +177,8 @@ class ConfigPageState extends ConsumerState<ConfigPage>
+@@ -171,7 +178,8 @@ class ConfigPageState extends ConsumerState<ConfigPage>
            return model.list.isEmpty
                ? const EmptyWidget()
                : RefreshIndicator(
@@ -19505,7 +20093,7 @@ index b654529..8f33a80 100644
                    onRefresh: () async {
                      if (!mounted) {
                        return;
-@@ -183,8 +190,10 @@ class ConfigPageState extends ConsumerState<ConfigPage>
+@@ -183,8 +191,10 @@ class ConfigPageState extends ConsumerState<ConfigPage>
                    },
                    child: ListView(
                      primary: true,
@@ -19518,7 +20106,7 @@ index b654529..8f33a80 100644
                        bottom: kBottomNavigationBarHeight + 50,
                      ),
                      keyboardDismissBehavior:
-@@ -199,6 +208,7 @@ class ConfigPageState extends ConsumerState<ConfigPage>
+@@ -199,6 +209,7 @@ class ConfigPageState extends ConsumerState<ConfigPage>
          onReady: (viewModel) {
            viewModel.loadData(context);
          },
@@ -19527,7 +20115,7 @@ index b654529..8f33a80 100644
      );
    }
 diff --git a/lib/module/dashboard/dashboard_page.dart b/lib/module/dashboard/dashboard_page.dart
-index d3d623b..e6262ff 100644
+index d3d623b..21d61b7 100644
 --- a/lib/module/dashboard/dashboard_page.dart
 +++ b/lib/module/dashboard/dashboard_page.dart
 @@ -1,4 +1,6 @@
@@ -19537,7 +20125,7 @@ index d3d623b..e6262ff 100644
  
  import 'package:cupertino_ui/cupertino_ui.dart';
  import 'package:flutter_easyloading/flutter_easyloading.dart';
-@@ -7,9 +9,13 @@ import 'package:material_ui/material_ui.dart';
+@@ -7,17 +9,23 @@ import 'package:material_ui/material_ui.dart';
  import 'package:qinglong_app/base/http/api.dart';
  import 'package:qinglong_app/base/http/http.dart';
  import 'package:qinglong_app/base/ql_app_bar.dart';
@@ -19550,8 +20138,9 @@ index d3d623b..e6262ff 100644
 +import 'package:qinglong_app/utils/sp_utils.dart';
  
  import '../../main.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
  
-@@ -17,7 +23,8 @@ import '../../main.dart';
+ /// 运行概览（对应面板 v2.22+ 的仪表盘统计接口）
  ///
  /// 展示今日成功/失败、近 7 天趋势、耗时榜与执行次数榜。
  class DashboardPage extends ConsumerStatefulWidget {
@@ -19561,7 +20150,7 @@ index d3d623b..e6262ff 100644
  
    @override
    ConsumerState<DashboardPage> createState() => _DashboardPageState();
-@@ -36,6 +43,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -36,6 +44,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
    List<Map<String, dynamic>> successes = [];
    List<Map<String, dynamic>> failures = [];
    int trendDays = 7;
@@ -19569,7 +20158,7 @@ index d3d623b..e6262ff 100644
  
    @override
    void initState() {
-@@ -142,11 +150,18 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -142,11 +151,18 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
  
    @override
    Widget build(BuildContext context) {
@@ -19591,7 +20180,7 @@ index d3d623b..e6262ff 100644
          backCall: () => Navigator.of(context).pop(),
          actions: [
            GestureDetector(
-@@ -157,19 +172,25 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -157,19 +173,25 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
              },
              child: const Padding(
                padding: EdgeInsets.symmetric(horizontal: 15),
@@ -19623,7 +20212,7 @@ index d3d623b..e6262ff 100644
                    _buildTodayCard(),
                    const SizedBox(height: 15),
                    _buildMetricRow(),
-@@ -180,7 +201,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -180,7 +202,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                      title: "耗时排行",
                      empty: "今日暂无执行记录",
                      data: topTime,
@@ -19632,7 +20221,7 @@ index d3d623b..e6262ff 100644
                    ),
                    const SizedBox(height: 15),
                    _buildRankCard(
-@@ -222,6 +243,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -222,6 +244,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                  ],
                ),
              ),
@@ -19640,7 +20229,7 @@ index d3d623b..e6262ff 100644
      );
    }
  
-@@ -285,7 +307,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -285,7 +308,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
                    ),
                    const SizedBox(height: 4),
                    Text(
@@ -19649,7 +20238,7 @@ index d3d623b..e6262ff 100644
                      style: const TextStyle(color: Colors.white70, fontSize: 12),
                    ),
                  ],
-@@ -394,7 +416,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -394,7 +417,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
      return Container(
        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
        decoration: BoxDecoration(
@@ -19660,7 +20249,7 @@ index d3d623b..e6262ff 100644
          borderRadius: BorderRadius.circular(12),
        ),
        child: Column(
-@@ -435,7 +459,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -435,7 +460,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
      return Container(
        padding: const EdgeInsets.fromLTRB(15, 15, 15, 12),
        decoration: BoxDecoration(
@@ -19671,7 +20260,7 @@ index d3d623b..e6262ff 100644
          borderRadius: BorderRadius.circular(12),
        ),
        child: Column(
-@@ -618,7 +644,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -618,7 +645,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
      return Container(
        padding: const EdgeInsets.fromLTRB(15, 15, 15, 8),
        decoration: BoxDecoration(
@@ -19682,7 +20271,7 @@ index d3d623b..e6262ff 100644
          borderRadius: BorderRadius.circular(12),
        ),
        child: Column(
-@@ -739,7 +767,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -739,7 +768,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
      return Container(
        padding: const EdgeInsets.fromLTRB(15, 15, 15, 6),
        decoration: BoxDecoration(
@@ -19693,7 +20282,7 @@ index d3d623b..e6262ff 100644
          borderRadius: BorderRadius.circular(12),
        ),
        child: Column(
-@@ -835,4 +865,722 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
+@@ -835,4 +866,722 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
        ),
      );
    }
@@ -19902,7 +20491,7 @@ index d3d623b..e6262ff 100644
 +                                                milliseconds: 160), () {
 +                                          if (!mounted) return;
 +                                          Navigator.of(context).push(
-+                                          CupertinoPageRoute(
++                                          QlPageRoute(
 +                                            builder: (_) => InTimeLogPage(
 +                                              "$id",
 +                                              true,
@@ -20417,7 +21006,7 @@ index d3d623b..e6262ff 100644
 +      old.percent != percent || old.trackColor != trackColor;
  }
 diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
-index 98443ee..de271e2 100644
+index 98443ee..5a11924 100644
 --- a/lib/module/env/env_page.dart
 +++ b/lib/module/env/env_page.dart
 @@ -1,6 +1,5 @@
@@ -20441,7 +21030,15 @@ index 98443ee..de271e2 100644
  import 'package:qinglong_app/module/env/add_env_page.dart';
  import 'package:qinglong_app/module/env/env_bean.dart';
  import 'package:qinglong_app/module/env/env_viewmodel.dart';
-@@ -118,20 +121,7 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -23,6 +26,7 @@ import 'package:qinglong_app/utils/extension.dart';
+ import 'package:qinglong_app/utils/utils.dart';
+ 
+ import '../../base/ui/enable_widget.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class EnvPage extends ConsumerStatefulWidget {
+   const EnvPage({super.key});
+@@ -118,20 +122,7 @@ class EnvPageState extends ConsumerState<EnvPage>
      super.dispose();
    }
  
@@ -20463,7 +21060,7 @@ index 98443ee..de271e2 100644
  
    @override
    Widget build(BuildContext context) {
-@@ -141,7 +131,10 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -141,7 +132,10 @@ class EnvPageState extends ConsumerState<EnvPage>
          FocusScope.of(context).requestFocus(FocusNode());
        },
        child: Scaffold(
@@ -20474,7 +21071,16 @@ index 98443ee..de271e2 100644
            title: (editMode && checkedIds.isNotEmpty)
                ? "当前选中 ${checkedIds.length} 个变量"
                : "环境变量",
-@@ -313,37 +306,50 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -239,7 +233,7 @@ class EnvPageState extends ConsumerState<EnvPage>
+                 }
+                 Navigator.of(context)
+                     .push(
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) => const AddEnvPage(),
+                       ),
+                     )
+@@ -313,37 +307,50 @@ class EnvPageState extends ConsumerState<EnvPage>
                ),
            ],
          ),
@@ -20539,7 +21145,7 @@ index 98443ee..de271e2 100644
                  onRefresh: () async {
                    return model.loadData(context, false);
                  },
-@@ -406,6 +412,7 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -406,6 +413,7 @@ class EnvPageState extends ConsumerState<EnvPage>
            onReady: (viewModel) {
              viewModel.loadData(context);
            },
@@ -20547,7 +21153,7 @@ index 98443ee..de271e2 100644
          ),
        ),
      );
-@@ -413,10 +420,10 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -413,10 +421,10 @@ class EnvPageState extends ConsumerState<EnvPage>
  
    Widget searchCell(BuildContext context, WidgetRef ref, EnvViewModel model) {
      return Container(
@@ -20561,7 +21167,7 @@ index 98443ee..de271e2 100644
      );
    }
  
-@@ -697,10 +704,10 @@ class EnvItemCell extends StatelessWidget {
+@@ -697,14 +705,14 @@ class EnvItemCell extends StatelessWidget {
          key: ValueKey(bean.sId),
          endActionPane: ActionPane(
            motion: const StretchMotion(),
@@ -20575,7 +21181,12 @@ index 98443ee..de271e2 100644
                onPressed: (_) {
                  Navigator.of(context)
                      .push(
-@@ -720,26 +727,47 @@ class EnvItemCell extends StatelessWidget {
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) => AddEnvPage(envBean: bean),
+                       ),
+                     )
+@@ -720,26 +728,47 @@ class EnvItemCell extends StatelessWidget {
                        }
                      });
                },
@@ -20634,7 +21245,7 @@ index 98443ee..de271e2 100644
              ),
            ],
          ),
-@@ -751,7 +779,9 @@ class EnvItemCell extends StatelessWidget {
+@@ -751,7 +780,9 @@ class EnvItemCell extends StatelessWidget {
                  final bool sliding = paneType != ActionPaneType.none;
                  return Container(
                    decoration: BoxDecoration(
@@ -20645,7 +21256,7 @@ index 98443ee..de271e2 100644
                      borderRadius: BorderRadius.circular(sliding ? 0 : 14),
                      border: sliding
                          ? Border.all(color: Colors.transparent)
-@@ -1212,9 +1242,10 @@ class _EnvListViewState extends ConsumerState<EnvListView>
+@@ -1212,9 +1243,10 @@ class _EnvListViewState extends ConsumerState<EnvListView>
      super.build(context);
  
      return ListView.builder(
@@ -20658,7 +21269,7 @@ index 98443ee..de271e2 100644
        ),
        shrinkWrap: true,
        physics: const NeverScrollableScrollPhysics(),
-@@ -1301,9 +1332,10 @@ class _EnvRecordListViewState extends ConsumerState<EnvRecordListView>
+@@ -1301,9 +1333,10 @@ class _EnvRecordListViewState extends ConsumerState<EnvRecordListView>
      return ReorderableListView(
        shrinkWrap: true,
        physics: const NeverScrollableScrollPhysics(),
@@ -20671,7 +21282,7 @@ index 98443ee..de271e2 100644
        ),
        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
        onReorderItem: (int oldIndex, int newIndex) {
-@@ -1336,8 +1368,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1336,8 +1369,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    final WidgetRef ref;
  
    final bool editMode;
@@ -20683,7 +21294,7 @@ index 98443ee..de271e2 100644
  
    @override
    Widget build(
-@@ -1345,63 +1379,11 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1345,63 +1380,11 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
      double shrinkOffset,
      bool overlapsContent,
    ) {
@@ -20752,7 +21363,7 @@ index 98443ee..de271e2 100644
      );
    }
  
-@@ -1411,8 +1393,8 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1411,8 +1394,8 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    }
  
    @override
@@ -21027,13 +21638,71 @@ index 8a343c9..45ca136 100644
      titles.add(
        IndexBean(
          "assets/images/icon_cron.png",
+diff --git a/lib/module/icloud/icloud_page.dart b/lib/module/icloud/icloud_page.dart
+index 5ef073a..1ecd968 100644
+--- a/lib/module/icloud/icloud_page.dart
++++ b/lib/module/icloud/icloud_page.dart
+@@ -19,6 +19,7 @@ import 'package:qinglong_app/utils/icloud_utils.dart';
+ import 'package:qinglong_app/utils/sp_utils.dart';
+ 
+ import '../../base/theme.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class IcloudPage extends ConsumerStatefulWidget {
+   const IcloudPage({super.key});
+@@ -946,7 +947,7 @@ class _IcloudPageState extends ConsumerState<IcloudPage>
+         .sourcePath;
+     if (mounted) {
+       Navigator.of(context).push(
+-        CupertinoPageRoute(builder: (context) => FileDirectoryPage(path: path)),
++        QlPageRoute(builder: (context) => FileDirectoryPage(path: path)),
+       );
+     }
+   }
+diff --git a/lib/module/login/login_page.dart b/lib/module/login/login_page.dart
+index 65977d0..3b0bc8c 100644
+--- a/lib/module/login/login_page.dart
++++ b/lib/module/login/login_page.dart
+@@ -21,6 +21,7 @@ import 'package:qinglong_app/utils/utils.dart';
+ import 'package:flip_card/flip_card.dart';
+ 
+ import '../others/change_account_page.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class LoginPage extends ConsumerStatefulWidget {
+   final bool fromAddNewAccount;
+@@ -146,7 +147,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
+                       if (SpUtil.getInt(spVIP, defValue: typeNormal) ==
+                           typeNormal) {
+                         Navigator.of(context).push(
+-                          CupertinoPageRoute(
++                          QlPageRoute(
+                             builder: (context) =>
+                                 const InAppPurchasePage(fromDirectly: true),
+                           ),
+@@ -158,12 +159,7 @@ class LoginPageState extends ConsumerState<LoginPage> {
+                           return;
+                         }
+                         Navigator.of(context).push(
+-                          PageRouteBuilder(
+-                            pageBuilder: (context, animation1, animation2) =>
+-                                const ChangeAccountPage(),
+-                            transitionDuration: Duration.zero,
+-                            reverseTransitionDuration: Duration.zero,
+-                          ),
++                          QlPageRoute(builder: (_) => const ChangeAccountPage()),
+                         );
+                       }
+                     },
 diff --git a/lib/module/others/about_page.dart b/lib/module/others/about_page.dart
-index 9a58e0a..d22a031 100644
+index 9a58e0a..67fe2e2 100644
 --- a/lib/module/others/about_page.dart
 +++ b/lib/module/others/about_page.dart
-@@ -20,12 +20,12 @@ import 'package:url_launcher/url_launcher.dart';
+@@ -19,13 +19,14 @@ import 'package:share_plus/share_plus.dart';
+ import 'package:url_launcher/url_launcher.dart';
  
  import '../../main.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
  
 -const String kRepoUrl = "https://github.com/LinxiDev/qinglong-app";
 +const String kRepoUrl = "https://github.com/i2stay/qinglong";
@@ -21047,6 +21716,24 @@ index 9a58e0a..d22a031 100644
  
  class AboutPage extends ConsumerStatefulWidget {
    const AboutPage({super.key});
+@@ -242,7 +243,7 @@ class _AboutPageState extends ConsumerState<AboutPage>
+             label: "功能介绍",
+             onTap: () {
+               Navigator.of(context).push(
+-                CupertinoPageRoute(
++                QlPageRoute(
+                   builder: (context) =>
+                       const InAppPurchasePage(fromDirectly: true),
+                 ),
+@@ -449,7 +450,7 @@ class _AboutPageState extends ConsumerState<AboutPage>
+                 onPressed: () {
+                   Navigator.of(childContext).pop();
+                   Navigator.of(context).push(
+-                    CupertinoPageRoute(
++                    QlPageRoute(
+                       builder: (context) => const PanelUpgradePage(),
+                     ),
+                   );
 diff --git a/lib/module/others/change_account_page.dart b/lib/module/others/change_account_page.dart
 index 988fe73..f95c6b4 100644
 --- a/lib/module/others/change_account_page.dart
@@ -21080,10 +21767,27 @@ index 988fe73..f95c6b4 100644
            ),
            const SizedBox(width: 12),
 diff --git a/lib/module/others/dependencies/dependency_page.dart b/lib/module/others/dependencies/dependency_page.dart
-index 853a89b..2203449 100644
+index 853a89b..b2eefe4 100644
 --- a/lib/module/others/dependencies/dependency_page.dart
 +++ b/lib/module/others/dependencies/dependency_page.dart
-@@ -310,7 +310,7 @@ class DependcyPageState extends ConsumerState<DependencyPage>
+@@ -18,6 +18,7 @@ import 'package:qinglong_app/module/task/intime_log/intime_dep_log_page.dart';
+ import 'package:qinglong_app/module/task/task_page.dart';
+ import 'package:qinglong_app/utils/extension.dart';
+ import 'package:qinglong_app/utils/utils.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class DependencyPage extends ConsumerStatefulWidget {
+   const DependencyPage({super.key});
+@@ -155,7 +156,7 @@ class DependcyPageState extends ConsumerState<DependencyPage>
+                 }
+                 Navigator.of(context)
+                     .push(
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) => const AddDependencyPage(),
+                       ),
+                     )
+@@ -310,7 +311,7 @@ class DependcyPageState extends ConsumerState<DependencyPage>
                      },
                  body: SlidableAutoCloseBehavior(
                    child: RefreshIndicator(
@@ -21092,6 +21796,54 @@ index 853a89b..2203449 100644
                      notificationPredicate: (_) => true,
                      onRefresh: () async {
                        return model.loadData(
+@@ -373,7 +374,7 @@ class DependcyPageState extends ConsumerState<DependencyPage>
+     }
+     Navigator.of(context)
+         .push(
+-          CupertinoPageRoute(
++          QlPageRoute(
+             builder: (context) => InTimeDepLogPage(v, true, title),
+           ),
+         )
+@@ -973,7 +974,7 @@ class DependencyCell extends ConsumerWidget {
+ 
+     Navigator.of(context)
+         .push(
+-          CupertinoPageRoute(
++          QlPageRoute(
+             builder: (context) => InTimeDepLogPage(v, true, title),
+           ),
+         )
+diff --git a/lib/module/others/file_directory_page.dart b/lib/module/others/file_directory_page.dart
+index 8bcb5c3..b3e3bca 100644
+--- a/lib/module/others/file_directory_page.dart
++++ b/lib/module/others/file_directory_page.dart
+@@ -8,6 +8,7 @@ import 'package:qinglong_app/utils/extension.dart';
+ 
+ import '../../base/theme.dart';
+ import 'scripts/script_code_detail_page.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class FileDirectoryPage extends ConsumerStatefulWidget {
+   final String path;
+@@ -42,7 +43,7 @@ class _FileDirectoryPageState extends ConsumerState<FileDirectoryPage> {
+               }
+               if (isDirectly) {
+                 Navigator.of(context).push(
+-                  CupertinoPageRoute(
++                  QlPageRoute(
+                     builder: (context) => FileDirectoryPage(path: paths[index]),
+                   ),
+                 );
+@@ -51,7 +52,7 @@ class _FileDirectoryPageState extends ConsumerState<FileDirectoryPage> {
+                   String content = await File(paths[index]).readAsString();
+                   if (context.mounted) {
+                     Navigator.of(context).push(
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) => ScriptCodeDetailPage(
+                           title: paths[index]
+                               .replaceAll(widget.path, "")
 diff --git a/lib/module/others/notify_log_page.dart b/lib/module/others/notify_log_page.dart
 index 8d69b38..9a2a331 100644
 --- a/lib/module/others/notify_log_page.dart
@@ -21115,7 +21867,7 @@ index 8d69b38..9a2a331 100644
                      child: filtered.isEmpty
                          ? ListView(
 diff --git a/lib/module/others/other_page.dart b/lib/module/others/other_page.dart
-index 7d9207e..3d04426 100644
+index 7d9207e..1cdd55c 100644
 --- a/lib/module/others/other_page.dart
 +++ b/lib/module/others/other_page.dart
 @@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
@@ -21132,7 +21884,15 @@ index 7d9207e..3d04426 100644
  import 'package:qinglong_app/module/in_app_purchase_page.dart';
  import 'package:qinglong_app/module/others/change_account_page.dart';
  import 'package:qinglong_app/module/others/sort_account_page.dart';
-@@ -81,9 +83,16 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -33,6 +35,7 @@ import '../setting/panel_upgrade_page.dart';
+ import '../setting/system_config_page.dart';
+ import '../task/task_page.dart';
+ import '../update_max_account_page.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class OtherPage extends ConsumerStatefulWidget {
+   const OtherPage({super.key});
+@@ -81,9 +84,16 @@ class OtherPageState extends ConsumerState<OtherPage>
    @override
    Widget build(BuildContext context) {
      return Scaffold(
@@ -21151,7 +21911,7 @@ index 7d9207e..3d04426 100644
          onRefresh: () async {
            await loadPoet();
          },
-@@ -99,9 +108,10 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -99,9 +109,10 @@ class OtherPageState extends ConsumerState<OtherPage>
                children: [
                  Container(
                    width: MediaQuery.of(context).size.width,
@@ -21164,7 +21924,42 @@ index 7d9207e..3d04426 100644
                          ? null
                          : const DecorationImage(
                              image: AssetImage(
-@@ -242,595 +252,168 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -120,7 +131,7 @@ class OtherPageState extends ConsumerState<OtherPage>
+                           if (SpUtil.getInt(spVIP, defValue: typeNormal) ==
+                               typeNormal) {
+                             Navigator.of(context).push(
+-                              CupertinoPageRoute(
++                              QlPageRoute(
+                                 builder: (context) =>
+                                     const InAppPurchasePage(fromDirectly: true),
+                               ),
+@@ -134,15 +145,7 @@ class OtherPageState extends ConsumerState<OtherPage>
+                               return;
+                             }
+                             Navigator.of(context).push(
+-                              PageRouteBuilder(
+-                                pageBuilder: (
+-                                  context,
+-                                  animation1,
+-                                  animation2,
+-                                ) => const ChangeAccountPage(),
+-                                transitionDuration: Duration.zero,
+-                                reverseTransitionDuration: Duration.zero,
+-                              ),
++                              QlPageRoute(builder: (_) => const ChangeAccountPage()),
+                             );
+                           }
+                         },
+@@ -219,7 +222,7 @@ class OtherPageState extends ConsumerState<OtherPage>
+                                     onTap: () {
+                                       if (poetData.isEmpty) return;
+                                       Navigator.of(context).push(
+-                                        CupertinoPageRoute(
++                                        QlPageRoute(
+                                           builder: (context) =>
+                                               PoetPage(data: poetData),
+                                         ),
+@@ -242,595 +245,168 @@ class OtherPageState extends ConsumerState<OtherPage>
                            ],
                          ),
                        ),
@@ -21449,7 +22244,7 @@ index 7d9207e..3d04426 100644
 +                        ).pushNamed(Routes.routeSubscribeList);
 +                      } else {
 +                        Navigator.of(context).push(
-+                          CupertinoPageRoute(
++                          QlPageRoute(
 +                            builder: (context) =>
 +                                const TaskPage(onlyShowPullRepo: true),
                            ),
@@ -21467,15 +22262,15 @@ index 7d9207e..3d04426 100644
 -                        .watch(themeProvider)
 -                        .themeColor
 -                        .settingBordorColor(),
-+                        );
-+                      }
-+                    },
-                   ),
+-                  ),
 -                  width: MediaQuery.of(context).size.width,
 -                  padding: const EdgeInsets.symmetric(
 -                    vertical: 10,
 -                    horizontal: 15,
--                  ),
++                        );
++                      }
++                    },
+                   ),
 -                  child: Column(
 -                    crossAxisAlignment: CrossAxisAlignment.start,
 -                    children: [
@@ -21504,7 +22299,7 @@ index 7d9207e..3d04426 100644
 +                      return;
 +                    }
 +                    Navigator.of(context).push(
-+                      CupertinoPageRoute(
++                      QlPageRoute(
 +                        builder: (context) => const UpdateMaxAccountPage(),
                        ),
 -                      const SizedBox(height: 10),
@@ -21552,7 +22347,7 @@ index 7d9207e..3d04426 100644
 +                  ).useSecretLogined) ...[
 +                    _settingsRow(CupertinoIcons.arrow_up_circle, "面板升级", () {
 +                      Navigator.of(context).push(
-+                        CupertinoPageRoute(
++                        QlPageRoute(
 +                          builder: (context) => const PanelUpgradePage(),
 +                        ),
 +                      );
@@ -21562,7 +22357,7 @@ index 7d9207e..3d04426 100644
 +                      "系统配置",
 +                      () {
 +                        Navigator.of(context).push(
-+                          CupertinoPageRoute(
++                          QlPageRoute(
 +                            builder: (context) => const SystemConfigPage(),
                            ),
 -                        ],
@@ -21604,7 +22399,7 @@ index 7d9207e..3d04426 100644
 +                    ),
 +                    _settingsRow(CupertinoIcons.lock_shield, "两步验证", () {
 +                      Navigator.of(context).push(
-+                        CupertinoPageRoute(
++                        QlPageRoute(
 +                          builder: (context) => const TwoFactorPage(),
                          ),
 +                      );
@@ -21628,7 +22423,7 @@ index 7d9207e..3d04426 100644
 +                _settingsSection("高级功能", [
 +                  _settingsRow(CupertinoIcons.doc_text_search, "扫描依赖", () {
 +                    Navigator.of(context).push(
-+                      CupertinoPageRoute(
++                      QlPageRoute(
 +                        builder: (context) => const ScanPage(),
                        ),
 -                      const SizedBox(height: 10),
@@ -21695,7 +22490,7 @@ index 7d9207e..3d04426 100644
 +                  }),
 +                  _settingsRow(CupertinoIcons.textformat_size, "字体大小", () {
 +                    Navigator.of(context).push(
-+                      CupertinoPageRoute(
++                      QlPageRoute(
 +                        builder: (context) => const TextSizePage(),
                        ),
 -                      const SizedBox(height: 10),
@@ -21738,7 +22533,7 @@ index 7d9207e..3d04426 100644
 +                  if (!SpUtil.getBool(spSingleInstance, defValue: false))
 +                    _settingsRow(CupertinoIcons.arrow_swap, "账号排序", () {
 +                      Navigator.of(context).push(
-+                        CupertinoPageRoute(
++                        QlPageRoute(
 +                          builder: (context) => const SortAccountPage(),
                          ),
 +                      );
@@ -21759,7 +22554,7 @@ index 7d9207e..3d04426 100644
 +                  }),
 +                  _settingsRow(CupertinoIcons.gear_alt, "应用设置", () {
 +                    Navigator.of(context).push(
-+                      CupertinoPageRoute(
++                      QlPageRoute(
 +                        builder: (context) => const AppKeyPage(),
                        ),
 -                      const SizedBox(height: 10),
@@ -21875,7 +22670,7 @@ index 7d9207e..3d04426 100644
 +                  }),
 +                  _settingsRow(CupertinoIcons.envelope, "通知设置", () {
 +                    Navigator.of(context).push(
-+                      CupertinoPageRoute(
++                      QlPageRoute(
 +                        builder: (context) => const PushSettingPage(),
                        ),
 -                    ],
@@ -21890,7 +22685,7 @@ index 7d9207e..3d04426 100644
 +                      "使用client_id方式登录无法修改密码".toast();
 +                    } else {
 +                      Navigator.of(context).push(
-+                        CupertinoPageRoute(
++                        QlPageRoute(
 +                          builder: (context) => const UpdatePasswordPage(),
 +                        ),
 +                      );
@@ -21909,7 +22704,7 @@ index 7d9207e..3d04426 100644
                  SizedBox(
                    height:
                        kBottomNavigationBarHeight +
-@@ -840,6 +423,7 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -840,6 +416,7 @@ class OtherPageState extends ConsumerState<OtherPage>
              ),
            ),
          ),
@@ -21917,7 +22712,7 @@ index 7d9207e..3d04426 100644
        ),
      );
    }
-@@ -1009,6 +593,151 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -1009,6 +586,151 @@ class OtherPageState extends ConsumerState<OtherPage>
      }
    }
  
@@ -21932,7 +22727,7 @@ index 7d9207e..3d04426 100644
 +        behavior: HitTestBehavior.opaque,
 +        onTap: () {
 +          Navigator.of(context).push(
-+            MaterialPageRoute(
++            QlPageRoute(
 +              builder: (_) => _SectionPage(title: title, rows: rows),
 +            ),
 +          );
@@ -22069,7 +22864,7 @@ index 7d9207e..3d04426 100644
    Widget buildOtherFun(String title, String icon, GestureTapCallback onTap) {
      return Container(
        margin: const EdgeInsets.symmetric(horizontal: 2),
-@@ -1076,9 +805,7 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -1076,9 +798,7 @@ class OtherPageState extends ConsumerState<OtherPage>
    }
  
    String getImageByVIPLogo() {
@@ -22080,7 +22875,7 @@ index 7d9207e..3d04426 100644
    }
  
    @override
-@@ -1195,3 +922,54 @@ int getDefaultLogExperiedTime() {
+@@ -1195,3 +915,54 @@ int getDefaultLogExperiedTime() {
    }
    return count;
  }
@@ -22135,11 +22930,49 @@ index 7d9207e..3d04426 100644
 +    );
 +  }
 +}
+diff --git a/lib/module/others/scripts/script_detail_page.dart b/lib/module/others/scripts/script_detail_page.dart
+index f33936b..acb30b7 100644
+--- a/lib/module/others/scripts/script_detail_page.dart
++++ b/lib/module/others/scripts/script_detail_page.dart
+@@ -27,6 +27,7 @@ import '../../config/config_detail_page.dart';
+ import '../../home/system_bean.dart';
+ import 'script_history_page.dart';
+ import 'script_upload_page.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class ScriptDetailPage extends ConsumerStatefulWidget {
+   final String title;
+@@ -75,7 +76,7 @@ class ScriptDetailPageState extends ConsumerState<ScriptDetailPage>
+           );
+ 
+           Navigator.of(context).push(
+-            CupertinoPageRoute(
++            QlPageRoute(
+               builder: (context) => AddTaskPage(
+                 taskBean: TaskBean(
+                   name: widget.title,
+@@ -128,7 +129,7 @@ class ScriptDetailPageState extends ConsumerState<ScriptDetailPage>
+         onTap: () {
+           Navigator.of(context)
+               .push(
+-                CupertinoPageRoute(
++                QlPageRoute(
+                   builder: (context) => ScriptHistoryPage(
+                     filename: widget.title,
+                     path: widget.path ?? "",
 diff --git a/lib/module/others/scripts/script_history_page.dart b/lib/module/others/scripts/script_history_page.dart
-index ba04b64..266a275 100644
+index ba04b64..4abf4d4 100644
 --- a/lib/module/others/scripts/script_history_page.dart
 +++ b/lib/module/others/scripts/script_history_page.dart
-@@ -102,7 +102,7 @@ class _ScriptHistoryPageState extends ConsumerState<ScriptHistoryPage> {
+@@ -13,6 +13,7 @@ import 'package:qinglong_app/utils/extension.dart';
+ import 'package:qinglong_app/utils/utils.dart';
+ 
+ import '../../../main.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ /// 脚本历史版本列表（青龙 v2.23+）
+ ///
+@@ -102,7 +103,7 @@ class _ScriptHistoryPageState extends ConsumerState<ScriptHistoryPage> {
        body: loading
            ? const Center(child: CupertinoActivityIndicator())
            : RefreshIndicator(
@@ -22148,11 +22981,28 @@ index ba04b64..266a275 100644
                onRefresh: loadData,
                child: ListView(
                  padding: const EdgeInsets.fromLTRB(15, 15, 15, 30),
+@@ -225,7 +226,7 @@ class _ScriptHistoryPageState extends ConsumerState<ScriptHistoryPage> {
+           onTap: () {
+             Navigator.of(context)
+                 .push(
+-                  CupertinoPageRoute(
++                  QlPageRoute(
+                     builder: (context) => ScriptHistoryDetailPage(
+                       filename: widget.filename,
+                       path: widget.path,
 diff --git a/lib/module/others/scripts/script_page.dart b/lib/module/others/scripts/script_page.dart
-index f96f48f..1548d53 100644
+index f96f48f..357e496 100644
 --- a/lib/module/others/scripts/script_page.dart
 +++ b/lib/module/others/scripts/script_page.dart
-@@ -185,7 +185,7 @@ class ScriptPageState extends ConsumerState<ScriptPage>
+@@ -20,6 +20,7 @@ import '../../../base/ui/tree/tree_view.dart';
+ import '../../../base/ui/tree/tree_view_controller.dart';
+ import '../../../main.dart';
+ import '../../home/system_bean.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class ScriptPage extends ConsumerStatefulWidget {
+   const ScriptPage({super.key});
+@@ -185,7 +186,7 @@ class ScriptPageState extends ConsumerState<ScriptPage>
                child: list.isEmpty
                    ? const Center(child: LoadingWidget())
                    : RefreshIndicator(
@@ -22161,6 +23011,89 @@ index f96f48f..1548d53 100644
                        onRefresh: () async {
                          await loadData();
                          return Future.value();
+@@ -303,7 +304,7 @@ class ScriptPageState extends ConsumerState<ScriptPage>
+   void addScript() {
+     Navigator.of(context)
+         .push(
+-          CupertinoPageRoute(builder: (context) => const ScriptUploadPage()),
++          QlPageRoute(builder: (context) => const ScriptUploadPage()),
+         )
+         .then((value) {
+           if (value != null && value == true) {
+@@ -314,7 +315,7 @@ class ScriptPageState extends ConsumerState<ScriptPage>
+ 
+   void addFloder() {
+     Navigator.of(context)
+-        .push(CupertinoPageRoute(builder: (context) => const FloderAddPage()))
++        .push(QlPageRoute(builder: (context) => const FloderAddPage()))
+         .then((value) {
+           if (value != null && value == true) {
+             loadData();
+diff --git a/lib/module/others/scripts/script_upload_page.dart b/lib/module/others/scripts/script_upload_page.dart
+index cab3db7..3ff1019 100644
+--- a/lib/module/others/scripts/script_upload_page.dart
++++ b/lib/module/others/scripts/script_upload_page.dart
+@@ -1,4 +1,3 @@
+-import 'package:cupertino_ui/cupertino_ui.dart';
+ import 'package:material_ui/material_ui.dart';
+ import 'package:flutter_easyloading/flutter_easyloading.dart';
+ import 'package:flutter_riverpod/flutter_riverpod.dart';
+@@ -13,6 +12,7 @@ import 'package:path/path.dart';
+ import 'package:qinglong_app/module/task/add_task_page.dart';
+ import 'package:qinglong_app/module/task/task_bean.dart';
+ import 'package:qinglong_app/utils/extension.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class ScriptUploadPage extends ConsumerStatefulWidget {
+   const ScriptUploadPage({super.key});
+@@ -127,7 +127,7 @@ class ScriptUploadPageState extends ConsumerState<ScriptUploadPage> {
+           if (context.mounted) {
+             Navigator.of(context)
+                 .push(
+-                  CupertinoPageRoute(
++                  QlPageRoute(
+                     builder: (context) => AddTaskPage(
+                       taskBean: TaskBean(
+                         name: _nameController.text,
+diff --git a/lib/module/others/task_log/task_log_page.dart b/lib/module/others/task_log/task_log_page.dart
+index f8a3ced..38feba9 100644
+--- a/lib/module/others/task_log/task_log_page.dart
++++ b/lib/module/others/task_log/task_log_page.dart
+@@ -17,6 +17,7 @@ import 'package:qinglong_app/utils/extension.dart';
+ 
+ import '../../../main.dart';
+ import '../../home/system_bean.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class TaskLogPage extends ConsumerStatefulWidget {
+   final String? searchText;
+@@ -256,7 +257,7 @@ class TaskLogPageState extends ConsumerState<TaskLogPage>
+                                                       Navigator.of(
+                                                         context,
+                                                       ).push(
+-                                                        CupertinoPageRoute(
++                                                        QlPageRoute(
+                                                           builder: (context) =>
+                                                               InTimeHistoryLogPage(
+                                                                 path:
+@@ -288,7 +289,7 @@ class TaskLogPageState extends ConsumerState<TaskLogPage>
+                                                     onTap: () {
+                                                       Navigator.of(context)
+                                                           .push(
+-                                                            CupertinoPageRoute(
++                                                            QlPageRoute(
+                                                               builder: (context) =>
+                                                                   InTimeHistoryLogPage(
+                                                                     path:
+@@ -431,7 +432,7 @@ class TaskLogPageState extends ConsumerState<TaskLogPage>
+                                       }
+ 
+                                       Navigator.of(context).push(
+-                                        CupertinoPageRoute(
++                                        QlPageRoute(
+                                           builder: (context) =>
+                                               InTimeHistoryLogPage(
+                                                 path: "",
 diff --git a/lib/module/setting/ip_blacklist_page.dart b/lib/module/setting/ip_blacklist_page.dart
 index 7c2b8e3..433bb55 100644
 --- a/lib/module/setting/ip_blacklist_page.dart
@@ -22442,11 +23375,67 @@ index 5eb89d8..11373a1 100644
                          Padding(
                            padding: const EdgeInsets.symmetric(
                              vertical: 3,
+diff --git a/lib/module/subscribe/subscribe_detail_page.dart b/lib/module/subscribe/subscribe_detail_page.dart
+index 0ba02f8..0efe974 100644
+--- a/lib/module/subscribe/subscribe_detail_page.dart
++++ b/lib/module/subscribe/subscribe_detail_page.dart
+@@ -14,6 +14,7 @@ import 'package:qinglong_app/module/subscribe/subscribe_logs_page.dart';
+ import 'package:qinglong_app/module/task/intime_log/intime_subscribe_log_page.dart';
+ import 'package:qinglong_app/utils/extension.dart';
+ import 'package:qinglong_app/utils/utils.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class SubscribeDetailPage extends ConsumerStatefulWidget {
+   final Map<String, dynamic> taskBean;
+@@ -119,7 +120,7 @@ class TaskDetailPageState extends ConsumerState<SubscribeDetailPage>
+                       return;
+                     }
+                     Navigator.of(context).push(
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) => SubscribeLogsPage(
+                           subscriptionId: id,
+                           title: widget.taskBean["name"]?.toString() ?? "",
+@@ -135,7 +136,7 @@ class TaskDetailPageState extends ConsumerState<SubscribeDetailPage>
+                   onTap: () {
+                     Navigator.of(context)
+                         .push(
+-                          CupertinoPageRoute(
++                          QlPageRoute(
+                             builder: (context) =>
+                                 AddSubscribePage(taskBean: widget.taskBean),
+                           ),
+@@ -430,7 +431,7 @@ class TaskDetailPageState extends ConsumerState<SubscribeDetailPage>
+ 
+   void showLog() {
+     Navigator.of(context).push(
+-      CupertinoPageRoute(
++      QlPageRoute(
+         builder: (context) => InTimeSubscribeLogPage(
+           widget.taskBean["id"],
+           true,
 diff --git a/lib/module/subscribe/subscribe_page.dart b/lib/module/subscribe/subscribe_page.dart
-index 08fbb78..8a953d4 100644
+index 08fbb78..104fdac 100644
 --- a/lib/module/subscribe/subscribe_page.dart
 +++ b/lib/module/subscribe/subscribe_page.dart
-@@ -161,7 +161,7 @@ class SubscribePageState extends ConsumerState<SubscribePage> {
+@@ -18,6 +18,7 @@ import 'package:qinglong_app/module/task/task_viewmodel.dart';
+ import 'package:qinglong_app/utils/utils.dart';
+ 
+ import 'subscribe_viewmodel.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class SubscribePage extends ConsumerStatefulWidget {
+   const SubscribePage({super.key});
+@@ -111,7 +112,7 @@ class SubscribePageState extends ConsumerState<SubscribePage> {
+             onTap: () {
+               Navigator.of(context)
+                   .push(
+-                    CupertinoPageRoute(
++                    QlPageRoute(
+                       builder: (context) =>
+                           const AddSubscribePage(taskBean: {}),
+                     ),
+@@ -161,7 +162,7 @@ class SubscribePageState extends ConsumerState<SubscribePage> {
      WidgetRef ref,
    ) {
      return RefreshIndicator(
@@ -22455,6 +23444,24 @@ index 08fbb78..8a953d4 100644
        onRefresh: () async {
          return model.loadData(context, false);
        },
+@@ -266,7 +267,7 @@ class TaskItemCell extends StatelessWidget {
+               onPressed: (_) {
+                 Navigator.of(context)
+                     .push(
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) => AddSubscribePage(taskBean: bean),
+                       ),
+                     )
+@@ -529,7 +530,7 @@ class TaskItemCell extends StatelessWidget {
+ 
+   void logCron(BuildContext context, WidgetRef ref) {
+     Navigator.of(context).push(
+-      CupertinoPageRoute(
++      QlPageRoute(
+         builder: (context) =>
+             InTimeSubscribeLogPage(bean["id"], true, bean["name"] ?? ""),
+       ),
 diff --git a/lib/module/task/cron_instance_page.dart b/lib/module/task/cron_instance_page.dart
 index c8cc387..ca12eba 100644
 --- a/lib/module/task/cron_instance_page.dart
@@ -22586,10 +23593,18 @@ index 3d3904d..d51f9ee 100644
            appBar: QlAppBar(
              canBack: true,
 diff --git a/lib/module/task/task_detail/task_detail_page.dart b/lib/module/task/task_detail/task_detail_page.dart
-index 6b69090..a1d0d28 100644
+index 6b69090..deceefe 100644
 --- a/lib/module/task/task_detail/task_detail_page.dart
 +++ b/lib/module/task/task_detail/task_detail_page.dart
-@@ -141,29 +141,28 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
+@@ -21,6 +21,7 @@ import 'package:qinglong_app/utils/utils.dart';
+ import 'package:timezone/standalone.dart';
+ 
+ import '../../../base/cron_parse.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class TaskDetailPage extends ConsumerStatefulWidget {
+   final TaskBean taskBean;
+@@ -141,29 +142,28 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
                                return;
                              }
  
@@ -22638,7 +23653,7 @@ index 6b69090..a1d0d28 100644
                            },
                          ),
                        ),
-@@ -280,23 +279,11 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
+@@ -280,23 +280,11 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
                                  .themeColor
                                  .descColor(),
                            ),
@@ -22664,7 +23679,25 @@ index 6b69090..a1d0d28 100644
                              );
                            },
                          ),
-@@ -621,6 +608,25 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
+@@ -399,7 +387,7 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
+                   icon: CupertinoIcons.pencil,
+                   onTap: () {
+                     Navigator.of(context).push(
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) => AddTaskPage(
+                           taskBean: widget.taskBean,
+                           hideUploadFile: true,
+@@ -414,7 +402,7 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
+                   icon: CupertinoIcons.doc_on_doc,
+                   onTap: () {
+                     Navigator.of(context).push(
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) => CronInstancePage(
+                           cronId: "${widget.taskBean.sId}",
+                           cronName: widget.taskBean.name ?? "",
+@@ -621,9 +609,28 @@ class TaskDetailPageState extends ConsumerState<TaskDetailPage>
      );
    }
  
@@ -22689,9 +23722,13 @@ index 6b69090..a1d0d28 100644
 +
    void showLog() {
      Navigator.of(context).push(
-       CupertinoPageRoute(
+-      CupertinoPageRoute(
++      QlPageRoute(
+         builder: (context) => InTimeLogPage(
+           widget.taskBean.sId!,
+           true,
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..5c63359 100644
+index 7cae916..e2f97d9 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -1,6 +1,5 @@
@@ -22711,7 +23748,15 @@ index 7cae916..5c63359 100644
  import 'package:qinglong_app/module/task/add_task_page.dart';
  import 'package:qinglong_app/module/task/intime_log/intime_log_page.dart';
  import 'package:qinglong_app/module/task/task_bean.dart';
-@@ -180,7 +181,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -28,6 +29,7 @@ import '../../base/ui/enable_widget.dart';
+ import '../../base/ui/notify.dart';
+ import '../../base/ui/running_widget.dart';
+ import '../../main.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
+ 
+ class TaskPage extends ConsumerStatefulWidget {
+   final bool loading;
+@@ -180,7 +182,7 @@ class TaskPageState extends ConsumerState<TaskPage>
      }
    }
  
@@ -22720,7 +23765,16 @@ index 7cae916..5c63359 100644
  
    SliverAppBar _buildAppBar(WidgetRef ref, TaskViewModel model) {
      return SliverAppBar(
-@@ -312,7 +313,8 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -234,7 +236,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+                 onPressed: () {
+                   Navigator.of(context)
+                       .push(
+-                        CupertinoPageRoute(
++                        QlPageRoute(
+                           builder: (context) =>
+                               const AddTaskPage(hideUploadFile: false),
+                         ),
+@@ -312,7 +314,8 @@ class TaskPageState extends ConsumerState<TaskPage>
                        },
                    body: RefreshIndicator(
                      key: refreshKey,
@@ -22730,7 +23784,7 @@ index 7cae916..5c63359 100644
                      notificationPredicate: (_) => true,
                      onRefresh: () async {
                        return await model.loadData(context, false);
-@@ -341,7 +343,10 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -341,7 +344,10 @@ class TaskPageState extends ConsumerState<TaskPage>
          FocusScope.of(context).requestFocus(FocusNode());
        },
        child: Scaffold(
@@ -22741,7 +23795,7 @@ index 7cae916..5c63359 100644
            title: (editMode && checkedIds.isNotEmpty)
                ? "当前选中 ${checkedIds.length} 个任务"
                : "定时任务",
-@@ -379,11 +384,12 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -379,11 +385,12 @@ class TaskPageState extends ConsumerState<TaskPage>
              },
            ),
            actions: [
@@ -22759,7 +23813,16 @@ index 7cae916..5c63359 100644
                    CupertinoSheer(
                      title: "从系统 crontab 导入",
                      icon: CupertinoIcons.tray_arrow_down,
-@@ -566,10 +572,24 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -503,7 +510,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+ 
+                 Navigator.of(context)
+                     .push(
+-                      CupertinoPageRoute(
++                      QlPageRoute(
+                         builder: (context) =>
+                             const AddTaskPage(hideUploadFile: false),
+                       ),
+@@ -566,10 +573,24 @@ class TaskPageState extends ConsumerState<TaskPage>
              ),
            ],
          ),
@@ -22785,7 +23848,7 @@ index 7cae916..5c63359 100644
                    return IconTheme(
                      data: const IconThemeData(size: 25),
                      child: NestedScrollView(
-@@ -577,28 +597,28 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -577,28 +598,28 @@ class TaskPageState extends ConsumerState<TaskPage>
                        headerSliverBuilder:
                            (BuildContext context, bool innerBoxIsScrolled) {
                              return [
@@ -22828,7 +23891,7 @@ index 7cae916..5c63359 100644
                          notificationPredicate: (_) => true,
                          onRefresh: () async {
                            return await model.loadData(context, false);
-@@ -626,6 +646,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -626,6 +647,7 @@ class TaskPageState extends ConsumerState<TaskPage>
                    viewModel.loadData(context);
                  },
                ),
@@ -22836,7 +23899,7 @@ index 7cae916..5c63359 100644
        ),
      );
    }
-@@ -693,10 +714,10 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -693,10 +715,10 @@ class TaskPageState extends ConsumerState<TaskPage>
  
    Widget searchCell(WidgetRef context, TaskViewModel model) {
      return Container(
@@ -22850,7 +23913,16 @@ index 7cae916..5c63359 100644
      );
    }
  
-@@ -1064,15 +1085,19 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+@@ -963,7 +985,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+         }
+ 
+         Navigator.of(context).push(
+-          CupertinoPageRoute(
++          QlPageRoute(
+             builder: (context) =>
+                 InTimeLogPage(cronId, false, name, command: command),
+           ),
+@@ -1064,15 +1086,19 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
    @override
    Widget build(BuildContext context) {
      super.build(context);
@@ -22878,7 +23950,7 @@ index 7cae916..5c63359 100644
          TaskBean item = widget.list[index];
          if (widget.searchText.isEmpty ||
              (item.name?.toLowerCase().contains(
-@@ -1115,12 +1140,24 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+@@ -1115,12 +1141,24 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
                  false) ||
              (item.schedule?.contains(widget.searchText.toLowerCase()) ??
                  false)) {
@@ -22909,7 +23981,7 @@ index 7cae916..5c63359 100644
      );
    }
  
-@@ -1149,16 +1186,16 @@ class TaskItemCell extends StatelessWidget {
+@@ -1149,29 +1187,36 @@ class TaskItemCell extends StatelessWidget {
      // 滑动时卡片圆角归零与方形菜单平直对接，关闭后恢复圆角；
      // 边距放 Slidable 外层，保证菜单与卡片同宽、不贴屏幕边缘
      return Padding(
@@ -22929,8 +24001,10 @@ index 7cae916..5c63359 100644
 +              backgroundColor: ref.watch(themeProvider).currentTheme.scaffoldBackgroundColor,
                onPressed: (_) {
                  Navigator.of(context).push(
-                   CupertinoPageRoute(
-@@ -1167,11 +1204,18 @@ class TaskItemCell extends StatelessWidget {
+-                  CupertinoPageRoute(
++                  QlPageRoute(
+                     builder: (context) =>
+                         AddTaskPage(taskBean: bean, hideUploadFile: true),
                    ),
                  );
                },
@@ -22953,7 +24027,7 @@ index 7cae916..5c63359 100644
                onPressed: (_) {
                  WidgetsBinding.instance.endOfFrame.then((timeStamp) {
                    if (context.mounted) {
-@@ -1179,13 +1223,20 @@ class TaskItemCell extends StatelessWidget {
+@@ -1179,13 +1224,20 @@ class TaskItemCell extends StatelessWidget {
                    }
                  });
                },
@@ -22979,7 +24053,7 @@ index 7cae916..5c63359 100644
                onPressed: (_) {
                  WidgetsBinding.instance.endOfFrame.then((timeStamp) {
                    if (context.mounted) {
-@@ -1193,13 +1244,20 @@ class TaskItemCell extends StatelessWidget {
+@@ -1193,13 +1245,20 @@ class TaskItemCell extends StatelessWidget {
                    }
                  });
                },
@@ -23005,7 +24079,7 @@ index 7cae916..5c63359 100644
                onPressed: (_) {
                  WidgetsBinding.instance.endOfFrame.then((timeStamp) {
                    if (context.mounted) {
-@@ -1207,17 +1265,24 @@ class TaskItemCell extends StatelessWidget {
+@@ -1207,17 +1266,24 @@ class TaskItemCell extends StatelessWidget {
                    }
                  });
                },
@@ -23035,7 +24109,7 @@ index 7cae916..5c63359 100644
                onPressed: (_) {
                  if (bean.status! == 1) {
                    startCron(
-@@ -1229,18 +1294,32 @@ class TaskItemCell extends StatelessWidget {
+@@ -1229,18 +1295,32 @@ class TaskItemCell extends StatelessWidget {
                    stopCron(context, ref);
                  }
                },
@@ -23075,7 +24149,7 @@ index 7cae916..5c63359 100644
              ),
            ],
          ),
-@@ -1253,20 +1332,28 @@ class TaskItemCell extends StatelessWidget {
+@@ -1253,20 +1333,28 @@ class TaskItemCell extends StatelessWidget {
                  final bool sliding = paneType != ActionPaneType.none;
                  return Container(
                    decoration: BoxDecoration(
@@ -23116,7 +24190,7 @@ index 7cae916..5c63359 100644
                  );
                },
                child: Material(
-@@ -1373,11 +1460,11 @@ class TaskItemCell extends StatelessWidget {
+@@ -1373,11 +1461,11 @@ class TaskItemCell extends StatelessWidget {
                                    Material(
                                      color: Colors.transparent,
                                      child: Text(
@@ -23132,7 +24206,7 @@ index 7cae916..5c63359 100644
                                              ),
                                        maxLines: 1,
                                        style: TextStyle(
-@@ -1393,59 +1480,37 @@ class TaskItemCell extends StatelessWidget {
+@@ -1393,59 +1481,37 @@ class TaskItemCell extends StatelessWidget {
                                  ],
                                ),
                                const SizedBox(height: 8),
@@ -23221,7 +24295,16 @@ index 7cae916..5c63359 100644
                                ),
                              ],
                            ),
-@@ -1578,8 +1643,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1494,7 +1560,7 @@ class TaskItemCell extends StatelessWidget {
+   void logCron(BuildContext context, WidgetRef ref) {
+     Navigator.of(context)
+         .push(
+-          CupertinoPageRoute(
++          QlPageRoute(
+             builder: (context) => InTimeLogPage(
+               bean.sId!,
+               true,
+@@ -1578,8 +1644,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    final TabController tabController;
    final WidgetRef ref;
    final bool editMode;
@@ -23237,7 +24320,7 @@ index 7cae916..5c63359 100644
  
    @override
    Widget build(
-@@ -1587,74 +1658,11 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1587,74 +1659,11 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
      double shrinkOffset,
      bool overlapsContent,
    ) {
@@ -23317,7 +24400,7 @@ index 7cae916..5c63359 100644
      );
    }
  
-@@ -1664,10 +1672,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1664,10 +1673,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    }
  
    @override
@@ -23330,7 +24413,7 @@ index 7cae916..5c63359 100644
  }
  
  class EditModeButton extends ConsumerWidget {
-@@ -1715,3 +1723,12 @@ class EditModeButton extends ConsumerWidget {
+@@ -1715,3 +1724,12 @@ class EditModeButton extends ConsumerWidget {
      );
    }
  }
@@ -23357,7 +24440,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..5af5c25 100644
+index 358100b..419d9ab 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -23365,10 +24448,80 @@ index 358100b..5af5c25 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.77+177
++version: 1.0.78+178
  
  environment:
    sdk: ^3.14.0
+diff --git a/test/back_gesture_route_test.dart b/test/back_gesture_route_test.dart
+new file mode 100644
+index 0000000..037b838
+--- /dev/null
++++ b/test/back_gesture_route_test.dart
+@@ -0,0 +1,64 @@
++import 'package:flutter_test/flutter_test.dart';
++import 'package:material_ui/material_ui.dart';
++import 'package:qinglong_app/base/ui/back_gesture_route.dart';
++
++void main() {
++  testWidgets('边缘 30px 起手左滑返回（系统默认 20px 外）', (tester) async {
++    await tester.pumpWidget(
++      MaterialApp(
++        home: Builder(
++          builder: (context) => Scaffold(
++            body: Center(
++              child: TextButton(
++                onPressed: () => Navigator.of(context).push(
++                  QlPageRoute(
++                    builder: (_) =>
++                        const Scaffold(body: Center(child: Text('second'))),
++                  ),
++                ),
++                child: const Text('go'),
++              ),
++            ),
++          ),
++        ),
++      ),
++    );
++    await tester.tap(find.text('go'));
++    await tester.pumpAndSettle();
++    expect(find.text('second'), findsOneWidget);
++
++    // 从距左边缘 30px 处起手向右拖（旧系统 20px 区外，原本滑不动）
++    await tester.dragFrom(const Offset(30, 300), const Offset(520, 0));
++    await tester.pumpAndSettle();
++    expect(find.text('second'), findsNothing);
++    expect(find.text('go'), findsOneWidget);
++  });
++
++  testWidgets('屏幕中部起手不触发返回', (tester) async {
++    await tester.pumpWidget(
++      MaterialApp(
++        home: Builder(
++          builder: (context) => Scaffold(
++            body: Center(
++              child: TextButton(
++                onPressed: () => Navigator.of(context).push(
++                  QlPageRoute(
++                    builder: (_) =>
++                        const Scaffold(body: Center(child: Text('second'))),
++                  ),
++                ),
++                child: const Text('go'),
++              ),
++            ),
++          ),
++        ),
++      ),
++    );
++    await tester.tap(find.text('go'));
++    await tester.pumpAndSettle();
++
++    await tester.dragFrom(const Offset(200, 300), const Offset(320, 0));
++    await tester.pumpAndSettle();
++    expect(find.text('second'), findsOneWidget);
++  });
++}
 diff --git a/test/search_header_geometry_test.dart b/test/search_header_geometry_test.dart
 new file mode 100644
 index 0000000..dcd4085
