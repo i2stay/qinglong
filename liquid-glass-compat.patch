@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..49c79c6 100644
+index 767b641..67820a6 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..49c79c6 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 158;
++				CURRENT_PROJECT_VERSION = 159;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..49c79c6 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.58;
++				MARKETING_VERSION = 1.0.59;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..49c79c6 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 158;
++				CURRENT_PROJECT_VERSION = 159;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..49c79c6 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.58;
++				MARKETING_VERSION = 1.0.59;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..49c79c6 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 158;
++				CURRENT_PROJECT_VERSION = 159;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..49c79c6 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.58;
++				MARKETING_VERSION = 1.0.59;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -18579,7 +18579,7 @@ index 26eb427..61e7dcb 100644
      return Padding(
        padding: margin,
 diff --git a/lib/base/ui/search_cell.dart b/lib/base/ui/search_cell.dart
-index 5b0526b..6597720 100644
+index 5b0526b..b5f1763 100644
 --- a/lib/base/ui/search_cell.dart
 +++ b/lib/base/ui/search_cell.dart
 @@ -1,12 +1,19 @@
@@ -18671,13 +18671,70 @@ index 5b0526b..6597720 100644
          child: Image.asset(
            "assets/images/icon_search.png",
            width: 18,
-@@ -83,5 +106,8 @@ class _SearchCellState extends ConsumerState<SearchCell> {
+@@ -83,5 +106,65 @@ class _SearchCellState extends ConsumerState<SearchCell> {
        ),
        placeholder: "搜索",
      );
 +    if (!widget.glass) return field;
 +    // 原生玻璃胶囊：高度 44，圆角 = 高度一半
 +    return SizedBox(height: 44, child: GlassCard(radius: 22, child: field));
++  }
++}
++
++/// LCSign 同款搜索框滚动隐藏：列表上滑超过阈值动画上移淡出，
++/// 下滑或回顶部动画出现。输入中（键盘弹出/有搜索词）由调用方
++/// forceVisible 强制显示。玻璃胶囊样式不变。
++mixin SearchHideOnScrollMixin<T extends StatefulWidget> on State<T> {
++  bool _searchVisible = true;
++  double _scrollAccum = 0;
++
++  void showGlassSearch() {
++    _scrollAccum = 0;
++    if (!_searchVisible && mounted) {
++      setState(() => _searchVisible = true);
++    }
++  }
++
++  bool handleSearchScroll(ScrollNotification notification) {
++    if (notification is! ScrollUpdateNotification) return false;
++    if (notification.metrics.axis != Axis.vertical) return false;
++    final double delta = notification.scrollDelta ?? 0;
++    if (delta == 0) return false;
++    // 回到顶部直接出现
++    if (notification.metrics.pixels <=
++        notification.metrics.minScrollExtent + 1) {
++      showGlassSearch();
++      return false;
++    }
++    if ((_scrollAccum > 0) != (delta > 0)) _scrollAccum = 0;
++    _scrollAccum += delta;
++    if (_scrollAccum > 32 && _searchVisible) {
++      setState(() => _searchVisible = false);
++    } else if (_scrollAccum < -32 && !_searchVisible) {
++      setState(() => _searchVisible = true);
++    }
++    return false;
++  }
++
++  Widget animatedGlassSearch({
++    required Widget child,
++    required bool forceVisible,
++  }) {
++    final bool visible = _searchVisible || forceVisible;
++    return IgnorePointer(
++      ignoring: !visible,
++      child: AnimatedSlide(
++        offset: visible ? Offset.zero : const Offset(0, -1.6),
++        duration: const Duration(milliseconds: 200),
++        curve: Curves.easeOut,
++        child: AnimatedOpacity(
++          opacity: visible ? 1 : 0,
++          duration: const Duration(milliseconds: 200),
++          curve: Curves.easeOut,
++          child: child,
++        ),
++      ),
++    );
    }
  }
 diff --git a/lib/base/ui/whole_page_glass.dart b/lib/base/ui/whole_page_glass.dart
@@ -19919,7 +19976,7 @@ index d3d623b..f9f70f2 100644
 +      old.percent != percent || old.trackColor != trackColor;
  }
 diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
-index 98443ee..25c7c2e 100644
+index 98443ee..140f715 100644
 --- a/lib/module/env/env_page.dart
 +++ b/lib/module/env/env_page.dart
 @@ -12,9 +12,12 @@ import 'package:qinglong_app/base/base_state_widget.dart';
@@ -19935,7 +19992,24 @@ index 98443ee..25c7c2e 100644
  import 'package:qinglong_app/module/env/add_env_page.dart';
  import 'package:qinglong_app/module/env/env_bean.dart';
  import 'package:qinglong_app/module/env/env_viewmodel.dart';
-@@ -120,19 +123,6 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -32,7 +35,7 @@ class EnvPage extends ConsumerStatefulWidget {
+ }
+ 
+ class EnvPageState extends ConsumerState<EnvPage>
+-    with TickerProviderStateMixin {
++    with TickerProviderStateMixin, SearchHideOnScrollMixin {
+   String currentState = EnvViewModel.allStr;
+   TextEditingController searchText = TextEditingController();
+   TabController? _tabController;
+@@ -92,6 +95,7 @@ class EnvPageState extends ConsumerState<EnvPage>
+ 
+     super.initState();
+     searchText.addListener(() {
++      showGlassSearch();
+       setState(() {});
+ 
+       /// 官方支持 searchValue 服务端过滤，输入停止后 350ms 重新拉取
+@@ -120,19 +124,6 @@ class EnvPageState extends ConsumerState<EnvPage>
  
    double searchCellHeight = 55;
  
@@ -19955,7 +20029,7 @@ index 98443ee..25c7c2e 100644
    @override
    Widget build(BuildContext context) {
      return GestureDetector(
-@@ -141,6 +131,8 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -141,6 +132,8 @@ class EnvPageState extends ConsumerState<EnvPage>
          FocusScope.of(context).requestFocus(FocusNode());
        },
        child: Scaffold(
@@ -19964,7 +20038,7 @@ index 98443ee..25c7c2e 100644
          appBar: QlAppBar(
            title: (editMode && checkedIds.isNotEmpty)
                ? "当前选中 ${checkedIds.length} 个变量"
-@@ -313,25 +305,45 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -313,25 +306,47 @@ class EnvPageState extends ConsumerState<EnvPage>
                ),
            ],
          ),
@@ -19977,7 +20051,9 @@ index 98443ee..25c7c2e 100644
 -            return NestedScrollView(
 +            return Stack(
 +              children: [
-+                NestedScrollView(
++                NotificationListener<ScrollNotification>(
++                  onNotification: handleSearchScroll,
++                  child: NestedScrollView(
                controller: _scrollController,
                headerSliverBuilder:
                    (BuildContext context, bool innerBoxIsScrolled) {
@@ -20014,7 +20090,7 @@ index 98443ee..25c7c2e 100644
                            ),
                          ),
                        ),
-@@ -339,7 +351,7 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -339,7 +354,7 @@ class EnvPageState extends ConsumerState<EnvPage>
                    },
                body: RefreshIndicator(
                  key: refreshKey,
@@ -20023,23 +20099,29 @@ index 98443ee..25c7c2e 100644
                  notificationPredicate: (_) {
                    return true;
                  },
-@@ -398,6 +410,15 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -398,6 +413,21 @@ class EnvPageState extends ConsumerState<EnvPage>
                    ),
                  ),
                ),
 +                ),
-+                // 液态玻璃搜索框固定顶栏下方，列表从其下穿过
++                ),
++                // 液态玻璃搜索框顶栏下方，上滑隐藏下滑出现
 +                Positioned(
 +                  top: glassTopInset(context),
 +                  left: 0,
 +                  right: 0,
-+                  child: searchCell(context, ref, model),
++                  child: animatedGlassSearch(
++                    forceVisible:
++                        MediaQuery.viewInsetsOf(context).bottom > 0 ||
++                        searchText.text.isNotEmpty,
++                    child: searchCell(context, ref, model),
++                  ),
 +                ),
 +              ],
              );
            },
            model: SingleAccountPageState.ofEnvProvider(context)(
-@@ -406,6 +427,7 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -406,6 +436,7 @@ class EnvPageState extends ConsumerState<EnvPage>
            onReady: (viewModel) {
              viewModel.loadData(context);
            },
@@ -20047,7 +20129,7 @@ index 98443ee..25c7c2e 100644
          ),
        ),
      );
-@@ -413,10 +435,10 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -413,10 +444,10 @@ class EnvPageState extends ConsumerState<EnvPage>
  
    Widget searchCell(BuildContext context, WidgetRef ref, EnvViewModel model) {
      return Container(
@@ -20061,7 +20143,7 @@ index 98443ee..25c7c2e 100644
      );
    }
  
-@@ -697,10 +719,10 @@ class EnvItemCell extends StatelessWidget {
+@@ -697,10 +728,10 @@ class EnvItemCell extends StatelessWidget {
          key: ValueKey(bean.sId),
          endActionPane: ActionPane(
            motion: const StretchMotion(),
@@ -20075,7 +20157,7 @@ index 98443ee..25c7c2e 100644
                onPressed: (_) {
                  Navigator.of(context)
                      .push(
-@@ -720,26 +742,47 @@ class EnvItemCell extends StatelessWidget {
+@@ -720,26 +751,47 @@ class EnvItemCell extends StatelessWidget {
                        }
                      });
                },
@@ -20134,7 +20216,7 @@ index 98443ee..25c7c2e 100644
              ),
            ],
          ),
-@@ -751,7 +794,9 @@ class EnvItemCell extends StatelessWidget {
+@@ -751,7 +803,9 @@ class EnvItemCell extends StatelessWidget {
                  final bool sliding = paneType != ActionPaneType.none;
                  return Container(
                    decoration: BoxDecoration(
@@ -20145,7 +20227,7 @@ index 98443ee..25c7c2e 100644
                      borderRadius: BorderRadius.circular(sliding ? 0 : 14),
                      border: sliding
                          ? Border.all(color: Colors.transparent)
-@@ -1212,9 +1257,12 @@ class _EnvListViewState extends ConsumerState<EnvListView>
+@@ -1212,9 +1266,12 @@ class _EnvListViewState extends ConsumerState<EnvListView>
      super.build(context);
  
      return ListView.builder(
@@ -20160,7 +20242,7 @@ index 98443ee..25c7c2e 100644
        ),
        shrinkWrap: true,
        physics: const NeverScrollableScrollPhysics(),
-@@ -1301,9 +1349,12 @@ class _EnvRecordListViewState extends ConsumerState<EnvRecordListView>
+@@ -1301,9 +1358,12 @@ class _EnvRecordListViewState extends ConsumerState<EnvRecordListView>
      return ReorderableListView(
        shrinkWrap: true,
        physics: const NeverScrollableScrollPhysics(),
@@ -20175,7 +20257,7 @@ index 98443ee..25c7c2e 100644
        ),
        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
        onReorderItem: (int oldIndex, int newIndex) {
-@@ -1336,8 +1387,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1336,8 +1396,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    final WidgetRef ref;
  
    final bool editMode;
@@ -20187,7 +20269,7 @@ index 98443ee..25c7c2e 100644
  
    @override
    Widget build(
-@@ -1345,12 +1398,15 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1345,12 +1407,15 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
      double shrinkOffset,
      bool overlapsContent,
    ) {
@@ -20204,7 +20286,7 @@ index 98443ee..25c7c2e 100644
            child: Padding(
              padding: const EdgeInsets.only(
                left: 15,
-@@ -1386,11 +1442,18 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1386,11 +1451,18 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
                  ),
                },
                decoration: BoxDecoration(
@@ -20225,7 +20307,7 @@ index 98443ee..25c7c2e 100644
                  borderRadius: BorderRadius.circular(6),
                ),
                duration: const Duration(milliseconds: 300),
-@@ -1411,8 +1474,8 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1411,8 +1483,8 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    }
  
    @override
@@ -22062,7 +22144,7 @@ index 6b69090..a1d0d28 100644
      Navigator.of(context).push(
        CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..93b2771 100644
+index 7cae916..50e7829 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -16,6 +16,7 @@ import 'package:qinglong_app/base/theme.dart';
@@ -22073,7 +22155,24 @@ index 7cae916..93b2771 100644
  import 'package:qinglong_app/module/task/add_task_page.dart';
  import 'package:qinglong_app/module/task/intime_log/intime_log_page.dart';
  import 'package:qinglong_app/module/task/task_bean.dart';
-@@ -341,6 +342,8 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -44,7 +45,7 @@ class TaskPage extends ConsumerStatefulWidget {
+ }
+ 
+ class TaskPageState extends ConsumerState<TaskPage>
+-    with TickerProviderStateMixin, WidgetsBindingObserver {
++    with TickerProviderStateMixin, WidgetsBindingObserver, SearchHideOnScrollMixin {
+   TextEditingController searchText = TextEditingController();
+ 
+   TabController? _tabController;
+@@ -123,6 +124,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+     _scrollController.addListener(_onScrollLoadMore);
+     _tabController!.addListener(_onTabChanged);
+     searchText.addListener(() {
++      showGlassSearch();
+       setState(() {});
+ 
+       /// 官方支持 searchValue 服务端过滤，输入停止后 350ms 重新拉取
+@@ -341,6 +343,8 @@ class TaskPageState extends ConsumerState<TaskPage>
          FocusScope.of(context).requestFocus(FocusNode());
        },
        child: Scaffold(
@@ -22082,7 +22181,7 @@ index 7cae916..93b2771 100644
          appBar: QlAppBar(
            title: (editMode && checkedIds.isNotEmpty)
                ? "当前选中 ${checkedIds.length} 个任务"
-@@ -379,11 +382,12 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -379,11 +383,12 @@ class TaskPageState extends ConsumerState<TaskPage>
              },
            ),
            actions: [
@@ -22100,7 +22199,7 @@ index 7cae916..93b2771 100644
                    CupertinoSheer(
                      title: "从系统 crontab 导入",
                      icon: CupertinoIcons.tray_arrow_down,
-@@ -566,30 +570,55 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -566,30 +571,57 @@ class TaskPageState extends ConsumerState<TaskPage>
              ),
            ],
          ),
@@ -22115,7 +22214,9 @@ index 7cae916..93b2771 100644
 -                  return IconTheme(
 +                  return Stack(
 +                    children: [
-+                      IconTheme(
++                      NotificationListener<ScrollNotification>(
++                        onNotification: handleSearchScroll,
++                        child: IconTheme(
                      data: const IconThemeData(size: 25),
                      child: NestedScrollView(
                        controller: _scrollController,
@@ -22160,7 +22261,7 @@ index 7cae916..93b2771 100644
                                    ),
                                  ),
                                ),
-@@ -597,7 +626,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -597,7 +629,7 @@ class TaskPageState extends ConsumerState<TaskPage>
                            },
                        body: RefreshIndicator(
                          key: refreshKey,
@@ -22169,23 +22270,29 @@ index 7cae916..93b2771 100644
                          color: Theme.of(context).primaryColor,
                          notificationPredicate: (_) => true,
                          onRefresh: () async {
-@@ -617,6 +646,15 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -617,6 +649,21 @@ class TaskPageState extends ConsumerState<TaskPage>
                          ),
                        ),
                      ),
 +                      ),
-+                      // 液态玻璃搜索框固定顶栏下方，列表从其下穿过
++                      ),
++                      // 液态玻璃搜索框顶栏下方，上滑隐藏下滑出现
 +                      Positioned(
 +                        top: glassTopInset(context),
 +                        left: 0,
 +                        right: 0,
-+                        child: searchCell(ref, model),
++                        child: animatedGlassSearch(
++                          forceVisible:
++                              MediaQuery.viewInsetsOf(context).bottom > 0 ||
++                              searchText.text.isNotEmpty,
++                          child: searchCell(ref, model),
++                        ),
 +                      ),
 +                    ],
                    );
                  },
                  model: SingleAccountPageState.ofTaskProvider(context)(
-@@ -626,6 +664,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -626,6 +673,7 @@ class TaskPageState extends ConsumerState<TaskPage>
                    viewModel.loadData(context);
                  },
                ),
@@ -22193,7 +22300,7 @@ index 7cae916..93b2771 100644
        ),
      );
    }
-@@ -693,10 +732,10 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -693,10 +741,10 @@ class TaskPageState extends ConsumerState<TaskPage>
  
    Widget searchCell(WidgetRef context, TaskViewModel model) {
      return Container(
@@ -22207,7 +22314,7 @@ index 7cae916..93b2771 100644
      );
    }
  
-@@ -1064,15 +1103,21 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+@@ -1064,15 +1112,21 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
    @override
    Widget build(BuildContext context) {
      super.build(context);
@@ -22237,7 +22344,7 @@ index 7cae916..93b2771 100644
          TaskBean item = widget.list[index];
          if (widget.searchText.isEmpty ||
              (item.name?.toLowerCase().contains(
-@@ -1115,12 +1160,24 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
+@@ -1115,12 +1169,24 @@ class _ListBodyState extends ConsumerState<ListBodyWidget>
                  false) ||
              (item.schedule?.contains(widget.searchText.toLowerCase()) ??
                  false)) {
@@ -22268,7 +22375,7 @@ index 7cae916..93b2771 100644
      );
    }
  
-@@ -1149,16 +1206,16 @@ class TaskItemCell extends StatelessWidget {
+@@ -1149,16 +1215,16 @@ class TaskItemCell extends StatelessWidget {
      // 滑动时卡片圆角归零与方形菜单平直对接，关闭后恢复圆角；
      // 边距放 Slidable 外层，保证菜单与卡片同宽、不贴屏幕边缘
      return Padding(
@@ -22289,7 +22396,7 @@ index 7cae916..93b2771 100644
                onPressed: (_) {
                  Navigator.of(context).push(
                    CupertinoPageRoute(
-@@ -1167,11 +1224,18 @@ class TaskItemCell extends StatelessWidget {
+@@ -1167,11 +1233,18 @@ class TaskItemCell extends StatelessWidget {
                    ),
                  );
                },
@@ -22312,7 +22419,7 @@ index 7cae916..93b2771 100644
                onPressed: (_) {
                  WidgetsBinding.instance.endOfFrame.then((timeStamp) {
                    if (context.mounted) {
-@@ -1179,13 +1243,20 @@ class TaskItemCell extends StatelessWidget {
+@@ -1179,13 +1252,20 @@ class TaskItemCell extends StatelessWidget {
                    }
                  });
                },
@@ -22338,7 +22445,7 @@ index 7cae916..93b2771 100644
                onPressed: (_) {
                  WidgetsBinding.instance.endOfFrame.then((timeStamp) {
                    if (context.mounted) {
-@@ -1193,13 +1264,20 @@ class TaskItemCell extends StatelessWidget {
+@@ -1193,13 +1273,20 @@ class TaskItemCell extends StatelessWidget {
                    }
                  });
                },
@@ -22364,7 +22471,7 @@ index 7cae916..93b2771 100644
                onPressed: (_) {
                  WidgetsBinding.instance.endOfFrame.then((timeStamp) {
                    if (context.mounted) {
-@@ -1207,17 +1285,24 @@ class TaskItemCell extends StatelessWidget {
+@@ -1207,17 +1294,24 @@ class TaskItemCell extends StatelessWidget {
                    }
                  });
                },
@@ -22394,7 +22501,7 @@ index 7cae916..93b2771 100644
                onPressed: (_) {
                  if (bean.status! == 1) {
                    startCron(
-@@ -1229,18 +1314,32 @@ class TaskItemCell extends StatelessWidget {
+@@ -1229,18 +1323,32 @@ class TaskItemCell extends StatelessWidget {
                    stopCron(context, ref);
                  }
                },
@@ -22434,7 +22541,7 @@ index 7cae916..93b2771 100644
              ),
            ],
          ),
-@@ -1253,20 +1352,28 @@ class TaskItemCell extends StatelessWidget {
+@@ -1253,20 +1361,28 @@ class TaskItemCell extends StatelessWidget {
                  final bool sliding = paneType != ActionPaneType.none;
                  return Container(
                    decoration: BoxDecoration(
@@ -22475,7 +22582,7 @@ index 7cae916..93b2771 100644
                  );
                },
                child: Material(
-@@ -1373,11 +1480,11 @@ class TaskItemCell extends StatelessWidget {
+@@ -1373,11 +1489,11 @@ class TaskItemCell extends StatelessWidget {
                                    Material(
                                      color: Colors.transparent,
                                      child: Text(
@@ -22491,7 +22598,7 @@ index 7cae916..93b2771 100644
                                              ),
                                        maxLines: 1,
                                        style: TextStyle(
-@@ -1393,59 +1500,37 @@ class TaskItemCell extends StatelessWidget {
+@@ -1393,59 +1509,37 @@ class TaskItemCell extends StatelessWidget {
                                  ],
                                ),
                                const SizedBox(height: 8),
@@ -22507,7 +22614,20 @@ index 7cae916..93b2771 100644
 -                                          .descColor(),
 -                                      fontSize: 12,
 -                                    ),
--                                  ),
++                              // 第二、三行：定时规则、命令各一行（平铺列表样式）
++                              Align(
++                                alignment: Alignment.centerLeft,
++                                child: Text(
++                                  bean.schedule ?? "",
++                                  maxLines: 1,
++                                  overflow: TextOverflow.ellipsis,
++                                  style: TextStyle(
++                                    color: ref
++                                        .watch(themeProvider)
++                                        .themeColor
++                                        .descColor(),
++                                    fontSize: 13,
+                                   ),
 -                                  const SizedBox(width: 6),
 -                                  Expanded(
 -                                    child: Material(
@@ -22525,20 +22645,7 @@ index 7cae916..93b2771 100644
 -                                        ),
 -                                      ),
 -                                    ),
-+                              // 第二、三行：定时规则、命令各一行（平铺列表样式）
-+                              Align(
-+                                alignment: Alignment.centerLeft,
-+                                child: Text(
-+                                  bean.schedule ?? "",
-+                                  maxLines: 1,
-+                                  overflow: TextOverflow.ellipsis,
-+                                  style: TextStyle(
-+                                    color: ref
-+                                        .watch(themeProvider)
-+                                        .themeColor
-+                                        .descColor(),
-+                                    fontSize: 13,
-                                   ),
+-                                  ),
 -                                  const SizedBox(width: 8),
 -                                  // Expanded（tight）保证命令真正右对齐
 -                                  Expanded(
@@ -22580,7 +22687,7 @@ index 7cae916..93b2771 100644
                                ),
                              ],
                            ),
-@@ -1578,8 +1663,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1578,8 +1672,14 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    final TabController tabController;
    final WidgetRef ref;
    final bool editMode;
@@ -22596,7 +22703,7 @@ index 7cae916..93b2771 100644
  
    @override
    Widget build(
-@@ -1587,12 +1678,15 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1587,12 +1687,15 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
      double shrinkOffset,
      bool overlapsContent,
    ) {
@@ -22613,7 +22720,7 @@ index 7cae916..93b2771 100644
            child: Padding(
              padding: const EdgeInsets.only(
                left: 15,
-@@ -1639,11 +1733,18 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1639,11 +1742,18 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
                  ),
                },
                decoration: BoxDecoration(
@@ -22634,7 +22741,7 @@ index 7cae916..93b2771 100644
                  borderRadius: BorderRadius.circular(6),
                ),
                duration: const Duration(milliseconds: 300),
-@@ -1664,10 +1765,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+@@ -1664,10 +1774,10 @@ class SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
    }
  
    @override
@@ -22647,7 +22754,7 @@ index 7cae916..93b2771 100644
  }
  
  class EditModeButton extends ConsumerWidget {
-@@ -1715,3 +1816,12 @@ class EditModeButton extends ConsumerWidget {
+@@ -1715,3 +1825,12 @@ class EditModeButton extends ConsumerWidget {
      );
    }
  }
@@ -22674,7 +22781,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..92abf01 100644
+index 358100b..d861fed 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -22682,7 +22789,7 @@ index 358100b..92abf01 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.58+158
++version: 1.0.59+159
  
  environment:
    sdk: ^3.14.0
