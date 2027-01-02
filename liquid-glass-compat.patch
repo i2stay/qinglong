@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..2731516 100644
+index 767b641..d38e7a9 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..2731516 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 178;
++				CURRENT_PROJECT_VERSION = 179;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..2731516 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.78;
++				MARKETING_VERSION = 1.0.79;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..2731516 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 178;
++				CURRENT_PROJECT_VERSION = 179;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..2731516 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.78;
++				MARKETING_VERSION = 1.0.79;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..2731516 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 178;
++				CURRENT_PROJECT_VERSION = 179;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..2731516 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.78;
++				MARKETING_VERSION = 1.0.79;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -17623,10 +17623,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..74d0408
+index 0000000..ae88341
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,478 @@
+@@ -0,0 +1,512 @@
 +import Flutter
 +import UIKit
 +
@@ -17981,6 +17981,7 @@ index 0000000..74d0408
 +    bar.isUserInteractionEnabled = enabled
 +    // 3 段也要满宽（接近搜索框），不要居中窄胶囊
 +    bar.itemPositioning = .fill
++    bar.itemSpacing = 0
 +    if !titles.isEmpty {
 +      bar.itemWidth = frame.width / scale / CGFloat(titles.count)
 +    }
@@ -18020,15 +18021,9 @@ index 0000000..74d0408
 +    // 3 段/4 段都撑到与搜索框同宽 (容器宽减左右边距由系统内缩)
 +    container.onLayout = { [weak self] in
 +      guard let self else { return }
-+      let count = self.tabBarController.viewControllers?.count ?? 0
-+      let w = self.container.bounds.width
-+      guard count > 0, w > 0 else { return }
-+      let bar = self.tabBarController.tabBar
-+      bar.itemPositioning = .fill
-+      let target = (w - 30) / self.scale / CGFloat(count)
-+      if abs(bar.itemWidth - target) > 0.5 {
-+        bar.itemWidth = target
-+      }
++      self.stretchToFill()
++      // 首帧 tabBar 子视图可能未布局完, 下一 runloop 再量一次
++      DispatchQueue.main.async { [weak self] in self?.stretchToFill() }
 +    }
 +    // tabBar 置顶, placeholder 内容视图不挡点按
 +    host.bringSubviewToFront(bar)
@@ -18059,6 +18054,7 @@ index 0000000..74d0408
 +          }
 +          self.tabBarController.view.bringSubviewToFront(
 +            self.tabBarController.tabBar)
++          DispatchQueue.main.async { [weak self] in self?.stretchToFill() }
 +        }
 +      case "setEnabled":
 +        self.enabled = dict["enabled"] as? Bool ?? true
@@ -18071,6 +18067,44 @@ index 0000000..74d0408
 +        break
 +      }
 +      result(nil)
++    }
++  }
++
++  /// iOS 26 悬浮栏按内容定宽, itemWidth 对 3 段不生效 (居中窄胶囊)。
++  /// 改非等比 transform: 量 tabBar 内按钮并集的真实宽, scaleX 拉到
++  /// 与搜索框同宽 (容器宽-30), scaleY 不变; 已满宽 (任务 4 段/旧系统)
++  /// 时 scaleX 不小于原缩放则保持等比, 透镜不变形。
++  private func stretchToFill() {
++    let count = tabBarController.viewControllers?.count ?? 0
++    let w = container.bounds.width
++    guard count > 0, w > 30 else { return }
++    let bar = tabBarController.tabBar
++    bar.itemPositioning = .fill
++    bar.itemSpacing = 0
++    let target = (w - 30) / scale / CGFloat(count)
++    if abs(bar.itemWidth - target) > 0.5 {
++      bar.itemWidth = target
++    }
++    guard let host = tabBarController.view else { return }
++    // 按钮并集宽 (host 坐标系, 未缩放)
++    var union = CGRect.null
++    func walk(_ v: UIView) {
++      for sub in v.subviews {
++        if sub is UIControl, sub.bounds.width > 0 {
++          union = union.union(sub.convert(sub.bounds, to: host))
++        }
++        walk(sub)
++      }
++    }
++    walk(bar)
++    guard !union.isNull, union.width > 0 else { return }
++    // 视觉宽 = union.width * scaleX, 目标与搜索框同宽 w-30
++    var scaleX = (w - 30) / union.width
++    // 只拉伸不压缩; 上限防字体拉太离谱
++    scaleX = min(max(scaleX, scale), scale * 1.6)
++    let current = host.transform.a
++    if abs(current - scaleX) > 0.01 {
++      host.transform = CGAffineTransform(scaleX: scaleX, y: scale)
 +    }
 +  }
 +
@@ -21006,7 +21040,7 @@ index d3d623b..21d61b7 100644
 +      old.percent != percent || old.trackColor != trackColor;
  }
 diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
-index 98443ee..5a11924 100644
+index 98443ee..db85b8e 100644
 --- a/lib/module/env/env_page.dart
 +++ b/lib/module/env/env_page.dart
 @@ -1,6 +1,5 @@
@@ -21265,7 +21299,7 @@ index 98443ee..5a11924 100644
          bottom: kBottomNavigationBarHeight + 50,
 -        top: kToolbarHeight,
 +        // header 占位：顶栏 spacer+搜索55+标签55/0，内层只留间距8
-+        top: 8,
++        top: 6,
        ),
        shrinkWrap: true,
        physics: const NeverScrollableScrollPhysics(),
@@ -21278,7 +21312,7 @@ index 98443ee..5a11924 100644
          bottom: kBottomNavigationBarHeight + 50,
 -        top: kToolbarHeight,
 +        // header 占位：顶栏 spacer+搜索55+标签55/0，内层只留间距8
-+        top: 8,
++        top: 6,
        ),
        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
        onReorderItem: (int oldIndex, int newIndex) {
@@ -24440,7 +24474,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..419d9ab 100644
+index 358100b..9c5633f 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -24448,7 +24482,7 @@ index 358100b..419d9ab 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.78+178
++version: 1.0.79+179
  
  environment:
    sdk: ^3.14.0
