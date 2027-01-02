@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..cc0bff8 100644
+index 767b641..9877b90 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..cc0bff8 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 167;
++				CURRENT_PROJECT_VERSION = 168;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..cc0bff8 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.67;
++				MARKETING_VERSION = 1.0.68;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..cc0bff8 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 167;
++				CURRENT_PROJECT_VERSION = 168;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..cc0bff8 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.67;
++				MARKETING_VERSION = 1.0.68;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..cc0bff8 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 167;
++				CURRENT_PROJECT_VERSION = 168;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,15 +144,15 @@ index 767b641..cc0bff8 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.67;
++				MARKETING_VERSION = 1.0.68;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
 diff --git a/ios/Runner/AppDelegate.swift b/ios/Runner/AppDelegate.swift
-index 9413c69..bb45ab0 100644
+index 9413c69..2a8d8af 100644
 --- a/ios/Runner/AppDelegate.swift
 +++ b/ios/Runner/AppDelegate.swift
-@@ -1,16 +1,89 @@
+@@ -1,16 +1,93 @@
  import UIKit
  import Flutter
 +import CoreTelephony
@@ -194,6 +194,10 @@ index 9413c69..bb45ab0 100644
 +      registrar.register(
 +        GlassBackgroundFactory(),
 +        withId: "qinglong/glass_background"
++      )
++      registrar.register(
++        NativeSegmentedFactory(messenger: registrar.messenger()),
++        withId: "qinglong/native_segmented"
 +      )
 +      let menuChannel = FlutterMethodChannel(
 +        name: "qinglong/native_menu",
@@ -17619,10 +17623,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..0a45b2a
+index 0000000..da0828f
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,263 @@
+@@ -0,0 +1,374 @@
 +import Flutter
 +import UIKit
 +
@@ -17885,6 +17889,117 @@ index 0000000..0a45b2a
 +  }
 +
 +  func view() -> UIView { container }
++}
++
++/// 系统原生分段控件（UISegmentedControl）：iOS 26/27 上系统自动渲染
++/// 液体玻璃底 + 滑动药丸，与底部系统 TabBar 同一套材质；
++/// 旧系统为系统默认分段样式。筛选标签（任务 4 段/环境 3 段）共用，
++/// 选中变化经 MethodChannel 回传 Dart。
++final class NativeSegmentedFactory: NSObject, FlutterPlatformViewFactory {
++  private let messenger: FlutterBinaryMessenger
++
++  init(messenger: FlutterBinaryMessenger) {
++    self.messenger = messenger
++    super.init()
++  }
++
++  func create(
++    withFrame frame: CGRect,
++    viewIdentifier viewId: Int64,
++    arguments args: Any?
++  ) -> FlutterPlatformView {
++    return NativeSegmentedView(
++      frame: frame,
++      viewId: viewId,
++      args: args as? [String: Any] ?? [:],
++      messenger: messenger
++    )
++  }
++
++  func createArgsCodec() -> FlutterMessageCodec & NSObjectProtocol {
++    return FlutterStandardMessageCodec.sharedInstance()
++  }
++}
++
++final class NativeSegmentedView: NSObject, FlutterPlatformView {
++  private let container = UIView()
++  private let channel: FlutterMethodChannel
++  private let segmented: UISegmentedControl
++
++  init(
++    frame: CGRect,
++    viewId: Int64,
++    args: [String: Any],
++    messenger: FlutterBinaryMessenger
++  ) {
++    channel = FlutterMethodChannel(
++      name: "qinglong/native_segmented_\(viewId)",
++      binaryMessenger: messenger
++    )
++    let titles = args["titles"] as? [String] ?? []
++    segmented = UISegmentedControl(items: titles)
++    super.init()
++
++    if let dark = args["dark"] as? Bool {
++      container.overrideUserInterfaceStyle = dark ? .dark : .light
++    }
++    container.backgroundColor = .clear
++    // 不设 selectedSegmentTintColor/背景图，保留系统玻璃外观
++    segmented.selectedSegmentIndex = min(
++      max(args["selectedIndex"] as? Int ?? 0, 0),
++      max(titles.count - 1, 0))
++    segmented.isEnabled = args["enabled"] as? Bool ?? true
++    segmented.setTitleTextAttributes(
++      [.font: UIFont.systemFont(ofSize: 14)], for: .normal)
++    segmented.setTitleTextAttributes(
++      [.font: UIFont.systemFont(ofSize: 14, weight: .semibold)],
++      for: .selected)
++    segmented.frame = container.bounds
++    segmented.autoresizingMask = [.flexibleWidth, .flexibleHeight]
++    segmented.addTarget(
++      self, action: #selector(onChanged), for: .valueChanged)
++    container.addSubview(segmented)
++
++    channel.setMethodCallHandler { [weak self] call, result in
++      guard let self else { result(nil); return }
++      let dict = call.arguments as? [String: Any] ?? [:]
++      switch call.method {
++      case "setSelectedIndex":
++        if let index = dict["selectedIndex"] as? Int,
++          index >= 0, index < self.segmented.numberOfSegments
++        {
++          // 程序设置不触发 valueChanged，无回声
++          self.segmented.selectedSegmentIndex = index
++        }
++      case "setItems":
++        if let titles = dict["titles"] as? [String] {
++          self.segmented.removeAllSegments()
++          for (i, title) in titles.enumerated() {
++            self.segmented.insertSegment(withTitle: title, at: i, animated: false)
++          }
++          let sel = dict["selectedIndex"] as? Int ?? 0
++          self.segmented.selectedSegmentIndex = min(
++            max(sel, 0), max(titles.count - 1, 0))
++        }
++      case "setEnabled":
++        self.segmented.isEnabled = dict["enabled"] as? Bool ?? true
++      case "setDark":
++        if let dark = dict["dark"] as? Bool {
++          self.container.overrideUserInterfaceStyle = dark ? .dark : .light
++        }
++      default:
++        break
++      }
++      result(nil)
++    }
++  }
++
++  func view() -> UIView { container }
++
++  @objc private func onChanged() {
++    channel.invokeMethod(
++      "onChanged", arguments: segmented.selectedSegmentIndex)
++  }
 +}
 diff --git a/ios/Runner/SceneDelegate.swift b/ios/Runner/SceneDelegate.swift
 new file mode 100644
@@ -18485,16 +18600,21 @@ index 0000000..03c20bd
 +}
 diff --git a/lib/base/ui/glass_segmented.dart b/lib/base/ui/glass_segmented.dart
 new file mode 100644
-index 0000000..2109ad8
+index 0000000..e45db12
 --- /dev/null
 +++ b/lib/base/ui/glass_segmented.dart
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,197 @@
++import 'dart:io';
++
++import 'package:flutter/foundation.dart';
++import 'package:flutter/services.dart';
 +import 'package:material_ui/material_ui.dart';
 +
 +import 'glass_card.dart';
 +
-+/// 液态玻璃分段标签：原生 glass_background 胶囊底（iOS 26+ UIGlassEffect，
-+/// 旧系统系统毛玻璃）+ 选中项滑动玻璃药丸。任务/环境筛选标签共用。
++/// 筛选分段标签：iOS 用系统原生 UISegmentedControl（iOS 26+ 系统自动
++/// 液体玻璃底 + 滑动药丸，与底部系统 TabBar 同一套材质，旧系统为系统
++/// 默认分段样式）；非 iOS 保留玻璃胶囊 + 滑动药丸。任务/环境共用。
 +class GlassSegmented extends StatefulWidget {
 +  final TabController tabController;
 +  final List<String> labels;
@@ -18507,11 +18627,16 @@ index 0000000..2109ad8
 +    this.editMode = false,
 +  });
 +
++  static bool get _isIOS => !kIsWeb && Platform.isIOS;
++
 +  @override
 +  State<GlassSegmented> createState() => _GlassSegmentedState();
 +}
 +
 +class _GlassSegmentedState extends State<GlassSegmented> {
++  MethodChannel? _channel;
++  bool? _dark;
++
 +  @override
 +  void initState() {
 +    super.initState();
@@ -18525,6 +18650,27 @@ index 0000000..2109ad8
 +      oldWidget.tabController.removeListener(_onChanged);
 +      widget.tabController.addListener(_onChanged);
 +    }
++    if (!listEquals(oldWidget.labels, widget.labels)) {
++      _channel?.invokeMethod('setItems', <String, dynamic>{
++        'titles': widget.labels,
++        'selectedIndex': widget.tabController.index,
++      });
++    }
++    if (oldWidget.editMode != widget.editMode) {
++      _channel?.invokeMethod('setEnabled', <String, dynamic>{
++        'enabled': !widget.editMode,
++      });
++    }
++  }
++
++  @override
++  void didChangeDependencies() {
++    super.didChangeDependencies();
++    final bool dark = Theme.of(context).brightness == Brightness.dark;
++    if (_dark != null && _dark != dark) {
++      _channel?.invokeMethod('setDark', <String, dynamic>{'dark': dark});
++    }
++    _dark = dark;
 +  }
 +
 +  @override
@@ -18534,80 +18680,123 @@ index 0000000..2109ad8
 +  }
 +
 +  void _onChanged() {
-+    if (mounted) setState(() {});
++    if (!mounted) return;
++    // 外部切 tab 同步到原生控件；原生点按回传后同值再设一次无副作用
++    _channel?.invokeMethod('setSelectedIndex', <String, dynamic>{
++      'selectedIndex': widget.tabController.index,
++    });
++    setState(() {});
 +  }
 +
 +  @override
 +  Widget build(BuildContext context) {
 +    final bool dark = Theme.of(context).brightness == Brightness.dark;
-+    final int index = widget.tabController.index;
-+    // 总高 55，上下各 5.5 对称，胶囊高 44、圆角 = 半高
++    // 总高 55，上下各 5.5 对称，控件高 44
 +    return SizedBox(
 +      height: 55,
 +      child: IgnorePointer(
 +        ignoring: widget.editMode,
 +        child: Padding(
 +          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5.5),
-+          child: GlassCard(
-+            radius: 22,
-+            child: LayoutBuilder(
-+              builder: (context, constraints) {
-+                final double segWidth =
-+                    constraints.maxWidth / widget.labels.length;
-+                return Stack(
-+                  children: [
-+                    // 选中玻璃药丸，滑动动画
-+                    AnimatedPositioned(
-+                      duration: const Duration(milliseconds: 300),
-+                      curve: Curves.easeOutCubic,
-+                      left: 3 + index * segWidth,
-+                      top: 3,
-+                      width: segWidth - 6,
-+                      height: 38,
-+                      child: const GlassCard(
-+                        radius: 19,
-+                        child: SizedBox.expand(),
-+                      ),
-+                    ),
-+                    Row(
-+                      children: [
-+                        for (int i = 0; i < widget.labels.length; i++)
-+                          Expanded(
-+                            child: GestureDetector(
-+                              behavior: HitTestBehavior.opaque,
-+                              onTap: () => widget.tabController.index = i,
-+                              child: SizedBox(
-+                                height: 44,
-+                                child: Center(
-+                                  child: Text(
-+                                    widget.labels[i],
-+                                    maxLines: 1,
-+                                    style: TextStyle(
-+                                      fontSize: 14,
-+                                      fontWeight: i == index
-+                                          ? FontWeight.w600
-+                                          : FontWeight.normal,
-+                                      color: dark
-+                                          ? (i == index
-+                                                ? Colors.white
-+                                                : Colors.white70)
-+                                          : (i == index
-+                                                ? Colors.black
-+                                                : Colors.black54),
-+                                    ),
-+                                  ),
-+                                ),
++          child: GlassSegmented._isIOS
++              ? _buildNative(dark)
++              : _buildFallback(dark),
++        ),
++      ),
++    );
++  }
++
++  Widget _buildNative(bool dark) {
++    return UiKitView(
++      viewType: 'qinglong/native_segmented',
++      creationParams: <String, dynamic>{
++        'titles': widget.labels,
++        'selectedIndex': widget.tabController.index,
++        'dark': dark,
++        'enabled': !widget.editMode,
++      },
++      creationParamsCodec: const StandardMessageCodec(),
++      onPlatformViewCreated: (int viewId) {
++        _channel = MethodChannel('qinglong/native_segmented_$viewId')
++          ..setMethodCallHandler((call) async {
++            if (call.method == 'onChanged') {
++              final int index = (call.arguments as num?)?.toInt() ?? 0;
++              if (index >= 0 &&
++                  index < widget.labels.length &&
++                  index != widget.tabController.index) {
++                widget.tabController.index = index;
++              }
++            }
++            return null;
++          });
++        // 创建期间主题/选中可能已变，补同步一次
++        _channel?.invokeMethod('setDark', <String, dynamic>{'dark': dark});
++        _channel?.invokeMethod('setSelectedIndex', <String, dynamic>{
++          'selectedIndex': widget.tabController.index,
++        });
++      },
++    );
++  }
++
++  Widget _buildFallback(bool dark) {
++    final int index = widget.tabController.index;
++    return GlassCard(
++      radius: 22,
++      child: LayoutBuilder(
++        builder: (context, constraints) {
++          final double segWidth =
++              constraints.maxWidth / widget.labels.length;
++          return Stack(
++            children: [
++              // 选中玻璃药丸，滑动动画
++              AnimatedPositioned(
++                duration: const Duration(milliseconds: 300),
++                curve: Curves.easeOutCubic,
++                left: 3 + index * segWidth,
++                top: 3,
++                width: segWidth - 6,
++                height: 38,
++                child: const GlassCard(
++                  radius: 19,
++                  child: SizedBox.expand(),
++                ),
++              ),
++              Row(
++                children: [
++                  for (int i = 0; i < widget.labels.length; i++)
++                    Expanded(
++                      child: GestureDetector(
++                        behavior: HitTestBehavior.opaque,
++                        onTap: () => widget.tabController.index = i,
++                        child: SizedBox(
++                          height: 44,
++                          child: Center(
++                            child: Text(
++                              widget.labels[i],
++                              maxLines: 1,
++                              style: TextStyle(
++                                fontSize: 14,
++                                fontWeight: i == index
++                                    ? FontWeight.w600
++                                    : FontWeight.normal,
++                                color: dark
++                                    ? (i == index
++                                          ? Colors.white
++                                          : Colors.white70)
++                                    : (i == index
++                                          ? Colors.black
++                                          : Colors.black54),
 +                              ),
 +                            ),
 +                          ),
-+                      ],
++                        ),
++                      ),
 +                    ),
-+                  ],
-+                );
-+              },
-+            ),
-+          ),
-+        ),
++                ],
++              ),
++            ],
++          );
++        },
 +      ),
 +    );
 +  }
@@ -22912,7 +23101,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..2f297d4 100644
+index 358100b..9f39633 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -22920,7 +23109,7 @@ index 358100b..2f297d4 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.67+167
++version: 1.0.68+168
  
  environment:
    sdk: ^3.14.0
