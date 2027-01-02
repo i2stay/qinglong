@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..4341786 100644
+index 767b641..6d63f28 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..4341786 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 176;
++				CURRENT_PROJECT_VERSION = 177;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..4341786 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.76;
++				MARKETING_VERSION = 1.0.77;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..4341786 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 176;
++				CURRENT_PROJECT_VERSION = 177;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..4341786 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.76;
++				MARKETING_VERSION = 1.0.77;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..4341786 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 176;
++				CURRENT_PROJECT_VERSION = 177;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..4341786 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.76;
++				MARKETING_VERSION = 1.0.77;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -17623,10 +17623,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..7ef46be
+index 0000000..74d0408
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,456 @@
+@@ -0,0 +1,478 @@
 +import Flutter
 +import UIKit
 +
@@ -17924,10 +17924,18 @@ index 0000000..7ef46be
 +  }
 +}
 +
++private final class LayoutContainerView: UIView {
++  var onLayout: (() -> Void)?
++  override func layoutSubviews() {
++    super.layoutSubviews()
++    onLayout?()
++  }
++}
++
 +final class NativeFilterTabBarView: NSObject, FlutterPlatformView,
 +  UITabBarControllerDelegate
 +{
-+  private let container = UIView()
++  private let container = LayoutContainerView()
 +  private let channel: FlutterMethodChannel
 +  private let tabBarController = UITabBarController()
 +  private var selectedIndex: Int
@@ -18008,6 +18016,20 @@ index 0000000..7ef46be
 +        equalToConstant: (isGlass ? 52 : 44) / scale),
 +    ])
 +    host.transform = CGAffineTransform(scaleX: scale, y: scale)
++    // 满宽: init 时 frame 宽度未必是最终宽, layout 时按真实宽重设,
++    // 3 段/4 段都撑到与搜索框同宽 (容器宽减左右边距由系统内缩)
++    container.onLayout = { [weak self] in
++      guard let self else { return }
++      let count = self.tabBarController.viewControllers?.count ?? 0
++      let w = self.container.bounds.width
++      guard count > 0, w > 0 else { return }
++      let bar = self.tabBarController.tabBar
++      bar.itemPositioning = .fill
++      let target = (w - 30) / self.scale / CGFloat(count)
++      if abs(bar.itemWidth - target) > 0.5 {
++        bar.itemWidth = target
++      }
++    }
 +    // tabBar 置顶, placeholder 内容视图不挡点按
 +    host.bringSubviewToFront(bar)
 +
@@ -18682,7 +18704,7 @@ index 0000000..03c20bd
 +}
 diff --git a/lib/base/ui/glass_segmented.dart b/lib/base/ui/glass_segmented.dart
 new file mode 100644
-index 0000000..7bcffb0
+index 0000000..3fb8810
 --- /dev/null
 +++ b/lib/base/ui/glass_segmented.dart
 @@ -0,0 +1,203 @@
@@ -18776,14 +18798,14 @@ index 0000000..7bcffb0
 +    final bool dark = Theme.of(context).brightness == Brightness.dark;
 +    // iOS 与底部导航缩放后高 44，系统悬浮栏自己内缩；非 iOS 分段居中
 +    return SizedBox(
-+      height: 44,
++      height: 40,
 +      child: IgnorePointer(
 +        ignoring: widget.editMode,
 +        child: GlassSegmented._isIOS
 +            ? _buildNative(dark)
 +            : Padding(
 +                padding: const EdgeInsets.symmetric(
-+                    horizontal: 15, vertical: 22),
++                    horizontal: 15, vertical: 1),
 +                child: _buildFallback(dark),
 +              ),
 +      ),
@@ -18857,7 +18879,7 @@ index 0000000..7bcffb0
 +                        behavior: HitTestBehavior.opaque,
 +                        onTap: () => widget.tabController.index = i,
 +                        child: SizedBox(
-+                          height: 44,
++                          height: 40,
 +                          child: Center(
 +                            child: Text(
 +                              widget.labels[i],
@@ -19217,6 +19239,19 @@ index 0000000..dde0c9d
 +  // 直接读 view 的原始 viewPadding，保证状态栏高度不丢
 +  return view.viewPadding.top / view.devicePixelRatio + kToolbarHeight;
 +}
+diff --git a/lib/module/appkey/appkey_page.dart b/lib/module/appkey/appkey_page.dart
+index 9f680b5..b8f4e5b 100644
+--- a/lib/module/appkey/appkey_page.dart
++++ b/lib/module/appkey/appkey_page.dart
+@@ -130,7 +130,7 @@ class AppKeyPageState extends ConsumerState<AppKeyPage> {
+     WidgetRef ref,
+   ) {
+     return RefreshIndicator(
+-      color: Theme.of(context).primaryColor,
++      color: const Color(0xFF20B54F),
+       onRefresh: () async {
+         return model.loadData(context, false);
+       },
 diff --git a/lib/module/code_editor/codemirror/io.dart b/lib/module/code_editor/codemirror/io.dart
 index a0dbe05..d9a8dfe 100644
 --- a/lib/module/code_editor/codemirror/io.dart
@@ -19428,7 +19463,7 @@ index a0dbe05..d9a8dfe 100644
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
 diff --git a/lib/module/config/config_page.dart b/lib/module/config/config_page.dart
-index b654529..27b1337 100644
+index b654529..8f33a80 100644
 --- a/lib/module/config/config_page.dart
 +++ b/lib/module/config/config_page.dart
 @@ -8,6 +8,7 @@ import 'package:qinglong_app/base/routes.dart';
@@ -19460,14 +19495,16 @@ index b654529..27b1337 100644
          builder: (ref, model, child) {
            List<Widget> list = [];
            for (int i = 0; i < model.list.length; i++) {
-@@ -171,6 +177,7 @@ class ConfigPageState extends ConsumerState<ConfigPage>
+@@ -171,7 +177,8 @@ class ConfigPageState extends ConsumerState<ConfigPage>
            return model.list.isEmpty
                ? const EmptyWidget()
                : RefreshIndicator(
+-                  color: Theme.of(context).primaryColor,
 +                  edgeOffset: wholePageGlassOn() ? glassTopInset(context) : 0,
-                   color: Theme.of(context).primaryColor,
++                  color: const Color(0xFF20B54F),
                    onRefresh: () async {
                      if (!mounted) {
+                       return;
 @@ -183,8 +190,10 @@ class ConfigPageState extends ConsumerState<ConfigPage>
                    },
                    child: ListView(
@@ -19490,7 +19527,7 @@ index b654529..27b1337 100644
      );
    }
 diff --git a/lib/module/dashboard/dashboard_page.dart b/lib/module/dashboard/dashboard_page.dart
-index d3d623b..621037d 100644
+index d3d623b..e6262ff 100644
 --- a/lib/module/dashboard/dashboard_page.dart
 +++ b/lib/module/dashboard/dashboard_page.dart
 @@ -1,4 +1,6 @@
@@ -19571,8 +19608,9 @@ index d3d623b..621037d 100644
 +        child: loading
            ? const Center(child: CupertinoActivityIndicator())
            : RefreshIndicator(
+-              color: ref.watch(themeProvider).primaryColor,
 +              edgeOffset: glass ? glassTopInset(context) : 0,
-               color: ref.watch(themeProvider).primaryColor,
++              color: const Color(0xFF20B54F),
                onRefresh: loadData,
 -              child: ListView(
 -                padding: const EdgeInsets.fromLTRB(15, 15, 15, 40),
@@ -20379,7 +20417,7 @@ index d3d623b..621037d 100644
 +      old.percent != percent || old.trackColor != trackColor;
  }
 diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
-index 98443ee..d884d4a 100644
+index 98443ee..de271e2 100644
 --- a/lib/module/env/env_page.dart
 +++ b/lib/module/env/env_page.dart
 @@ -1,6 +1,5 @@
@@ -20403,10 +20441,12 @@ index 98443ee..d884d4a 100644
  import 'package:qinglong_app/module/env/add_env_page.dart';
  import 'package:qinglong_app/module/env/env_bean.dart';
  import 'package:qinglong_app/module/env/env_viewmodel.dart';
-@@ -120,19 +123,6 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -118,20 +121,7 @@ class EnvPageState extends ConsumerState<EnvPage>
+     super.dispose();
+   }
  
-   double searchCellHeight = 55;
- 
+-  double searchCellHeight = 55;
+-
 -  SliverAppBar _buildAppBar(WidgetRef ref, EnvViewModel model) {
 -    return SliverAppBar(
 -      pinned: false,
@@ -20419,10 +20459,10 @@ index 98443ee..d884d4a 100644
 -      flexibleSpace: searchCell(context, ref, model),
 -    );
 -  }
--
++  double searchCellHeight = 52;
+ 
    @override
    Widget build(BuildContext context) {
-     return GestureDetector(
 @@ -141,7 +131,10 @@ class EnvPageState extends ConsumerState<EnvPage>
          FocusScope.of(context).requestFocus(FocusNode());
        },
@@ -20434,7 +20474,7 @@ index 98443ee..d884d4a 100644
            title: (editMode && checkedIds.isNotEmpty)
                ? "当前选中 ${checkedIds.length} 个变量"
                : "环境变量",
-@@ -313,33 +306,46 @@ class EnvPageState extends ConsumerState<EnvPage>
+@@ -313,37 +306,50 @@ class EnvPageState extends ConsumerState<EnvPage>
                ),
            ],
          ),
@@ -20494,6 +20534,11 @@ index 98443ee..d884d4a 100644
                  notificationPredicate: (_) {
                    return true;
                  },
+-                color: Theme.of(context).primaryColor,
++                color: const Color(0xFF20B54F),
+                 onRefresh: () async {
+                   return model.loadData(context, false);
+                 },
 @@ -406,6 +412,7 @@ class EnvPageState extends ConsumerState<EnvPage>
            onReady: (viewModel) {
              viewModel.loadData(context);
@@ -20509,7 +20554,7 @@ index 98443ee..d884d4a 100644
 -      color: ref.watch(themeProvider).themeColor.searchBgColor(),
 -      padding: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 10),
 +      color: Colors.transparent,
-+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5.5),
++      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
        height: searchCellHeight.toDouble(),
 -      child: SearchCell(controller: searchText),
 +      child: SearchCell(controller: searchText, glass: true),
@@ -20712,11 +20757,11 @@ index 98443ee..d884d4a 100644
  
    @override
 -  double get maxExtent => 55;
-+  double get maxExtent => visible ? 44 : 0;
++  double get maxExtent => visible ? 40 : 0;
  
    @override
 -  double get minExtent => 55;
-+  double get minExtent => visible ? 44 : 0;
++  double get minExtent => visible ? 40 : 0;
  }
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
 index 8a343c9..45ca136 100644
@@ -21034,8 +21079,21 @@ index 988fe73..f95c6b4 100644
              ),
            ),
            const SizedBox(width: 12),
+diff --git a/lib/module/others/dependencies/dependency_page.dart b/lib/module/others/dependencies/dependency_page.dart
+index 853a89b..2203449 100644
+--- a/lib/module/others/dependencies/dependency_page.dart
++++ b/lib/module/others/dependencies/dependency_page.dart
+@@ -310,7 +310,7 @@ class DependcyPageState extends ConsumerState<DependencyPage>
+                     },
+                 body: SlidableAutoCloseBehavior(
+                   child: RefreshIndicator(
+-                    color: Theme.of(context).primaryColor,
++                    color: const Color(0xFF20B54F),
+                     notificationPredicate: (_) => true,
+                     onRefresh: () async {
+                       return model.loadData(
 diff --git a/lib/module/others/notify_log_page.dart b/lib/module/others/notify_log_page.dart
-index 8d69b38..5f6c3c7 100644
+index 8d69b38..9a2a331 100644
 --- a/lib/module/others/notify_log_page.dart
 +++ b/lib/module/others/notify_log_page.dart
 @@ -104,7 +104,7 @@ class _NotifyLogPageState extends ConsumerState<NotifyLogPage> {
@@ -21047,8 +21105,17 @@ index 8d69b38..5f6c3c7 100644
              ),
            ),
          ],
+@@ -116,7 +116,7 @@ class _NotifyLogPageState extends ConsumerState<NotifyLogPage> {
+             child: loading
+                 ? const Center(child: CupertinoActivityIndicator())
+                 : RefreshIndicator(
+-                    color: ref.watch(themeProvider).primaryColor,
++                    color: const Color(0xFF20B54F),
+                     onRefresh: loadData,
+                     child: filtered.isEmpty
+                         ? ListView(
 diff --git a/lib/module/others/other_page.dart b/lib/module/others/other_page.dart
-index 7d9207e..23ec7a0 100644
+index 7d9207e..3d04426 100644
 --- a/lib/module/others/other_page.dart
 +++ b/lib/module/others/other_page.dart
 @@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
@@ -21065,7 +21132,7 @@ index 7d9207e..23ec7a0 100644
  import 'package:qinglong_app/module/in_app_purchase_page.dart';
  import 'package:qinglong_app/module/others/change_account_page.dart';
  import 'package:qinglong_app/module/others/sort_account_page.dart';
-@@ -81,8 +83,14 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -81,9 +83,16 @@ class OtherPageState extends ConsumerState<OtherPage>
    @override
    Widget build(BuildContext context) {
      return Scaffold(
@@ -21080,9 +21147,11 @@ index 7d9207e..23ec7a0 100644
 +        topBar: false,
 +        child: RefreshIndicator(
          key: refreshKey,
++        color: const Color(0xFF20B54F),
          onRefresh: () async {
            await loadPoet();
-@@ -99,9 +107,10 @@ class OtherPageState extends ConsumerState<OtherPage>
+         },
+@@ -99,9 +108,10 @@ class OtherPageState extends ConsumerState<OtherPage>
                children: [
                  Container(
                    width: MediaQuery.of(context).size.width,
@@ -21095,7 +21164,7 @@ index 7d9207e..23ec7a0 100644
                          ? null
                          : const DecorationImage(
                              image: AssetImage(
-@@ -242,595 +251,168 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -242,595 +252,168 @@ class OtherPageState extends ConsumerState<OtherPage>
                            ],
                          ),
                        ),
@@ -21840,7 +21909,7 @@ index 7d9207e..23ec7a0 100644
                  SizedBox(
                    height:
                        kBottomNavigationBarHeight +
-@@ -840,6 +422,7 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -840,6 +423,7 @@ class OtherPageState extends ConsumerState<OtherPage>
              ),
            ),
          ),
@@ -21848,7 +21917,7 @@ index 7d9207e..23ec7a0 100644
        ),
      );
    }
-@@ -1009,6 +592,151 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -1009,6 +593,151 @@ class OtherPageState extends ConsumerState<OtherPage>
      }
    }
  
@@ -22000,7 +22069,7 @@ index 7d9207e..23ec7a0 100644
    Widget buildOtherFun(String title, String icon, GestureTapCallback onTap) {
      return Container(
        margin: const EdgeInsets.symmetric(horizontal: 2),
-@@ -1076,9 +804,7 @@ class OtherPageState extends ConsumerState<OtherPage>
+@@ -1076,9 +805,7 @@ class OtherPageState extends ConsumerState<OtherPage>
    }
  
    String getImageByVIPLogo() {
@@ -22011,7 +22080,7 @@ index 7d9207e..23ec7a0 100644
    }
  
    @override
-@@ -1195,3 +921,54 @@ int getDefaultLogExperiedTime() {
+@@ -1195,3 +922,54 @@ int getDefaultLogExperiedTime() {
    }
    return count;
  }
@@ -22066,6 +22135,45 @@ index 7d9207e..23ec7a0 100644
 +    );
 +  }
 +}
+diff --git a/lib/module/others/scripts/script_history_page.dart b/lib/module/others/scripts/script_history_page.dart
+index ba04b64..266a275 100644
+--- a/lib/module/others/scripts/script_history_page.dart
++++ b/lib/module/others/scripts/script_history_page.dart
+@@ -102,7 +102,7 @@ class _ScriptHistoryPageState extends ConsumerState<ScriptHistoryPage> {
+       body: loading
+           ? const Center(child: CupertinoActivityIndicator())
+           : RefreshIndicator(
+-              color: ref.watch(themeProvider).primaryColor,
++              color: const Color(0xFF20B54F),
+               onRefresh: loadData,
+               child: ListView(
+                 padding: const EdgeInsets.fromLTRB(15, 15, 15, 30),
+diff --git a/lib/module/others/scripts/script_page.dart b/lib/module/others/scripts/script_page.dart
+index f96f48f..1548d53 100644
+--- a/lib/module/others/scripts/script_page.dart
++++ b/lib/module/others/scripts/script_page.dart
+@@ -185,7 +185,7 @@ class ScriptPageState extends ConsumerState<ScriptPage>
+               child: list.isEmpty
+                   ? const Center(child: LoadingWidget())
+                   : RefreshIndicator(
+-                      color: Theme.of(context).primaryColor,
++                      color: const Color(0xFF20B54F),
+                       onRefresh: () async {
+                         await loadData();
+                         return Future.value();
+diff --git a/lib/module/setting/ip_blacklist_page.dart b/lib/module/setting/ip_blacklist_page.dart
+index 7c2b8e3..433bb55 100644
+--- a/lib/module/setting/ip_blacklist_page.dart
++++ b/lib/module/setting/ip_blacklist_page.dart
+@@ -192,7 +192,7 @@ class _IpBlacklistPageState extends ConsumerState<IpBlacklistPage> {
+       body: loading
+           ? const Center(child: CupertinoActivityIndicator())
+           : RefreshIndicator(
+-              color: ref.watch(themeProvider).primaryColor,
++              color: const Color(0xFF20B54F),
+               onRefresh: loadData,
+               child: ips.isEmpty
+                   ? ListView(
 diff --git a/lib/module/setting_page.dart b/lib/module/setting_page.dart
 index 5eb89d8..11373a1 100644
 --- a/lib/module/setting_page.dart
@@ -22334,6 +22442,32 @@ index 5eb89d8..11373a1 100644
                          Padding(
                            padding: const EdgeInsets.symmetric(
                              vertical: 3,
+diff --git a/lib/module/subscribe/subscribe_page.dart b/lib/module/subscribe/subscribe_page.dart
+index 08fbb78..8a953d4 100644
+--- a/lib/module/subscribe/subscribe_page.dart
++++ b/lib/module/subscribe/subscribe_page.dart
+@@ -161,7 +161,7 @@ class SubscribePageState extends ConsumerState<SubscribePage> {
+     WidgetRef ref,
+   ) {
+     return RefreshIndicator(
+-      color: Theme.of(context).primaryColor,
++      color: const Color(0xFF20B54F),
+       onRefresh: () async {
+         return model.loadData(context, false);
+       },
+diff --git a/lib/module/task/cron_instance_page.dart b/lib/module/task/cron_instance_page.dart
+index c8cc387..ca12eba 100644
+--- a/lib/module/task/cron_instance_page.dart
++++ b/lib/module/task/cron_instance_page.dart
+@@ -128,7 +128,7 @@ class _CronInstancePageState extends ConsumerState<CronInstancePage> {
+       body: loading
+           ? const Center(child: CupertinoActivityIndicator())
+           : RefreshIndicator(
+-              color: ref.watch(themeProvider).primaryColor,
++              color: const Color(0xFF20B54F),
+               onRefresh: loadData,
+               child: instances.isEmpty
+                   ? ListView(
 diff --git a/lib/module/task/intime_log/intime_dep_log_page.dart b/lib/module/task/intime_log/intime_dep_log_page.dart
 index fe08ee0..c02e68c 100644
 --- a/lib/module/task/intime_log/intime_dep_log_page.dart
@@ -22557,7 +22691,7 @@ index 6b69090..a1d0d28 100644
      Navigator.of(context).push(
        CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..c39f420 100644
+index 7cae916..5c63359 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -1,6 +1,5 @@
@@ -22577,14 +22711,25 @@ index 7cae916..c39f420 100644
  import 'package:qinglong_app/module/task/add_task_page.dart';
  import 'package:qinglong_app/module/task/intime_log/intime_log_page.dart';
  import 'package:qinglong_app/module/task/task_bean.dart';
-@@ -312,6 +313,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -180,7 +181,7 @@ class TaskPageState extends ConsumerState<TaskPage>
+     }
+   }
+ 
+-  double searchCellHeight = 55;
++  double searchCellHeight = 52;
+ 
+   SliverAppBar _buildAppBar(WidgetRef ref, TaskViewModel model) {
+     return SliverAppBar(
+@@ -312,7 +313,8 @@ class TaskPageState extends ConsumerState<TaskPage>
                        },
                    body: RefreshIndicator(
                      key: refreshKey,
+-                    color: Theme.of(context).primaryColor,
 +                    edgeOffset: 0,
-                     color: Theme.of(context).primaryColor,
++                    color: const Color(0xFF20B54F),
                      notificationPredicate: (_) => true,
                      onRefresh: () async {
+                       return await model.loadData(context, false);
 @@ -341,7 +343,10 @@ class TaskPageState extends ConsumerState<TaskPage>
          FocusScope.of(context).requestFocus(FocusNode());
        },
@@ -22640,7 +22785,7 @@ index 7cae916..c39f420 100644
                    return IconTheme(
                      data: const IconThemeData(size: 25),
                      child: NestedScrollView(
-@@ -577,27 +597,27 @@ class TaskPageState extends ConsumerState<TaskPage>
+@@ -577,28 +597,28 @@ class TaskPageState extends ConsumerState<TaskPage>
                        headerSliverBuilder:
                            (BuildContext context, bool innerBoxIsScrolled) {
                              return [
@@ -22677,10 +22822,12 @@ index 7cae916..c39f420 100644
                        body: RefreshIndicator(
                          key: refreshKey,
 -                        edgeOffset: 15,
+-                        color: Theme.of(context).primaryColor,
 +                        edgeOffset: 0,
-                         color: Theme.of(context).primaryColor,
++                        color: const Color(0xFF20B54F),
                          notificationPredicate: (_) => true,
                          onRefresh: () async {
+                           return await model.loadData(context, false);
 @@ -626,6 +646,7 @@ class TaskPageState extends ConsumerState<TaskPage>
                    viewModel.loadData(context);
                  },
@@ -22696,7 +22843,7 @@ index 7cae916..c39f420 100644
 -      color: ref.watch(themeProvider).themeColor.searchBgColor(),
 -      padding: const EdgeInsets.only(left: 15, right: 15, top: 10, bottom: 10),
 +      color: Colors.transparent,
-+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5.5),
++      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
        height: searchCellHeight.toDouble(),
 -      child: SearchCell(controller: searchText),
 +      child: SearchCell(controller: searchText, glass: true),
@@ -22723,7 +22870,7 @@ index 7cae916..c39f420 100644
 +        SliverPadding(
 +          padding: EdgeInsets.only(
 +            // header 占位：顶栏 spacer+搜索55+标签55/0，内层只留间距8
-+            top: widget.onlyShowPullRepo ? 0 : 8,
++            top: widget.onlyShowPullRepo ? 0 : 6,
 +            bottom: kBottomNavigationBarHeight + 50,
 +          ),
 +          sliver: SliverList.separated(
@@ -23175,11 +23322,11 @@ index 7cae916..c39f420 100644
  
    @override
 -  double get maxExtent => 55;
-+  double get maxExtent => visible ? 44 : 0;
++  double get maxExtent => visible ? 40 : 0;
  
    @override
 -  double get minExtent => 55;
-+  double get minExtent => visible ? 44 : 0;
++  double get minExtent => visible ? 40 : 0;
  }
  
  class EditModeButton extends ConsumerWidget {
@@ -23210,7 +23357,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..870397c 100644
+index 358100b..5af5c25 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -23218,13 +23365,13 @@ index 358100b..870397c 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.76+176
++version: 1.0.77+177
  
  environment:
    sdk: ^3.14.0
 diff --git a/test/search_header_geometry_test.dart b/test/search_header_geometry_test.dart
 new file mode 100644
-index 0000000..00563c3
+index 0000000..dcd4085
 --- /dev/null
 +++ b/test/search_header_geometry_test.dart
 @@ -0,0 +1,100 @@
@@ -23232,14 +23379,14 @@ index 0000000..00563c3
 +import 'package:flutter_test/flutter_test.dart';
 +
 +/// 复刻任务/环境页简化后结构验证几何：
-+/// NestedScrollView header = 顶栏 spacer + 搜索55 + 标签44/0（正常占位，
++/// NestedScrollView header = 顶栏 spacer + 搜索52 + 标签40/0（正常占位，
 +/// 无 overlay），body TabBarView 内层列表 padding top 8。
-+/// 期望第一条 top = 顶栏 + 搜索55 + 标签44/0 + 8（显示/隐藏都成立），
++/// 期望第一条 top = 顶栏 + 搜索52 + 标签40/0 + 8（显示/隐藏都成立），
 +/// 且任务 CustomScrollView / 环境 ReorderableListView / ListView 三种内层一致。
 +void main() {
 +  const double topInset = 100; // 状态栏+顶栏
-+  const double searchH = 55;
-+  const double tabH = 44;
++  const double searchH = 52;
++  const double tabH = 40;
 +
 +  Widget firstItem(int i) => SizedBox(
 +    key: i == 0 ? const Key('first') : null,
