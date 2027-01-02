@@ -55,7 +55,7 @@ index 8edd408..5d432c8 100644
  
      steps:
 diff --git a/ios/Runner.xcodeproj/project.pbxproj b/ios/Runner.xcodeproj/project.pbxproj
-index 767b641..62181dc 100644
+index 767b641..2fb8ecc 100644
 --- a/ios/Runner.xcodeproj/project.pbxproj
 +++ b/ios/Runner.xcodeproj/project.pbxproj
 @@ -12,6 +12,8 @@
@@ -99,7 +99,7 @@ index 767b641..62181dc 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 135;
++				CURRENT_PROJECT_VERSION = 136;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -108,7 +108,7 @@ index 767b641..62181dc 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.35;
++				MARKETING_VERSION = 1.0.36;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -117,7 +117,7 @@ index 767b641..62181dc 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 135;
++				CURRENT_PROJECT_VERSION = 136;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -126,7 +126,7 @@ index 767b641..62181dc 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.35;
++				MARKETING_VERSION = 1.0.36;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -135,7 +135,7 @@ index 767b641..62181dc 100644
  				CODE_SIGN_IDENTITY = "Apple Development";
  				CODE_SIGN_STYLE = Automatic;
 -				CURRENT_PROJECT_VERSION = 300;
-+				CURRENT_PROJECT_VERSION = 135;
++				CURRENT_PROJECT_VERSION = 136;
  				DEVELOPMENT_TEAM = 9HY6HYUN8E;
  				ENABLE_BITCODE = NO;
  				INFOPLIST_FILE = Runner/Info.plist;
@@ -144,7 +144,7 @@ index 767b641..62181dc 100644
  					"@executable_path/Frameworks",
  				);
 -				MARKETING_VERSION = 3.0.0;
-+				MARKETING_VERSION = 1.0.35;
++				MARKETING_VERSION = 1.0.36;
  				PRODUCT_BUNDLE_IDENTIFIER = work.newtab.ql;
  				PRODUCT_NAME = "$(TARGET_NAME)";
  				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -294,10 +294,10 @@ index 0eca25f..3dd4ecc 100644
  </plist>
 diff --git a/ios/Runner/LiquidGlassTabBar.swift b/ios/Runner/LiquidGlassTabBar.swift
 new file mode 100644
-index 0000000..7acb7ef
+index 0000000..b197637
 --- /dev/null
 +++ b/ios/Runner/LiquidGlassTabBar.swift
-@@ -0,0 +1,190 @@
+@@ -0,0 +1,211 @@
 +import Flutter
 +import UIKit
 +
@@ -409,7 +409,28 @@ index 0000000..7acb7ef
 +
 +    channel.setMethodCallHandler { [weak self] call, result in
 +      guard let self else { result(nil); return }
-+      if call.method == "setSelectedIndex",
++      if call.method == "setItems",
++        let dict = call.arguments as? [String: Any],
++        let titles = dict["titles"] as? [String]
++      {
++        let symbols = dict["symbols"] as? [String] ?? []
++        let controllers: [UIViewController] = titles.enumerated().map {
++          index, title in
++          let vc = UIViewController()
++          vc.view.backgroundColor = .clear
++          let symbol = index < symbols.count ? symbols[index] : "circle"
++          vc.tabBarItem = UITabBarItem(
++            title: title,
++            image: UIImage(systemName: symbol),
++            selectedImage: UIImage(systemName: symbol)
++          )
++          return vc
++        }
++        self.tabBarController.viewControllers = controllers
++        let sel = (dict["selectedIndex"] as? Int) ?? self.selectedIndex
++        self.selectedIndex = min(max(sel, 0), max(controllers.count - 1, 0))
++        self.tabBarController.selectedIndex = self.selectedIndex
++      } else if call.method == "setSelectedIndex",
 +        let index = call.arguments as? Int,
 +        index >= 0,
 +        index < (self.tabBarController.viewControllers?.count ?? 0)
@@ -990,10 +1011,10 @@ index 0000000..03c20bd
 +}
 diff --git a/lib/base/ui/liquid_glass_tab_bar.dart b/lib/base/ui/liquid_glass_tab_bar.dart
 new file mode 100644
-index 0000000..e04cec0
+index 0000000..7eab9b7
 --- /dev/null
 +++ b/lib/base/ui/liquid_glass_tab_bar.dart
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,79 @@
 +import 'dart:io';
 +
 +import 'package:flutter/foundation.dart';
@@ -1035,7 +1056,13 @@ index 0000000..e04cec0
 +  @override
 +  void didUpdateWidget(LiquidGlassTabBar oldWidget) {
 +    super.didUpdateWidget(oldWidget);
-+    if (oldWidget.selectedIndex != widget.selectedIndex) {
++    if (oldWidget.titles.length != widget.titles.length) {
++      _channel?.invokeMethod('setItems', <String, dynamic>{
++        'titles': widget.titles,
++        'symbols': widget.symbols,
++        'selectedIndex': widget.selectedIndex,
++      });
++    } else if (oldWidget.selectedIndex != widget.selectedIndex) {
 +      _channel?.invokeMethod('setSelectedIndex', widget.selectedIndex);
 +    }
 +  }
@@ -1278,7 +1305,7 @@ index a0dbe05..d9a8dfe 100644
 +  'strong': TextStyle(fontWeight: FontWeight.bold),
 +};
 diff --git a/lib/module/env/env_page.dart b/lib/module/env/env_page.dart
-index 98443ee..39e08f1 100644
+index 98443ee..c7f7747 100644
 --- a/lib/module/env/env_page.dart
 +++ b/lib/module/env/env_page.dart
 @@ -697,10 +697,10 @@ class EnvItemCell extends StatelessWidget {
@@ -1286,7 +1313,7 @@ index 98443ee..39e08f1 100644
          endActionPane: ActionPane(
            motion: const StretchMotion(),
 -          extentRatio: 0.5,
-+          extentRatio: 0.47,
++          extentRatio: 0.44,
            children: [
 -            SlidableAction(
 -              backgroundColor: const Color(0xff5D5E70),
@@ -1355,7 +1382,7 @@ index 98443ee..39e08f1 100644
            ],
          ),
 diff --git a/lib/module/home/home_page.dart b/lib/module/home/home_page.dart
-index 8a343c9..d0d7d2c 100644
+index 8a343c9..b1b31dc 100644
 --- a/lib/module/home/home_page.dart
 +++ b/lib/module/home/home_page.dart
 @@ -11,8 +11,11 @@ import 'package:qinglong_app/base/single_account_page.dart';
@@ -1379,7 +1406,7 @@ index 8a343c9..d0d7d2c 100644
    List<IndexBean> titles = [];
  
    @override
-@@ -80,7 +83,21 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -80,7 +83,18 @@ class HomePageState extends ConsumerState<HomePage> {
  
    bool getSystemBeanSuccess = false;
  
@@ -1388,20 +1415,17 @@ index 8a343c9..d0d7d2c 100644
    void updateSystemBean() {
 +    // 仪表盘 v2.22+ 才有: 支持的面板底部多一个运行概览 tab
 +    try {
-+      for (int i = 0; i < 20; i++) {
-+        if (getIt.isRegistered<SystemBean>(instanceName: i.toString())) {
-+          _showDashboard =
-+              getIt<SystemBean>(instanceName: i.toString()).versionCode >=
-+              22200;
-+          break;
-+        }
++      final idx = (SingleAccountPageState.of(context)?.index ?? 0).toString();
++      if (getIt.isRegistered<SystemBean>(instanceName: idx)) {
++        _showDashboard =
++            getIt<SystemBean>(instanceName: idx).versionCode >= 22200;
 +      }
 +    } catch (_) {}
 +    initTitles();
      setState(() {
        getSystemBeanSuccess = true;
      });
-@@ -231,18 +248,73 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -231,18 +245,73 @@ class HomePageState extends ConsumerState<HomePage> {
  
    @override
    void dispose() {
@@ -1475,7 +1499,7 @@ index 8a343c9..d0d7d2c 100644
      return PopScope(
        canPop: false,
        onPopInvokedWithResult: (bool didPop, Object? result) async {
-@@ -257,12 +329,10 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -257,12 +326,10 @@ class HomePageState extends ConsumerState<HomePage> {
                child: Scaffold(
                  extendBody: true,
                  body: IndexedStack(
@@ -1491,7 +1515,7 @@ index 8a343c9..d0d7d2c 100644
                      Positioned.fill(
                        child: TaskPage(
                          key: taskKey,
-@@ -274,7 +344,34 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -274,7 +341,34 @@ class HomePageState extends ConsumerState<HomePage> {
                      Positioned.fill(child: OtherPage(key: meKey)),
                    ],
                  ),
@@ -1527,7 +1551,7 @@ index 8a343c9..d0d7d2c 100644
                    child: BackdropFilter(
                      filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
                      child: Container(
-@@ -308,66 +405,15 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -308,66 +402,15 @@ class HomePageState extends ConsumerState<HomePage> {
                                ),
                              )
                              .toList(),
@@ -1597,7 +1621,7 @@ index 8a343c9..d0d7d2c 100644
                        ),
                      ),
                    ),
-@@ -419,6 +465,15 @@ class HomePageState extends ConsumerState<HomePage> {
+@@ -419,6 +462,15 @@ class HomePageState extends ConsumerState<HomePage> {
  
    void initTitles() {
      titles.clear();
@@ -3024,7 +3048,7 @@ index 6b69090..a1d0d28 100644
      Navigator.of(context).push(
        CupertinoPageRoute(
 diff --git a/lib/module/task/task_page.dart b/lib/module/task/task_page.dart
-index 7cae916..003cf14 100644
+index 7cae916..4e470a1 100644
 --- a/lib/module/task/task_page.dart
 +++ b/lib/module/task/task_page.dart
 @@ -379,11 +379,12 @@ class TaskPageState extends ConsumerState<TaskPage>
@@ -3142,7 +3166,7 @@ index 7cae916..003cf14 100644
          endActionPane: ActionPane(
            motion: const StretchMotion(),
 -          extentRatio: 0.7,
-+          extentRatio: 0.62,
++          extentRatio: 0.58,
            children: [
 -            SlidableAction(
 -              backgroundColor: const Color(0xff5D5E70),
@@ -3247,7 +3271,7 @@ index 7cae916..003cf14 100644
          startActionPane: ActionPane(
            motion: const StretchMotion(),
 -          extentRatio: 0.4,
-+          extentRatio: 0.32,
++          extentRatio: 0.30,
            children: [
 -            SlidableAction(
 -              backgroundColor: const Color(0xffD25535),
@@ -3504,7 +3528,7 @@ index 65365c0..9425c53 100644
    int total = 0;
    bool hasMore = true;
 diff --git a/pubspec.yaml b/pubspec.yaml
-index 358100b..541eb5c 100644
+index 358100b..7aaffa6 100644
 --- a/pubspec.yaml
 +++ b/pubspec.yaml
 @@ -1,7 +1,7 @@
@@ -3512,7 +3536,7 @@ index 358100b..541eb5c 100644
  description: base on https://github.com/whyour/qinglong
  publish_to: 'none'
 -version: 4.1.0+410
-+version: 1.0.35+135
++version: 1.0.36+136
  
  environment:
    sdk: ^3.14.0
